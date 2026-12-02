@@ -215,6 +215,20 @@ mk(async (w,d)=>{
     w.eval('favs='+antesFavs); w.eval('renderLibList()');
     return sinCaja && iFav>=0 && iBib>=0 && iFav<iBib;
   })());
+  // Citas del Noveno Camino: atribuciones revisadas (3.98) y mismas entradas en ES y EN
+  ok('citas: ES y EN con las mismas entradas y frases', (function(){
+    const es=w.eval('NOVENO_QS_ES'), en=w.eval('NOVENO_QS_EN');
+    return es.length===en.length && es.every((e,i)=>e.qs.length===en[i].qs.length);
+  })());
+  ok('citas: atribuciones corregidas', (function(){
+    const es=w.eval('NOVENO_QS_ES'), de=n=>(es.find(e=>e.a===n)||{qs:[]}).qs.join(' ');
+    return !es.some(e=>e.a==='Viktor Frankl' || e.a==='Henry David Thoreau')
+      && de('A. J. Muste').includes('la paz es el camino') && !de('Buda').includes('la paz es el camino')
+      && de('Friedrich Nietzsche').includes('porqué') && de('P. J. O’Rourke').includes('único derecho')
+      && de('Corán').includes('pueblos y tribus') && !de('Mahoma').includes('pueblos y tribus')
+      && de('Carl Jung').includes('como destino') && de('Tradición sufí').includes('gota')
+      && !de('Ibn Arabi').includes('conoce a su Señor') && de('David Hume').includes('belleza');
+  })());
   // separación de archivos
   ok('i18n.js y contenido.js existen', (function(){
     const p=require('path').join(__dirname,'..','..','www');
