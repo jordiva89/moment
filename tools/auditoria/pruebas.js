@@ -216,26 +216,45 @@ mk(async (w,d)=>{
     return sinCaja && iFav>=0 && iBib>=0 && iFav<iBib;
   })());
   // Pestaña Cuerpo (3.99): zonas, enlaces, plan y saneado
-  ok('cuerpo: el saneado solo deja zonas conocidas', (function(){
-    const o=w.sanearCuerpo({sel:['pecho','inventada','pecho','<img>'], dias:9, modelo:'x'});
-    return JSON.stringify(o.sel)==='["pecho"]' && o.dias===3 && o.modelo==='m';
+  ok('físico: el saneado solo deja zonas conocidas y sesiones válidas', (function(){
+    const o=w.sanearCuerpo({sel:['pecho','inventada','pecho','<img>'], dias:9, ses:[{wd:9,h:-3}], modo:'x', prog:'nada', pwd:[8], agenda:'sí'});
+    return JSON.stringify(o.sel)==='["pecho"]' && o.dias===3 && o.ses.length===3 && o.ses[0].wd===1 && o.ses[0].h===1080
+      && o.modo==='zonas' && o.prog==='primer-program' && o.pwd.join()==='1,3,5' && o.agenda===false;
   })());
-  ok('cuerpo: el plan pone cada zona dos días distintos', [2,3,4].every(d=>{
+  ok('físico: el plan pone cada zona dos días distintos', [2,3,4].every(d=>{
     const ids=w.eval('CUERPO_IDS'), plan=w.planCuerpo(ids, d);
     return plan.length===d && ids.every(id=>plan.filter(dia=>dia.includes(id)).length===2);
   }) && w.planCuerpo(['pecho'],3).flat().length===2);
-  ok('cuerpo: la pestaña enlaza a MuscleWiki (sin material) y a DAREBEE, con el aviso', (function(){
+  ok('físico: la pestaña enlaza ejercicios, movilidad y DAREBEE, con el aviso y sin la OMS', (function(){
     const antes=w.eval('JSON.stringify(cuerpo)');
-    w.eval("cuerpo={sel:['pecho','gemelos'],dias:3,modelo:'f'}"); w.gotoTab('body');
+    w.eval("cuerpo=sanearCuerpo({sel:['pecho','gemelos'],dias:3})"); w.gotoTab('body');
     const h=d.getElementById('main').innerHTML;
-    const r=h.includes('musclewiki.com/es-es/exercises/chest/bodyweight?model=f') && h.includes('darebee.com/collections/calves-workouts.html')
-      && h.includes(w.t('legal_cuerpo')) && d.querySelectorAll('.czona').length>=18 && !!d.querySelector('nav [data-tab="body"]')
-      && h.includes('rel="noopener noreferrer"');
+    const r=h.includes('musclewiki.com/es-es/exercises/chest/bodyweight"') && h.includes('/exercises/chest/stretches')
+      && h.includes('darebee.com/collections/calves-workouts.html') && h.includes(w.t('legal_cuerpo')) && h.includes(w.t('cz_pecho_w'))
+      && !/OMS|WHO/.test(h) && !h.includes('model=') && d.querySelectorAll('.czona').length>=18 && !!d.querySelector('nav [data-tab="body"]')
+      && d.querySelectorAll('.czdia input[type="time"]').length===3;
     w.czToggle('pecho');
     const r2=!w.eval('cuerpo.sel').includes('pecho') && JSON.parse(w.localStorage.getItem('mpt_cuerpo')).sel.join()==='gemelos';
-    w.eval('cuerpo='+antes); w.gotoTab('home'); return r && r2;
+    w.eval('cuerpo=sanearCuerpo('+antes+')'); w.gotoTab('home'); return r && r2;
   })());
-  ok('cuerpo: la copia de seguridad conserva las zonas, saneadas', (function(){
+  ok('físico: el plan se añade a la agenda y no entra en el patrón ni en el azar', (function(){
+    const antes=w.eval('JSON.stringify(cuerpo)');
+    w.eval("cuerpo=sanearCuerpo({sel:['pecho','gluteos','abdominales'],dias:2,ses:[{wd:1,h:1080},{wd:4,h:1110}]})");
+    w.czAgenda(true);
+    const ps=w.eval('userLib.filter(p=>p.fis)'), evs=w.eval('userEvents.filter(e=>e.fis)');
+    const r1=ps.length===2 && evs.length===2 && evs.some(e=>e.wd.join()==='4' && e.time===1110 && e.rep==='wdays')
+      && JSON.parse(w.localStorage.getItem('mpt_userlib')).filter(p=>p.fis).length===2;
+    const pool=w.eval("(function(){ const ids=[]; for(let i=0;i<40;i++){ const x=pickRandom([]); if(x) ids.push(x); } return ids; })()");
+    const r2=!pool.some(id=>ps.some(p=>p.id===id));
+    w.czModo('prog'); w.czProg('total-body');
+    const ps2=w.eval('userLib.filter(p=>p.fis)');
+    const r3=ps2.length===1 && ps2[0].link.includes('programs/total-body.html') && w.eval('userEvents.filter(e=>e.fis)')[0].wd.join()==='1,3,5';
+    w.czAgenda(false);
+    const r4=!w.eval('userLib.some(p=>p.fis)') && !w.eval('userEvents.some(e=>e.fis)');
+    w.eval('cuerpo=sanearCuerpo('+antes+'); guardarCuerpo()'); w.gotoTab('home');
+    return r1 && r2 && r3 && r4;
+  })());
+  ok('físico: la copia de seguridad conserva las zonas, saneadas', (function(){
     const c=w.sanearCopia({mpt_cuerpo:JSON.stringify({sel:['lumbares','x'],dias:4,modelo:'f'})});
     return c && c.mpt_cuerpo.sel.join()==='lumbares' && c.mpt_cuerpo.dias===4;
   })());
@@ -1114,7 +1133,7 @@ mk(async (w,d)=>{
       {nombre:'Nada que ver.png', datos:Buffer.from('x')},
       {nombre:'__MACOSX/._basura.mp3', datos:Buffer.from('x')}]);
     w.eval("adjLibreria={}; LS.set('mpt_adjlib',{});");
-    await w.analizarZip(new w.File([z], 'archivos.zip', {type:'application/zip'}));
+    await w.subirPracticas([new w.File([z], 'archivos.zip', {type:'application/zip'})]);
     const modal=d.getElementById('modalContent').innerHTML;
     ok('zip: empareja por título y avisa de lo que no encaja', w.eval('_zip.va.length')===2
       && modal.includes('Nada que ver.png') && modal.includes(w.t('zip_nomatch').replace('{n}',1))
@@ -1128,10 +1147,33 @@ mk(async (w,d)=>{
       && !!fp && fp.tipo==='text' && JSON.parse(w.localStorage.getItem('mpt_adjlib'))[pidL].id===fl.id
       && JSON.parse(w.localStorage.getItem('mpt_userlib')).find(p=>p.id==='u97001').adj.id===fp.id);
     ok('zip: cuenta en las métricas', w.eval("stats.days[todayStr()].u.zip")===2);
-    ok('zip: el botón está en la Biblioteca y en Nueva práctica', (function(){
-      w.gotoTab('lib'); const enLib=d.getElementById('main').innerHTML.includes('abrirZipInfo()');
-      w.openAddForm(); const enForm=d.getElementById('modalContent').innerHTML.includes('abrirZipInfo()');
-      w.closeModal(); return enLib && enForm;
+    ok('subir: un solo botón para varios archivos y sin el enlace del ZIP', (function(){
+      w.gotoTab('lib'); const enLib=d.getElementById('main').innerHTML.includes('abrirZipInfo');
+      w.openAddForm(); const f=d.getElementById('np_file'), m=d.getElementById('modalContent').innerHTML;
+      w.closeModal(); return !enLib && !!f && f.multiple && m.includes(w.t('up_title')) && !m.includes('abrirZipInfo');
+    })());
+    ok('subir: documento y archivo juntos crean la práctica con su archivo', await (async()=>{
+      const doc=new w.File([w.t('fmt_title')+' Paseo de prueba 97\n'+w.t('fmt_cat')+' Mías\n'+w.t('fmt_text')+'\nCaminar despacio.\n'], 'practicas.txt', {type:'text/plain'});
+      const img=new w.File([new Uint8Array([1,2,3,4])], 'Paseo de prueba 97.jpg', {type:'image/jpeg'});
+      const conf=w.confirm; w.confirm=()=>false;
+      await w.subirPracticas([doc, img]);
+      const p=w.eval("userLib.find(p=>p.title==='Paseo de prueba 97')");
+      const ok1=!!p && w.eval('_zip.va.length')===1 && d.getElementById('modalContent').innerHTML.includes('Paseo de prueba 97.jpg');
+      await w.aplicarZip(); w.confirm=conf;
+      const p2=w.eval("userLib.find(p=>p.title==='Paseo de prueba 97')");
+      w.eval("userLib=userLib.filter(p=>p.title!=='Paseo de prueba 97'); LS.set('mpt_userlib',userLib); libCacheDirty();");
+      return ok1 && p2.adj && p2.adj.tipo==='image';
+    })());
+    ok('editar: una práctica propia se cambia en su sitio', (function(){
+      w.eval("userLib.push({id:'u97002', cat:'Mías', title:'Antes', text:'texto viejo'}); libCacheDirty();");
+      w.openAddForm(null,'u97002');
+      const pre=d.getElementById('np_t').value==='Antes' && d.getElementById('np_x').value==='texto viejo' && !d.getElementById('np_file');
+      d.getElementById('np_t').value='Después'; d.getElementById('np_x').value='texto nuevo';
+      const n0=w.eval('userLib.length'); w.saveUserPractice();
+      const p=w.eval("userLib.find(p=>p.id==='u97002')");
+      const ok=pre && w.eval('userLib.length')===n0 && p.title==='Después' && p.text==='texto nuevo';
+      w.eval("expandedLib=new Set(); userLib=userLib.filter(p=>p.id!=='u97002'); LS.set('mpt_userlib',userLib); libCacheDirty();");
+      return ok;
     })());
     // ---------- 3.97: métricas ----------
     ok('métricas: origen de cada práctica hecha', (function(){
@@ -1171,7 +1213,7 @@ mk(async (w,d)=>{
       w.statUso('qwen');
       const c=w.cuerpoMetricas();
       return c.includes(w.t('mx_version')+' '+w.eval('APP_VERSION')) && c.includes(w.t('mx_by_origin')) && c.includes(w.t('mx_rate'))
-        && c.includes(w.t('mx_f_qwen')+' 1') && c.includes(w.t('mx_f_zip')+' 2') && c.includes(w.t('mx_adj')+' 2')
+        && c.includes(w.t('mx_f_qwen')+' 1') && c.includes(w.t('mx_f_zip')+' 3') && c.includes(w.t('mx_adj')+' 2')
         && c.includes(w.t('mx_csem')) && c.includes(w.t('mx_streak')) && c.includes(w.t('mx_privacy'));
     })());
     ok('métricas: el saneado conserva lo nuevo y tira lo desconocido', (function(){

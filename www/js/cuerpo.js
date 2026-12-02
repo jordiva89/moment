@@ -1,20 +1,26 @@
-/* ---------- CUERPO: ejercicios físicos para fortalecer cada zona ----------
-   Mapa del cuerpo propio (delante y detrás) para elegir las zonas, enlaces a los
-   ejercicios de cada una y un plan semanal.
+/* ---------- FÍSICO: ejercicios para fortalecer cada zona del cuerpo ----------
+   Mapa del cuerpo propio (delante y detrás) para elegir zonas, enlaces a sus
+   ejercicios y calentamientos, y un plan semanal que se añade a la Agenda:
+   músculo a músculo (plan propio) o con un programa de DAREBEE.
 
    Moment no copia ni guarda ejercicios: solo ENLAZA. MuscleWiki prohíbe el
    scraping y DAREBEE no permite incluir su material en apps, pero los dos
    permiten enlazar a sus páginas (DAREBEE lo pide expresamente: «link to and
-   reference the source»). Los enlaces se eligieron a mano, uno por zona, siempre
-   con ejercicios sin material (peso corporal), como el resto de Moment.
+   reference the source»). Los enlaces se eligieron a mano, siempre con
+   ejercicios sin material (peso corporal), como el resto de Moment.
 
    Encuadre legal: se habla de «fortalecer» cada zona, sin promesas sobre la
    salud. El aviso (legal_cuerpo) lo dice y remite a un profesional. */
 
 const MW_BASE = 'https://musclewiki.com';
 const DB_BASE = 'https://darebee.com';
-// Zonas: región (para repartir el plan), grupo muscular de MuscleWiki y
-// colecciones de DAREBEE. Los nombres y descripciones están en i18n (cz_<id>).
+// Referencia del calentamiento: movimientos dinámicos antes de la fuerza (ACSM)
+const ACSM_CALENTAR = 'https://acsm.org/blog-detail/acsm-certified-blog/2021/09/13/developing-warmup-resistance-exercise-dynamic-flexibility-exercises';
+const DB_CALENTAR = 'workouts/strength-warmup-workout.html';
+const DB_CALMA = 'collections/cool-down-workouts.html';
+
+// Zonas: región, grupo muscular de MuscleWiki y colecciones de DAREBEE. Los
+// nombres, descripciones y calentamientos están en i18n (cz_<id>, _d, _w).
 const CUERPO_ZONAS = [
   {id:'cuello',      reg:'arriba', mw:'neck',         db:['neck-workouts','posture-workouts']},
   {id:'hombros',     reg:'arriba', mw:'shoulders',    db:['shoulder-workouts']},
@@ -33,53 +39,72 @@ const CUERPO_ZONAS = [
   {id:'gemelos',     reg:'abajo',  mw:'calves',       db:['calves-workouts']}
 ];
 const CUERPO_IDS = CUERPO_ZONAS.map(z => z.id);
-// Para el cuerpo entero y para cada sesión del plan (todo sin material)
-const DB_CALENTAR = 'collections/warmups-collection.html';
-const DB_CALMA = 'collections/cool-down-workouts.html';
+// Programas de DAREBEE, todos sin material (comprobados en darebee.com/programs)
 const DB_PROGRAMAS = [
-  {k:'cz_p_first7',  p:'programs/first-7-days-program.html'},
-  {k:'cz_p_primer',  p:'programs/primer-program.html'},
-  {k:'cz_p_total',   p:'programs/total-body-strength.html'},
-  {k:'cz_p_begin',   p:'collections/beginner-workouts.html'},
-  {k:'cz_p_stretch', p:'collections/full-body-stretching-workouts.html'},
-  {k:'cz_p_mob',     p:'collections/mobility-workouts.html'},
-  {k:'cz_p_balance', p:'collections/balance-workouts.html'}
+  {id:'first-7-days-program', k:'cz_p_first7'},
+  {id:'primer-program',       k:'cz_p_primer'},
+  {id:'primer-plus-program',  k:'cz_p_primerplus'},
+  {id:'foundation-program',   k:'cz_p_found'},
+  {id:'total-body',           k:'cz_p_total'},
+  {id:'primal-strength',      k:'cz_p_primal'}
 ];
+const DB_PROG_IDS = DB_PROGRAMAS.map(p => p.id);
+// Retos de 30 días de DAREBEE por objetivo (zona del cuerpo)
+const DB_RETO = {arriba:'upper+body', centro:'abs', abajo:'lower+body'};
 
-// Estado: zonas elegidas, días por semana del plan y figura de MuscleWiki
+/* Estado: zonas elegidas, modo del plan, sesiones (día de la semana y hora) del
+   plan músculo a músculo, programa elegido con sus días y hora, y si está en la
+   Agenda. Días: 0 = domingo … 6 = sábado (como en los momentos propios). */
+const WD_DEF = {2:[1,4], 3:[1,3,5], 4:[1,2,4,5]};
 function sanearCuerpo(x){
   const o = (x && typeof x === 'object') ? x : {};
   const sel = Array.isArray(o.sel) ? o.sel.filter((id, i, a) => CUERPO_IDS.includes(id) && a.indexOf(id) === i) : [];
   const dias = [2, 3, 4].includes(o.dias) ? o.dias : 3;
-  return { sel, dias, modelo: o.modelo === 'f' ? 'f' : 'm' };
+  const hora = h => (Number.isInteger(h) && h >= 0 && h < 1440) ? h : 18 * 60;
+  const ses = WD_DEF[dias].map((wd, i) => {
+    const s = Array.isArray(o.ses) ? o.ses[i] : null;
+    return { wd: (s && Number.isInteger(s.wd) && s.wd >= 0 && s.wd <= 6) ? s.wd : wd, h: hora(s && s.h) };
+  });
+  const pwd = Array.isArray(o.pwd) ? [...new Set(o.pwd.filter(d => Number.isInteger(d) && d >= 0 && d <= 6))].sort() : [1, 3, 5];
+  return { sel, dias, ses, modo: o.modo === 'prog' ? 'prog' : 'zonas',
+           prog: DB_PROG_IDS.includes(o.prog) ? o.prog : 'primer-program',
+           pwd: pwd.length ? pwd : [1, 3, 5], ph: hora(o.ph), agenda: o.agenda === true };
 }
 let cuerpo = sanearCuerpo(LS.get('mpt_cuerpo', null));
 function guardarCuerpo(){ LS.set('mpt_cuerpo', cuerpo); }
 
 function zonaDe(id){ return CUERPO_ZONAS.find(z => z.id === id); }
-// Enlace a los ejercicios sin material de ese grupo en MuscleWiki, en el idioma
-// de la app (español o inglés) y con la figura elegida
-function urlMuscleWiki(z){
-  const pre = getLang() === 'es' ? '/es-es' : '';
-  return MW_BASE + pre + '/exercises/' + z.mw + '/bodyweight' + (cuerpo.modelo === 'f' ? '?model=f' : '');
+function urlMuscleWiki(z, tipo){
+  return MW_BASE + (getLang() === 'es' ? '/es-es' : '') + '/exercises/' + z.mw + '/' + (tipo || 'bodyweight');
 }
 function urlDarebee(p){ return DB_BASE + '/' + p; }
+function urlPrograma(id){ return urlDarebee('programs/' + id + '.html'); }
+function urlReto(regs){ return urlDarebee('challenge/goal/' + regs.map(r => DB_RETO[r]).sort().join('%7C') + '.html'); }
 
+// Cada cambio se guarda; si el plan está en la Agenda, la Agenda se actualiza
+function czCambio(volverA){ guardarCuerpo(); if (cuerpo.agenda) czSincronizar(); renderCuerpo(); if (volverA) verCaja('[data-cz=\'' + volverA + '\']'); }
 function czToggle(id){
   if (!CUERPO_IDS.includes(id)) return;
   const i = cuerpo.sel.indexOf(id);
   if (i >= 0) cuerpo.sel.splice(i, 1); else cuerpo.sel.push(id);
-  guardarCuerpo(); renderCuerpo();
+  czCambio();
 }
-function czTodo(on){ cuerpo.sel = on ? CUERPO_IDS.slice() : []; guardarCuerpo(); renderCuerpo(); }
-function czDias(n){ cuerpo.dias = [2, 3, 4].includes(n) ? n : 3; guardarCuerpo(); renderCuerpo(); verCaja('[data-cz=\'plan\']'); }
-function czModelo(m){ cuerpo.modelo = m === 'f' ? 'f' : 'm'; guardarCuerpo(); renderCuerpo(); }
+function czTodo(on){ cuerpo.sel = on ? CUERPO_IDS.slice() : []; czCambio(); }
+function czDias(n){ cuerpo.dias = n; cuerpo.ses = []; cuerpo = sanearCuerpo(cuerpo); czCambio('plan'); }
+function czModo(m){ cuerpo.modo = m === 'prog' ? 'prog' : 'zonas'; czCambio('plan'); }
+function czSesDia(i, wd){ if (cuerpo.ses[i]) cuerpo.ses[i].wd = +wd; czCambio('plan'); }
+function czSesHora(i, v){ const m = /^(\d{1,2}):(\d{2})$/.exec(v || ''); if (m && cuerpo.ses[i]) { cuerpo.ses[i].h = (+m[1]) * 60 + (+m[2]); czCambio('plan'); } }
+function czProg(id){ if (DB_PROG_IDS.includes(id)) { cuerpo.prog = id; czCambio('plan'); } }
+function czPDia(d){ const i = cuerpo.pwd.indexOf(d); if (i >= 0) { if (cuerpo.pwd.length > 1) cuerpo.pwd.splice(i, 1); } else cuerpo.pwd.push(d); cuerpo.pwd.sort(); czCambio('plan'); }
+function czPHora(v){ const m = /^(\d{1,2}):(\d{2})$/.exec(v || ''); if (m) { cuerpo.ph = (+m[1]) * 60 + (+m[2]); czCambio('plan'); } }
+function czAgenda(on){
+  cuerpo.agenda = !!on; guardarCuerpo(); czSincronizar(); renderCuerpo(); verCaja('[data-cz=\'plan\']');
+  toast(t(on ? 'cz_ag_added' : 'cz_ag_removed'));
+}
 
-/* Plan semanal: cada zona elegida sale DOS días por semana, en días separados.
-   La OMS recomienda actividades de fortalecimiento muscular que trabajen todos
-   los grandes grupos al menos dos días por semana (Directrices de la OMS sobre
-   actividad física y hábitos sedentarios, 2020). Las zonas se intercalan por
-   región (arriba, abajo, centro) para que cada día quede equilibrado. */
+/* Plan músculo a músculo: cada zona elegida sale DOS días por semana, en días
+   distintos, intercalando las regiones (arriba, abajo, centro) para que cada
+   sesión quede equilibrada. */
 function planCuerpo(sel, dias){
   const orden = [];
   const porReg = ['arriba', 'abajo', 'centro'].map(r => CUERPO_IDS.filter(id => sel.includes(id) && zonaDe(id).reg === r));
@@ -91,53 +116,105 @@ function planCuerpo(sel, dias){
     plan[d1].push(id);
     if (d2 !== d1) plan[d2].push(id);
   });
-  // dentro de cada día, en el orden del cuerpo (de arriba abajo)
   return plan.map(d => CUERPO_IDS.filter(id => d.includes(id)));
 }
 
-/* Mapa del cuerpo. Dibujo propio y esquemático (el de MuscleWiki tiene derechos).
-   Cada zona es una forma con data-z; las dos vistas comparten la silueta. */
-function siluetaCuerpo(){
-  const b = 'fill="#F1E8D6" stroke="#CDBF9F" stroke-width="1.5"';
-  return `<circle cx="100" cy="32" r="21" ${b}/>
-    <path d="M64,74 Q100,62 136,74 L141,150 Q134,196 130,208 L70,208 Q66,196 59,150 Z" ${b}/>
-    <ellipse cx="52" cy="120" rx="12" ry="30" ${b}/><ellipse cx="148" cy="120" rx="12" ry="30" ${b}/>
-    <ellipse cx="44" cy="172" rx="10" ry="28" ${b}/><ellipse cx="156" cy="172" rx="10" ry="28" ${b}/>
-    <circle cx="40" cy="206" r="9" ${b}/><circle cx="160" cy="206" r="9" ${b}/>
-    <ellipse cx="86" cy="252" rx="17" ry="46" ${b}/><ellipse cx="114" cy="252" rx="17" ry="46" ${b}/>
-    <ellipse cx="85" cy="334" rx="12" ry="40" ${b}/><ellipse cx="115" cy="334" rx="12" ry="40" ${b}/>
-    <ellipse cx="82" cy="380" rx="13" ry="6" ${b}/><ellipse cx="118" cy="380" rx="13" ry="6" ${b}/>`;
+/* Agenda: las sesiones son prácticas propias (categoría «Físico», marcadas con
+   fis) y momentos propios semanales que las proponen el día y a la hora
+   elegidos. Se rehacen enteras en cada cambio. Las prácticas fis no entran en el
+   patrón ni en el azar: solo salen en sus días. */
+function czSincronizar(){
+  const viejas = new Set(userLib.filter(p => p.fis).map(p => p.id));
+  userLib = userLib.filter(p => !p.fis);
+  userEvents = userEvents.filter(e => !e.fis && !viejas.has(e.pid));
+  favs = favs.filter(f => !viejas.has(f)); paused = paused.filter(f => !viejas.has(f));
+  if (cuerpo.agenda) {
+    const base = Date.now(), cat = t('tab_body'), hoy = new Date();
+    const momento = (pid, k, wd, h) => {
+      const e = sanearEvento({id: 'e' + base + 'f' + k, pid, time: h, rep: 'wdays', wd,
+        startY: hoy.getFullYear(), startM: hoy.getMonth() + 1, startD: hoy.getDate()});
+      if (e) e.fis = true;
+      return e;
+    };
+    if (cuerpo.modo === 'prog') {
+      const pr = DB_PROGRAMAS.find(p => p.id === cuerpo.prog);
+      const p = {id: 'u' + base + 'f0', cat, fis: true, title: t('cz_ses_prog').replace('{p}', t(pr.k)),
+        text: t('cz_ses_prog_txt'), link: urlPrograma(pr.id)};
+      userLib.push(p); userEvents.push(momento(p.id, 0, cuerpo.pwd.slice(), cuerpo.ph));
+    } else if (cuerpo.sel.length) {
+      planCuerpo(cuerpo.sel, cuerpo.dias).forEach((zonas, i) => {
+        const s = cuerpo.ses[i];
+        const p = {id: 'u' + base + 'f' + i, cat, fis: true, title: t('cz_ses_title').replace('{n}', i + 1),
+          text: t('cz_ses_txt').replace('{z}', zonas.map(id => t('cz_' + id)).join(', ')), link: urlDarebee(DB_CALENTAR)};
+        userLib.push(p); userEvents.push(momento(p.id, i, [s.wd], s.h));
+      });
+    }
+    userEvents = userEvents.filter(Boolean);
+  }
+  LS.set('mpt_userlib', userLib); LS.set('mpt_events', userEvents);
+  LS.set('mpt_favs', favs); LS.set('mpt_paused', paused); libCacheDirty();
+  LS.set('mpt_plans', {});
+  try { rebuildToday(); } catch (e) {}
+  try { scheduleNext(); } catch (e) {}
 }
+
+/* ---- Mapa del cuerpo: dibujo propio (el de MuscleWiki tiene derechos) ----
+   Cada forma se describe por una mitad (lado izquierdo) y se refleja. Las curvas
+   se suavizan con Catmull-Rom para que la silueta y los músculos sean redondos. */
+const r1 = v => Math.round(v * 10) / 10;
+function curva(pts){
+  const n = pts.length, P = i => pts[(i + n) % n];
+  let d = 'M' + pts[0][0] + ',' + pts[0][1];
+  for (let i = 0; i < n; i++) {
+    const p0 = P(i - 1), p1 = P(i), p2 = P(i + 1), p3 = P(i + 2);
+    d += ' C' + r1(p1[0] + (p2[0] - p0[0]) / 6) + ',' + r1(p1[1] + (p2[1] - p0[1]) / 6) + ' '
+       + r1(p2[0] - (p3[0] - p1[0]) / 6) + ',' + r1(p2[1] - (p3[1] - p1[1]) / 6) + ' ' + p2[0] + ',' + p2[1];
+  }
+  return d + 'Z';
+}
+const espejo = pts => pts.map(([x, y]) => [200 - x, y]);
+const par = pts => `<path d="${curva(pts)}"/><path d="${curva(espejo(pts))}"/>`;
+// Silueta: mitad izquierda del cuello a la entrepierna, y su reflejo
+const SILUETA = [[91,57],[88,67],[78,72],[64,77],[54,84],[48,96],[45,112],[43,128],[41,142],[38,158],[35,176],[32,192],[29,204],
+  [31,216],[37,218],[41,208],[44,196],[48,180],[52,162],[56,146],[59,130],[62,116],[66,126],[67,146],[68,166],[66,184],[65,204],
+  [67,232],[70,262],[73,290],[74,304],[72,322],[73,346],[76,372],[75,388],[73,398],[84,402],[93,399],[92,386],[92,370],[93,344],
+  [95,318],[95,302],[96,276],[97,246],[98,228],[100,220]];
+function siluetaCuerpo(){
+  const contorno = SILUETA.concat(espejo(SILUETA).reverse().slice(1));
+  return `<path class="czbase" d="${curva(contorno)}"/><ellipse class="czbase" cx="100" cy="34" rx="16" ry="20"/>`;
+}
+const ABS = [118, 135, 152, 169].map((y, i) => `<rect x="88.5" y="${y}" width="10" height="${i === 3 ? 18 : 14}" rx="3.5"/><rect x="101.5" y="${y}" width="10" height="${i === 3 ? 18 : 14}" rx="3.5"/>`).join('');
+const ANTEBRAZO = [[44,148],[52,150],[54,160],[50,176],[44,190],[38,190],[38,172],[40,158]];
+const HOMBRO = [[64,79],[56,84],[50,94],[48,106],[54,110],[61,100],[68,88]];
 const CUERPO_DELANTE = [
-  ['cuello', '<rect x="91" y="52" width="18" height="18" rx="5"/>'],
-  ['hombros', '<ellipse cx="64" cy="84" rx="15" ry="12"/><ellipse cx="136" cy="84" rx="15" ry="12"/>'],
-  ['pecho', '<ellipse cx="86" cy="101" rx="17" ry="14"/><ellipse cx="114" cy="101" rx="17" ry="14"/>'],
-  ['biceps', '<ellipse cx="52" cy="122" rx="9" ry="20"/><ellipse cx="148" cy="122" rx="9" ry="20"/>'],
-  ['antebrazos', '<ellipse cx="44" cy="171" rx="8" ry="23"/><ellipse cx="156" cy="171" rx="8" ry="23"/>'],
-  ['abdominales', '<rect x="89" y="120" width="22" height="62" rx="9"/>'],
-  ['oblicuos', '<ellipse cx="76" cy="152" rx="8" ry="24"/><ellipse cx="124" cy="152" rx="8" ry="24"/>'],
-  ['cuadriceps', '<ellipse cx="86" cy="252" rx="13" ry="38"/><ellipse cx="114" cy="252" rx="13" ry="38"/>']
+  ['cuello', par([[92,58],[97,62],[99,76],[94,77],[89,70]])],
+  ['hombros', par(HOMBRO)],
+  ['pecho', par([[70,86],[84,84],[97,88],[98,104],[92,114],[78,115],[68,108],[64,96]])],
+  ['biceps', par([[50,112],[56,110],[60,122],[58,138],[52,144],[46,136],[46,122]])],
+  ['antebrazos', par(ANTEBRAZO)],
+  ['abdominales', ABS],
+  ['oblicuos', par([[70,118],[84,120],[86,150],[84,182],[74,190],[69,170],[68,140]])],
+  ['cuadriceps', par([[70,228],[84,226],[95,236],[95,266],[90,292],[82,298],[75,292],[71,264]])]
 ];
 const CUERPO_DETRAS = [
-  ['cuello', '<rect x="91" y="52" width="18" height="16" rx="5"/>'],
-  ['trapecio', '<path d="M100,62 L126,80 L100,124 L74,80 Z"/>'],
-  ['hombros', '<ellipse cx="62" cy="86" rx="13" ry="11"/><ellipse cx="138" cy="86" rx="13" ry="11"/>'],
-  ['dorsales', '<ellipse cx="80" cy="122" rx="12" ry="26"/><ellipse cx="120" cy="122" rx="12" ry="26"/>'],
-  ['triceps', '<ellipse cx="52" cy="122" rx="9" ry="20"/><ellipse cx="148" cy="122" rx="9" ry="20"/>'],
-  ['antebrazos', '<ellipse cx="44" cy="171" rx="8" ry="23"/><ellipse cx="156" cy="171" rx="8" ry="23"/>'],
-  ['lumbares', '<rect x="88" y="142" width="24" height="34" rx="9"/>'],
-  ['gluteos', '<ellipse cx="88" cy="200" rx="15" ry="16"/><ellipse cx="112" cy="200" rx="15" ry="16"/>'],
-  ['isquios', '<ellipse cx="86" cy="258" rx="13" ry="33"/><ellipse cx="114" cy="258" rx="13" ry="33"/>'],
-  ['gemelos', '<ellipse cx="85" cy="324" rx="11" ry="25"/><ellipse cx="115" cy="324" rx="11" ry="25"/>']
+  ['cuello', par([[92,56],[99,56],[99,66],[93,66]])],
+  ['trapecio', par([[100,58],[93,60],[86,70],[70,78],[80,88],[92,104],[100,128]])],
+  ['hombros', par(HOMBRO)],
+  ['dorsales', par([[66,104],[78,100],[90,112],[95,134],[90,158],[78,162],[70,146],[66,126]])],
+  ['triceps', par([[46,112],[53,110],[58,124],[57,140],[50,146],[45,134],[44,122]])],
+  ['antebrazos', par(ANTEBRAZO)],
+  ['lumbares', par([[88,150],[99,152],[99,188],[90,190],[85,176],[85,160]])],
+  ['gluteos', par([[68,196],[84,192],[98,198],[99,220],[92,234],[78,236],[68,226],[66,210]])],
+  ['isquios', par([[70,240],[84,238],[95,244],[95,274],[90,296],[80,298],[73,288],[70,264]])],
+  ['gemelos', par([[73,306],[84,302],[92,310],[93,332],[88,356],[80,358],[75,344],[72,324]])]
 ];
 function mapaCuerpoSVG(vista, zonas){
   const g = zonas.map(([id, formas]) => {
-    const on = cuerpo.sel.includes(id);
-    return `<g class="czona${on ? ' on' : ''}" data-z="${id}" role="button" tabindex="0" aria-pressed="${on}"
-      aria-label="${esc(t('cz_' + id))}" onclick="czToggle('${id}')"
-      onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();czToggle('${id}')}"><title>${esc(t('cz_' + id))}</title>${formas}</g>`;
+    const on = cuerpo.sel.includes(id), nombre = esc(t('cz_' + id));
+    return `<g class="czona${on ? ' on' : ''}" data-z="${id}" role="button" tabindex="0" aria-pressed="${on}" aria-label="${nombre}"
+      onclick="czToggle('${id}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();czToggle('${id}')}"><title>${nombre}</title>${formas}</g>`;
   }).join('');
-  return `<figure class="czfig"><svg viewBox="20 6 160 384" role="group" aria-label="${esc(t(vista))}">${siluetaCuerpo()}${g}</svg>
+  return `<figure class="czfig"><svg viewBox="22 10 156 396" role="group" aria-label="${esc(t(vista))}">${siluetaCuerpo()}${g}</svg>
     <figcaption>${t(vista)}</figcaption></figure>`;
 }
 
@@ -149,15 +226,67 @@ function fichaZona(id){
   return `<div class="czficha">
     <h3>${esc(t('cz_' + id))}</h3>
     <p class="muted">${esc(t('cz_' + id + '_d'))}</p>
+    <p class="czcal"><b>${t('cz_warm_zone')}</b> ${esc(t('cz_' + id + '_w'))}</p>
     <div class="czenl">${enlaceExt(urlMuscleWiki(z), t('cz_mw'))}
+      ${enlaceExt(urlMuscleWiki(z, 'stretches'), t('cz_mw_mob'))}
       ${z.db.map(p => enlaceExt(urlDarebee('collections/' + p + '.html'), t('cz_db') + ' · ' + t('cz_c_' + p.replace(/-/g, '_')))).join('')}</div>
   </div>`;
+}
+const fmtHora = m => pad(Math.floor(m / 60)) + ':' + pad(m % 60);
+function selDia(val, onchange){
+  return `<select onchange="${onchange}">${[1, 2, 3, 4, 5, 6, 0].map(d => `<option value="${d}" ${d === val ? 'selected' : ''}>${esc(nombreDia(d))}</option>`).join('')}</select>`;
+}
+function botonesAgenda(puede){
+  if (!puede) return '';
+  return cuerpo.agenda
+    ? `<p class="czok">✓ ${t('cz_ag_on')}</p><button class="btn ghost block" onclick="czAgenda(false)">${t('cz_ag_off_btn')}</button>`
+    : `<button class="btn primary block" onclick="czAgenda(true)">📅 ${t('cz_ag_btn')}</button>`;
+}
+// Regiones de las zonas elegidas, para recomendar retos y programas
+function regionesSel(){ return ['arriba', 'centro', 'abajo'].filter(r => cuerpo.sel.some(id => zonaDe(id).reg === r)); }
+
+function planZonasHTML(sel){
+  if (!sel.length) return `<p class="muted">${t('cz_plan_nozones')}</p>`;
+  const plan = planCuerpo(sel, cuerpo.dias);
+  return `<div class="row" role="group" aria-label="${esc(t('cz_days'))}" style="margin-bottom:12px">
+      ${[2, 3, 4].map(n => `<button class="btn ${cuerpo.dias === n ? 'primary' : 'ghost'}" style="flex:1"
+        aria-pressed="${cuerpo.dias === n}" onclick="czDias(${n})">${t('cz_days_n').replace('{n}', n)}</button>`).join('')}
+    </div>
+    ${plan.map((d, i) => `<div class="czdia">
+      <div class="czdia-h"><h3>${t('cz_day').replace('{n}', i + 1)}</h3>
+        ${selDia(cuerpo.ses[i].wd, `czSesDia(${i},this.value)`)}
+        <input type="time" value="${fmtHora(cuerpo.ses[i].h)}" aria-label="${esc(t('cz_time'))}" onchange="czSesHora(${i},this.value)"></div>
+      <p class="czdia-l">${enlaceExt(urlDarebee(DB_CALENTAR), t('cz_warm'))}</p>
+      <ul>${d.map(id => `<li>${esc(t('cz_' + id))} · ${enlaceExt(urlMuscleWiki(zonaDe(id)), t('cz_mw_short'))}</li>`).join('')}</ul>
+      <p class="czdia-l">${enlaceExt(urlDarebee(DB_CALMA), t('cz_cool'))}</p>
+    </div>`).join('')}
+    <p class="muted" style="margin:6px 0 12px;font-size:.86rem">${t('cz_plan_rest')}</p>
+    ${botonesAgenda(true)}`;
+}
+function planProgHTML(){
+  const regs = regionesSel();
+  return `${regs.length ? `<p class="muted" style="margin:0 0 6px"><b>${t('cz_rec')}</b></p>
+      <ul class="czprog">
+        <li>${enlaceExt(urlReto(regs), t('cz_rec_reto').replace('{z}', regs.map(r => t('cz_reg_' + r)).join(', ')))}</li>
+        ${regs.length >= 2 ? `<li>${t('cz_rec_full')}</li>` : ''}
+      </ul>` : ''}
+    <p class="muted" style="margin:10px 0 6px">${t('cz_prog_pick')}</p>
+    <div class="czprogs" role="radiogroup">
+      ${DB_PROGRAMAS.map(p => `<div class="czprogfila${cuerpo.prog === p.id ? ' on' : ''}">
+        <button type="button" role="radio" aria-checked="${cuerpo.prog === p.id}" class="czradio" onclick="czProg('${p.id}')">${cuerpo.prog === p.id ? '◉' : '○'} ${esc(t(p.k))}</button>
+        ${enlaceExt(urlPrograma(p.id), t('cz_see'))}
+      </div>`).join('')}
+    </div>
+    <p class="muted" style="margin:12px 0 6px">${t('cz_prog_days')}</p>
+    <div class="czwd">${[1, 2, 3, 4, 5, 6, 0].map(d => `<button type="button" class="czchip${cuerpo.pwd.includes(d) ? ' on' : ''}" aria-pressed="${cuerpo.pwd.includes(d)}" onclick="czPDia(${d})">${esc(nombreDia(d).slice(0, 3))}</button>`).join('')}</div>
+    <label class="fld" style="margin-top:10px">${t('cz_time')}</label>
+    <input type="time" value="${fmtHora(cuerpo.ph)}" onchange="czPHora(this.value)" style="margin-bottom:12px">
+    ${botonesAgenda(true)}`;
 }
 
 function renderCuerpo(){
   const M = document.getElementById('main');
   const sel = CUERPO_IDS.filter(id => cuerpo.sel.includes(id));
-  const plan = sel.length ? planCuerpo(sel, cuerpo.dias) : [];
   M.innerHTML = `
     <div class="card">
       <h2 style="margin:0 0 6px">${t('cz_title')}</h2>
@@ -172,36 +301,20 @@ function renderCuerpo(){
     </div>
     ${sel.length ? `<div class="card" data-cz="zonas">
       <h2 style="margin:0 0 4px">${t('cz_sel').replace('{n}', sel.length)}</h2>
-      <p class="muted" style="margin:0 0 6px">${t('cz_sel_help')}</p>
+      <p class="muted" style="margin:0 0 6px">${t('cz_sel_help')} ${enlaceExt(ACSM_CALENTAR, t('cz_acsm'))}</p>
       ${sel.map(fichaZona).join('')}
-    </div>
+    </div>` : ''}
     <div class="card" data-cz="plan">
       <h2 style="margin:0 0 4px">${t('cz_plan')}</h2>
       <p class="muted" style="margin:0 0 10px;line-height:1.55">${t('cz_plan_help')}</p>
-      <div class="row" role="group" aria-label="${esc(t('cz_days'))}" style="margin-bottom:12px">
-        ${[2, 3, 4].map(n => `<button class="btn ${cuerpo.dias === n ? 'primary' : 'ghost'}" style="flex:1"
-          aria-pressed="${cuerpo.dias === n}" onclick="czDias(${n})">${t('cz_days_n').replace('{n}', n)}</button>`).join('')}
+      <div class="row" role="group" style="margin-bottom:12px">
+        <button class="btn ${cuerpo.modo === 'zonas' ? 'primary' : 'ghost'}" style="flex:1" aria-pressed="${cuerpo.modo === 'zonas'}" onclick="czModo('zonas')">${t('cz_mode_z')}</button>
+        <button class="btn ${cuerpo.modo === 'prog' ? 'primary' : 'ghost'}" style="flex:1" aria-pressed="${cuerpo.modo === 'prog'}" onclick="czModo('prog')">${t('cz_mode_p')}</button>
       </div>
-      ${plan.map((d, i) => `<div class="czdia">
-        <h3>${t('cz_day').replace('{n}', i + 1)}</h3>
-        <p class="czdia-l">${enlaceExt(urlDarebee(DB_CALENTAR), t('cz_warm'))}</p>
-        <ul>${d.map(id => `<li>${esc(t('cz_' + id))} · ${enlaceExt(urlMuscleWiki(zonaDe(id)), t('cz_mw_short'))}</li>`).join('')}</ul>
-        <p class="czdia-l">${enlaceExt(urlDarebee(DB_CALMA), t('cz_cool'))}</p>
-      </div>`).join('')}
-      <p class="muted" style="margin:10px 0 0;font-size:.86rem">${t('cz_plan_rest')}</p>
-    </div>` : ''}
-    <div class="card">
-      <h2 style="margin:0 0 4px">${t('cz_progs')}</h2>
-      <p class="muted" style="margin:0 0 8px">${t('cz_progs_help')}</p>
-      <ul class="czprog">${DB_PROGRAMAS.map(x => `<li>${enlaceExt(urlDarebee(x.p), t(x.k))}</li>`).join('')}</ul>
+      ${cuerpo.modo === 'prog' ? planProgHTML() : planZonasHTML(sel)}
     </div>
     <div class="card">
       <p style="margin:0 0 10px;line-height:1.55"><b>${t('legal_cuerpo_t')}</b> ${t('legal_cuerpo')}</p>
-      <p class="muted" style="margin:0 0 10px;font-size:.86rem;line-height:1.5">${t('cz_credits')}</p>
-      <p class="muted" style="margin:0 0 6px;font-size:.86rem">${t('cz_model')}</p>
-      <div class="row">
-        <button class="btn ${cuerpo.modelo === 'm' ? 'primary' : 'ghost'}" style="flex:1" aria-pressed="${cuerpo.modelo === 'm'}" onclick="czModelo('m')">${t('cz_model_m')}</button>
-        <button class="btn ${cuerpo.modelo === 'f' ? 'primary' : 'ghost'}" style="flex:1" aria-pressed="${cuerpo.modelo === 'f'}" onclick="czModelo('f')">${t('cz_model_f')}</button>
-      </div>
+      <p class="muted" style="margin:0;font-size:.86rem;line-height:1.5">${t('cz_credits')}</p>
     </div>`;
 }

@@ -108,7 +108,7 @@ global y `index.html` los carga en este orden:
 | `archivos.js` | importar y exportar |
 | `compartir.js` | invitar, textos legales y suscripción |
 | `noveno.js` | la pestaña de El Noveno Camino |
-| `cuerpo.js` | la pestaña Cuerpo: mapa del cuerpo propio (SVG), zonas, enlaces a MuscleWiki y DAREBEE y plan semanal (`planCuerpo`: cada zona dos días distintos). Estado en `mpt_cuerpo`, saneado con `sanearCuerpo`. Solo enlaza: no copia ni guarda ejercicios (MuscleWiki prohíbe el scraping y DAREBEE el uso de su material en apps) |
+| `cuerpo.js` | la pestaña Físico: maniquí propio (SVG, cada forma por media silueta reflejada y suavizada con Catmull-Rom), zonas, calentamientos, enlaces a MuscleWiki y DAREBEE, plan semanal (`planCuerpo`: cada zona dos días distintos) o programa de DAREBEE, y su paso a la Agenda (`czSincronizar`: prácticas propias y momentos semanales marcados con `fis`, que no entran en el patrón ni en el azar). Estado en `mpt_cuerpo`, saneado con `sanearCuerpo`. Solo enlaza: no copia ni guarda ejercicios |
 | `ajustes.js` | la pantalla de Ajustes |
 | `calendario.js` | el calendario descargable (solo web) |
 | `arranque.js` | lo que se ejecuta al abrir; va siempre el último |
@@ -484,15 +484,16 @@ del máximo (ZIP «bomba»). Sin ZIP cifrados ni ZIP64; máximo `ZIP_MAX_ENTRADA
 y, si no, página de códigos 850 (lo que hace Windows en español). `docxToText()`
 usa el mismo lector.
 
-**Archivos para varias prácticas (ZIP).** `abrirZipInfo()` → `analizarZip(file)`
-empareja cada archivo con su práctica por **título** (`normTitulo()`: sin tildes,
-mayúsculas ni signos, cualquier alfabeto; `indiceTitulos()` incluye los títulos
-en español e inglés y los de las propias). Descarta carpetas, `__MACOSX`, ocultos,
-títulos ambiguos, repetidos, demasiado grandes y cifrados, y lo enseña todo antes
-de guardar. `aplicarZip()` guarda uno a uno en IndexedDB (`ADJ.guardar`) y deja la
-ficha en `p.adj` (propias) o `adjLibreria` (biblioteca), como al adjuntar a mano.
-Se emparejó por título y no por código porque la persona reconoce sus prácticas
-por el título.
+**Subir prácticas y archivos (`subirPracticas`).** Un solo selector con varios
+archivos. Cada documento (Word, JSON, texto) se lee con `leerPracticasDe()` y solo
+cuenta como documento si trae prácticas; si no, es un archivo más. Los ZIP se abren
+con `zipEntradas()`. Primero se añaden las prácticas (`addImportedPracticas(arr,
+true)`), luego `emparejarArchivos()` relaciona cada archivo con su práctica por
+**título** (`normTitulo()`: sin tildes, mayúsculas ni signos, cualquier alfabeto;
+`indiceTitulos()` incluye español, inglés y propias), y `pintarZip()` lo enseña
+antes de guardar. `aplicarZip()` guarda uno a uno en IndexedDB y deja la ficha en
+`p.adj` (propias) o `adjLibreria` (biblioteca). Al final, `finSubida()` ofrece
+enviar las prácticas nuevas al autor.
 
 **Métricas (`registro.js`).** Por día, en `mpt_stats.days[fecha]`: `h`, `extra`,
 `ps`/`pv`, `hor` (posposiciones por hora), `camb` (descartes) y, desde la 3.97,
