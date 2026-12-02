@@ -1363,7 +1363,10 @@ mk(async (w,d)=>{
     const tre=w.eval("PRACTICES_ES.filter(p=>p.cat==='temblor')");
     w.renderFullPractice('p226','lib'); const h=d.getElementById('main').innerHTML;
     const r2=tre.length===7 && tre.every(p=>p.link==='https://treglobal.org/about/') && h.includes(w.t('legal_tre')) && !w.avisoPractica(bid('p216'));
-    const r3=w.eval("PRACTICES_ES.filter(p=>p.cat==='diario').length")===7 && bid('p214').text.includes('rechazas de otros está dentro de ti') && !bid('p214').text.includes('si te molesta');
+    const r3=w.eval("PRACTICES_ES.filter(p=>p.cat==='diario').length")===7 && bid('p214').text.includes('rechazas de otros está dentro de ti') && !bid('p214').text.includes('si te molesta')
+      // mismo orden que la infografía (hoja 4): 1 afecta, 2 molesta, 3 gusta, 4 proyección; y las preguntas, una por punto
+      && /1\. Lo que otros[\s\S]*2\. Todo lo que te molesta[\s\S]*3\. Todo lo que te gusta[\s\S]*4\. Todo lo que experimentas[\s\S]*1\. ¿Qué me ha afectado[\s\S]*2\. ¿Qué me ha molestado[\s\S]*3\. ¿Qué he admirado[\s\S]*4\. ¿Qué creencia/.test(bid('p214').text)
+      && w.eval('NOVENO_QS_ES').find(e=>e.a==='Lao Tsé').c.includes('Tao Te King');
     w.gotoTab('home'); return r1 && r2 && r3;
   })());
   ok('bienvenida: «Abrir y cerrar el día» se suma con su propio paso', (function(){
