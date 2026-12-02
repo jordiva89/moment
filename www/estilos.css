@@ -357,3 +357,21 @@ button.hpart:focus-visible{ outline:2px solid var(--dorado); outline-offset:1px 
 .czdia ul{margin:4px 0;padding-left:20px;line-height:1.6}
 .czdia-l{margin:2px 0;font-size:.88rem}
 .czprog{margin:0;padding-left:20px;line-height:1.8}
+/* Pasos para subir varias prácticas y sus archivos */
+.uppasos{margin:0 0 8px;padding-left:20px;line-height:1.55;font-size:.92rem}
+.uppasos li{margin-bottom:6px}
+/* Físico (4.00): maniquí con silueta propia, calentamientos y plan con agenda */
+.czbase{fill:#F3EADB;stroke:#C9B998;stroke-width:1.4}
+.czona path,.czona rect{stroke-linejoin:round}
+.czcal{margin:0 0 6px;font-size:.88rem;line-height:1.45}
+.czdia-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px}
+.czdia-h h3{margin:0;flex:1 0 auto}
+.czdia-h select,.czdia-h input{width:auto;margin:0;padding:6px 8px}
+.czok{margin:0 0 8px;color:var(--verde2);font-weight:600;font-size:.92rem}
+.czprogs{display:flex;flex-direction:column;gap:6px}
+.czprogfila{display:flex;align-items:center;gap:8px;border:1px solid #E4D9C2;border-radius:12px;padding:8px 10px;background:#FFFDF7}
+.czprogfila.on{border-color:var(--verde);background:#F1F4EC}
+.czradio{flex:1;text-align:left;background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer}
+.czwd{display:flex;flex-wrap:wrap;gap:6px}
+.czdia,.czprog,.czficha,.czprogs{text-align:left}
+.czprog li,.czdia li{text-align:left}

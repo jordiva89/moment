@@ -463,7 +463,7 @@ function esEjemploPlantilla(p){
     .concat(parseFriendlyPracticas(PLANTILLA_LINEAS_EN.join('\n'))).map(firmaPractica);
   return _firmasEjemplo.includes(firmaPractica(p));
 }
-function addImportedPracticas(arr){
+function addImportedPracticas(arr, silencioso){
   let n=0, ejemplos=0; const base=Date.now();
   (arr||[]).forEach((it,k)=>{
     if(!it || !it.title || (!it.text && !it.link)) return;
@@ -474,13 +474,14 @@ function addImportedPracticas(arr){
     userLib.push(p); n++;
   });
   if(!n){
-    toast(ejemplos ? t('im_only_examples') : t('im_none'));
-    return;
+    if(!silencioso) toast(ejemplos ? t('im_only_examples') : t('im_none'));
+    return {n:0, ejemplos, nuevas:[]};
   }
   LS.set('mpt_userlib', userLib); libCacheDirty();
   LS.set('mpt_plans', {});
   statUso('imp', n);
   scheduleNext();
+  if(silencioso) return {n, ejemplos, nuevas:userLib.slice(-n)};
   closeModal(); renderLib();
   toast(t('im_added').replace('{n}',n));
   const nuevas=userLib.slice(-n);
@@ -489,42 +490,27 @@ function addImportedPracticas(arr){
   }
 }
 
-function importPracticesFile(file){
-  if(!file) return;
-  if(file.size>IMPORT_MAX_MB*1024*1024){ toast(t('adj_too_big').replace('{n}', IMPORT_MAX_MB)); return; }
-  if(/\.docx$/i.test(file.name||'')){
-    // documento Word: se extrae el texto y se interpreta el formato de la plantilla
-    file.arrayBuffer()
-      .then(docxToText)
-      .then(txt=>addImportedPracticas(parseFriendlyPracticas(txt)))
-      .catch(()=>toast(t('ts_docx_fail')));
-    return;
-  }
-  const r=new FileReader();
-  r.onload=()=>{
-    try{
-      let txt=String(r.result).trim();
-      // 1º se intenta como JSON (admite también un practices.js exportado);
-      // 2º como texto con el formato de la plantilla (Título:/Categoría:/Texto:)
-      let arr=null;
-      const i=txt.indexOf('['), j=txt.lastIndexOf(']');
-      if(i>=0 && j>i){ try{ const a=JSON.parse(txt.slice(i, j+1)); if(Array.isArray(a)) arr=a; }catch(e){} }
-      if(!arr) arr=parseFriendlyPracticas(txt);
-      addImportedPracticas(arr);
-    }catch(e){ toast(t('ts_json_fail')); }
-  };
-  r.readAsText(file);
+// Lee las prácticas de un documento (Word, JSON o texto con el formato de la
+// plantilla). Devuelve la lista, vacía si el archivo no es un documento de prácticas.
+async function leerPracticasDe(file){
+  if(/\.docx$/i.test(file.name||'')) return parseFriendlyPracticas(await docxToText(await file.arrayBuffer()));
+  const txt=String(await file.text()).trim();
+  const i=txt.indexOf('['), j=txt.lastIndexOf(']');
+  if(i>=0 && j>i){ try{ const a=JSON.parse(txt.slice(i, j+1)); if(Array.isArray(a)) return a; }catch(e){} }
+  return parseFriendlyPracticas(txt);
 }
-
-/* ---- Archivos para varias prácticas a la vez (ZIP) ----
-   Cada archivo del ZIP se llama como el título de su práctica: «Respiración
-   consciente.mp3». La persona reconoce cada práctica por su título, no por su
-   código, así que el emparejamiento es por título. Dan igual las mayúsculas, las
-   tildes y los signos (un nombre de archivo no admite «?» ni «:»), y vale el
-   título en cualquiera de los idiomas de la biblioteca. Sirve para las prácticas
-   de la biblioteca y para las propias. Los archivos se guardan en el dispositivo,
-   igual que al añadirlos uno a uno. Primero se muestra qué va con qué y qué no
-   encaja; no se guarda nada hasta confirmar. */
+/* ---- Subir prácticas y sus archivos, todo de una vez ----
+   Un único botón admite varios archivos a la vez:
+   · documentos con prácticas (Word, JSON o texto con el formato de la plantilla),
+     que se añaden como prácticas propias;
+   · los archivos de esas prácticas (imagen, audio, vídeo, texto, cualquier otro),
+     sueltos o dentro de un ZIP, cada uno llamado como el TÍTULO de su práctica:
+     «Respiración consciente.mp3». La persona reconoce cada práctica por su
+     título, no por su código. Dan igual las mayúsculas, las tildes y los signos
+     (un nombre de archivo no admite «?» ni «:»), y vale el título en español o en
+     inglés. Valen para las prácticas nuevas, las propias y las de la biblioteca.
+   Primero se añaden las prácticas; luego se muestra qué archivo va con qué
+   práctica y qué no encaja, y no se guarda ningún archivo hasta confirmar. */
 const ZIP_MIME={jpg:'image/jpeg', jpeg:'image/jpeg', png:'image/png', gif:'image/gif', webp:'image/webp',
   heic:'image/heic', avif:'image/avif', svg:'image/svg+xml',
   mp3:'audio/mpeg', m4a:'audio/mp4', aac:'audio/aac', ogg:'audio/ogg', oga:'audio/ogg', opus:'audio/ogg',
@@ -554,51 +540,75 @@ function zipEsBasura(ruta){
   return !base || /\/$/.test(ruta) || /(^|[\/\\])__MACOSX[\/\\]/.test(ruta) || base.startsWith('.')
     || /^(thumbs\.db|desktop\.ini)$/i.test(base);
 }
-// Explicación y botón para elegir el ZIP (desde la Biblioteca o desde «Nueva práctica»)
-function abrirZipInfo(){
-  document.getElementById('modalContent').innerHTML=`
-    <h3>${t('zip_title_info')}</h3>
-    <p class="muted" style="line-height:1.55">${t('zip_help').replace('{n}', ADJ_MAX_MB)}</p>
-    <button class="btn primary block" onclick="abrirZipAdjuntos()">${t('zip_choose')}</button>
-    <button class="btn ghost block" onclick="closeModal()">${t('na_cancel')}</button>`;
-  openModal();
+// Archivos sueltos y archivos de un ZIP, con un lector común
+function entradaDeArchivo(f){
+  return {nombre:f.name||'', usize:f.size, legible:true, leer:async()=>new Uint8Array(await f.arrayBuffer())};
 }
-let _zip=null;   // {blob, va:[…]} mientras se revisa el resultado
-function abrirZipAdjuntos(){
-  let el=document.getElementById('zip_file');
-  if(!el){
-    el=document.createElement('input'); el.type='file'; el.id='zip_file'; el.accept='.zip,application/zip';
-    el.style.display='none'; el.onchange=()=>{ const f=el.files[0]; el.value=''; analizarZip(f); };
-    document.body.appendChild(el);
-  }
-  el.click();
+function entradasDeZip(blob, ents){
+  return ents.filter(en=>!zipEsBasura(en.nombre)).map(en=>({
+    nombre:en.nombre.split(/[\/\\]/).pop(), usize:en.usize,
+    legible:!(en.cifrado || (en.metodo!==0 && en.metodo!==8)),
+    leer:()=>zipLeer(blob, en, ADJ_MAX_MB*1024*1024)}));
 }
-async function analizarZip(file){
-  if(!file) return;
-  let entradas;
-  try{ entradas=await zipEntradas(file); }
-  catch(e){ anota('zip', e); toast(e && e.message==='zip-muchos' ? t('zip_many').replace('{n}', ZIP_MAX_ENTRADAS) : t('zip_fail')); return; }
+// Empareja cada archivo con su práctica por título
+function emparejarArchivos(items){
   const idx=indiceTitulos(), max=ADJ_MAX_MB*1024*1024, usados=new Set();
   const r={va:[], sin:[], varias:[], repes:[], grandes:[], malos:[]};
-  entradas.forEach(en=>{
-    if(zipEsBasura(en.nombre)) return;
-    const nombre=en.nombre.split(/[\/\\]/).pop();
-    const punto=nombre.lastIndexOf('.');
+  items.forEach(it=>{
+    const nombre=it.nombre, punto=nombre.lastIndexOf('.');
     const raiz=punto>0 ? nombre.slice(0, punto) : nombre, ext=punto>0 ? nombre.slice(punto+1).toLowerCase() : '';
     const ids=idx.get(normTitulo(raiz));
     if(!ids){ r.sin.push(nombre); return; }
     if(ids.size>1){ r.varias.push(nombre); return; }
     const pid=[...ids][0];
     if(usados.has(pid)){ r.repes.push(nombre); return; }
-    if(en.usize>max){ r.grandes.push(nombre); return; }
-    if(en.cifrado || (en.metodo!==0 && en.metodo!==8)){ r.malos.push(nombre); return; }
+    if(it.usize>max){ r.grandes.push(nombre); return; }
+    if(!it.legible){ r.malos.push(nombre); return; }
     usados.add(pid);
-    r.va.push({en, pid, nombre, mime:ZIP_MIME[ext]||'application/octet-stream', cambia:!!adjDe(byId(pid))});
+    r.va.push({it, pid, nombre, mime:ZIP_MIME[ext]||'application/octet-stream', cambia:!!adjDe(byId(pid))});
   });
-  _zip={blob:file, va:r.va};
-  pintarZip(r);
+  return r;
 }
-function pintarZip(r){
+let _zip=null;      // {va:[…]} mientras se revisa el resultado
+let _subida=null;   // prácticas recién añadidas, para ofrecer enviarlas al final
+async function subirPracticas(lista){
+  const files=[...(lista||[])]; if(!files.length) return;
+  const docs=[], items=[];
+  for(const f of files){
+    const ext=((f.name||'').split('.').pop()||'').toLowerCase();
+    if(ext==='zip'){
+      try{ items.push(...entradasDeZip(f, await zipEntradas(f))); }
+      catch(e){ anota('zip', e); toast(e && e.message==='zip-muchos' ? t('zip_many').replace('{n}', ZIP_MAX_ENTRADAS) : t('zip_fail')); }
+      continue;
+    }
+    // un documento solo cuenta como tal si trae prácticas; si no, es un archivo más
+    if(['docx','json','js','txt'].includes(ext) && f.size<=IMPORT_MAX_MB*1024*1024){
+      let arr=null; try{ arr=await leerPracticasDe(f); }catch(e){}
+      if(Array.isArray(arr) && arr.some(it=>it && it.title && (it.text || it.link))){ docs.push(...arr); continue; }
+    }
+    items.push(entradaDeArchivo(f));
+  }
+  const res=docs.length ? addImportedPracticas(docs, true) : {n:0, ejemplos:0, nuevas:[]};
+  _subida=res.n ? res.nuevas : null;
+  if(!items.length){
+    if(!res.n){ toast(res.ejemplos ? t('im_only_examples') : t('im_none')); return; }
+    closeModal(); renderLib(); toast(t('im_added').replace('{n}', res.n)); finSubida();
+    return;
+  }
+  _zip={va:[]};
+  const r=emparejarArchivos(items);
+  _zip.va=r.va;
+  pintarZip(r, res.n);
+}
+// Tras subir prácticas nuevas, ofrecer enviarlas al autor (como antes)
+function finSubida(){
+  const nuevas=_subida; _subida=null;
+  if(nuevas && nuevas.length && confirm(t('cf_send_import').replace('{x}', nuevas.length===1?t('cf_send_1'):t('cf_send_n').replace('{n}',nuevas.length)))){
+    enviarPracticasEmail(nuevas);
+  }
+}
+function cancelarSubida(){ _zip=null; closeModal(); renderLib(); finSubida(); }
+function pintarZip(r, nuevas){
   const lista=(arr, f)=>{
     const vis=arr.slice(0, 40).map(f).join('');
     return `<ul class="ziplista">${vis}${arr.length>40?`<li class="muted">${t('zip_more').replace('{n}', arr.length-40)}</li>`:''}</ul>`;
@@ -608,6 +618,7 @@ function pintarZip(r){
   const p=x=>byId(x.pid)||{title:x.pid};
   document.getElementById('modalContent').innerHTML=`
     <h3>${t('zip_title')}</h3>
+    ${nuevas?`<p style="margin:0 0 10px"><b>${t('im_added').replace('{n}', nuevas)}</b></p>`:''}
     ${r.va.length ? `<p class="muted" style="margin:0 0 4px"><b>${t('zip_ok').replace('{n}', r.va.length)}</b></p>
       ${lista(r.va, x=>`<li>${adjIcono(adjTipo(x.mime, x.nombre))} ${esc(x.nombre)} → <b>${esc(p(x).title)}</b>${x.cambia?` <span class="muted">(${t('zip_replace')})</span>`:''}</li>`)}`
       : `<p class="muted">${t('zip_none')}</p>`}
@@ -615,7 +626,7 @@ function pintarZip(r){
     <p id="zip_estado" class="muted" style="margin:10px 0 0"></p>
     <div class="row" style="margin-top:14px">
       ${r.va.length?`<button id="zip_si" class="btn primary" style="flex:1" onclick="aplicarZip()">${t('zip_apply').replace('{n}', r.va.length)}</button>`:''}
-      <button id="zip_no" class="btn ghost" style="flex:1" onclick="_zip=null;closeModal()">${t('na_cancel')}</button>
+      <button id="zip_no" class="btn ghost" style="flex:1" onclick="cancelarSubida()">${t(r.va.length?'na_cancel':'gd_ok')}</button>
     </div>`;
   openModal(true);
 }
@@ -630,7 +641,8 @@ async function aplicarZip(){
     const x=z.va[i];
     if(estado) estado.textContent=t('zip_working').replace('{i}', i+1).replace('{n}', z.va.length);
     try{
-      const datos=await zipLeer(z.blob, x.en, ADJ_MAX_MB*1024*1024);
+      const datos=await x.it.leer();
+      if(datos.length>ADJ_MAX_MB*1024*1024) throw new Error('zip-grande');
       const id='a'+Date.now()+Math.floor(Math.random()*1000)+'z'+i;
       await ADJ.guardar(id, new Blob([datos], {type:x.mime}));
       const ficha={id, tipo:adjTipo(x.mime, x.nombre), nombre:x.nombre, mime:x.mime, kb:Math.round(datos.length/1024)};
@@ -648,7 +660,8 @@ async function aplicarZip(){
   try{ if(!IS_NATIVE && navigator.storage && navigator.storage.persist) navigator.storage.persist(); }catch(e){}
   if(hechos) statUso('zip', hechos);
   closeModal();
-  try{ if(document.getElementById('liblist')) renderLibList(); }catch(e){}
+  try{ renderLib(); }catch(e){}
   try{ hidratarAdjuntos(); }catch(e){}
   toast(fallos ? t('zip_partial').replace('{n}', hechos).replace('{f}', fallos) : t('zip_done').replace('{n}', hechos));
+  finSubida();
 }

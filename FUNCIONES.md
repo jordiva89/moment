@@ -3,7 +3,7 @@
 Inventario completo de funciones, para tenerlo a la vista al escribir sobre la
 app, preparar la ficha de Google Play o explicársela a alguien.
 
-Versión 3.99 · 208 prácticas · español e inglés
+Versión 4.00 · 208 prácticas · español e inglés
 
 ---
 
@@ -83,13 +83,17 @@ Aquí está el control fino: cuando ya conoces las prácticas, montas tu día ex
 - **Añade un archivo a cualquier práctica**, también a las de la biblioteca de la
   app, desde su ficha. Las imágenes, audios, vídeos y textos se ven en la propia
   ficha; el resto se guarda en el móvil con un botón.
-- **Archivos para muchas prácticas a la vez (ZIP):** metes en un ZIP un archivo
-  por práctica, cada uno llamado como el título de su práctica («Respiración
-  consciente.mp3»). Dan igual mayúsculas, tildes y signos, y vale el título en
-  español o en inglés. Sirve para la biblioteca y para las tuyas. Antes de guardar
-  nada, la app enseña qué va con qué y qué no encaja (sin práctica con ese título,
-  título repetido, archivo de más de 100 MB…). Está en la Biblioteca y en «Nueva
-  práctica».
+- **Subir varias prácticas y sus archivos de una vez:** un solo botón, al final
+  de «Crear nueva práctica», admite varios archivos a la vez: el documento con
+  las prácticas (Word, texto o JSON, con el formato de la plantilla) y, si
+  quieres, sus archivos (imagen, audio, vídeo, texto…), sueltos o en un ZIP,
+  cada uno llamado como el título de su práctica («Respiración consciente.mp3»).
+  Dan igual mayúsculas, tildes y signos. Sirve también para añadir archivos a
+  prácticas que ya existen, propias o de la biblioteca. Antes de guardar los
+  archivos, la app enseña qué va con qué y qué no encaja.
+- **Editar tus prácticas:** al desplegar una práctica tuya, «✎ Editar práctica»
+  abre el mismo formulario con sus datos (título, categoría, texto, enlace y
+  archivo).
 - **Tus propias categorías**, que entran en el reparto como las demás.
 - **Impórtalas en bloque** desde un documento Word o un archivo de texto, con una
   plantilla descargable. El lector entiende las etiquetas en cualquier idioma
@@ -116,20 +120,27 @@ Aquí está el control fino: cuando ya conoces las prácticas, montas tu día ex
 - **Preparada para archivos:** cualquier práctica de la biblioteca puede llevar
   audio, imagen o vídeo dentro de la app, cada uno con su idioma.
 
-## 5 bis. Cuerpo: ejercicios para fortalecer cada zona
+## 5 bis. Físico: ejercicios para fortalecer cada zona
 
-- **Pestaña propia** con un **mapa del cuerpo** (delante y detrás): tocas las
-  zonas que quieres fortalecer, o «Todo el cuerpo». 15 zonas: cuello, hombros,
-  pecho, bíceps, tríceps, antebrazos, trapecio y espalda media, dorsales,
+- **Pestaña propia** con un **maniquí** (delante y detrás) dibujado para Moment:
+  tocas los músculos que quieres fortalecer, o «Todo el cuerpo». 15 zonas: cuello,
+  hombros, pecho, bíceps, tríceps, antebrazos, trapecio y espalda media, dorsales,
   abdominales, oblicuos, lumbares, glúteos, cuádriceps, isquiotibiales y gemelos.
-- Para cada zona, **enlaces** a sus ejercicios sin material en **MuscleWiki** (en
-  español o inglés, con figura de hombre o de mujer) y a colecciones de
-  entrenamientos de **DAREBEE**. Moment no copia ni guarda nada: solo enlaza, y
-  las páginas se abren fuera de la app.
-- **Plan semanal** de 2, 3 o 4 días: cada zona sale dos días distintos (la OMS
-  recomienda fuerza de todos los grandes grupos al menos dos días por semana),
-  con calentamiento y vuelta a la calma en cada sesión.
-- **Programas para todo el cuerpo** de DAREBEE, sin material.
+- Para cada zona: **cómo calentarla** (movimientos dinámicos, según la guía del
+  ACSM), sus **ejercicios sin material en MuscleWiki**, su **movilidad y
+  estiramientos** en MuscleWiki y colecciones de **DAREBEE**. Moment no copia ni
+  guarda nada: solo enlaza, y las páginas se abren fuera de la app.
+- **Plan semanal**, con la recomendación de Moment: fuerza al menos 2 días a la
+  semana, con un buen calentamiento. Dos maneras:
+  - **Músculo a músculo:** 2, 3 o 4 días; cada zona sale dos días distintos.
+    Para cada día eliges el día de la semana y la hora.
+  - **Programa de DAREBEE:** First 7 Days, Primer, Primer Plus, Foundation, Total
+    Body o Primal Strength, con los días de la semana y la hora. Según las zonas
+    elegidas, recomienda los retos de 30 días de DAREBEE para esa parte del cuerpo
+    y, si son varias, los programas para todo el cuerpo.
+- **Añadir a la agenda:** cada sesión se convierte en una práctica propia de la
+  categoría «Físico» y en un momento propio semanal. Cada cambio en la pestaña
+  actualiza la agenda. Esas prácticas no entran en el patrón ni en el azar.
 - **Aviso**: sirve para fortalecer, no diagnostica, previene ni trata; con dolor
   o lesión, consultar antes a un profesional.
 

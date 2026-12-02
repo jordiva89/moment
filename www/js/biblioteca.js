@@ -33,8 +33,7 @@ function renderLib(){
       <option value="">${t('lib_all_cats')} (${ALL().length})</option>
       ${cats.map(c=>`<option ${libCat===c?'selected':''} value="${esc(c)}">${esc(catLabel(c))}</option>`).join('')}
     </select>
-    <button class="btn gold block" style="margin:0 0 6px" onclick="openAddForm()">${t('lib_new')}</button>
-    <p class="center cbtn" style="margin:0 0 14px"><button type="button" class="tbtn" onclick="abrirZipInfo()">${t('zip_btn')}</button></p>
+    <button class="btn gold block" style="margin:0 0 14px" onclick="openAddForm()">${t('lib_new')}</button>
     <p class="muted" style="margin:0 2px 8px">${t('lib_offline')}</p>
     ${botonPlegarTodo('toggleAllLib()', !showLibBox && !showFavBox && !showPropias && !showPausedBox && !showHechas)}
     <div id="liblist"></div>
@@ -92,6 +91,7 @@ function ditem(p, setName, rerender, o={}){
       ${favPauseRow(p.id,rerender,'renderLib()')}
       ${hechaAhoraBtn(p.id,after,true)}
       <button class="btn small ghost block" onclick="crearMomentoDe('${p.id}')">${t('mk_moment_btn')}</button>
+      ${esUserPractice(p.id)?`<button class="btn small ghost block" onclick="openAddForm(null,'${p.id}')">${t('lib_edit_own')}</button>`:''}
       ${o.extra||''}
     </div>`:''}
   </div>`;
@@ -273,34 +273,45 @@ function abrirConstelacionIA(){
   openModal();
 }
 
-function openAddForm(selCat){
-  _evAdj={actual:null, nuevo:null, quitar:false};
+// Crear una práctica o, con editId, editar una propia. Al crear, debajo se explica
+// cómo subir varias prácticas y sus archivos de una vez.
+function openAddForm(selCat, editId){
+  const ed=editId ? userLib.find(p=>p.id===editId) : null;
+  _evAdj={actual:ed && ed.adj ? ed.adj : null, nuevo:null, quitar:false};
+  _editId=ed ? ed.id : null;
   document.getElementById('modalContent').innerHTML=`
-    <h2>${t('na_title')}</h2>
-    <p class="muted">${t('na_intro')}</p>
-    <label class="fld">${t('na_title_l')}</label><input type="text" id="np_t" placeholder="${t('na_title_ph')}">
+    <h2>${t(ed?'na_title_edit':'na_title')}</h2>
+    ${ed?'':`<p class="muted">${t('na_intro')}</p>`}
+    <label class="fld">${t('na_title_l')}</label><input type="text" id="np_t" placeholder="${t('na_title_ph')}" value="${ed?esc(ed.title):''}">
     <label class="fld">${t('na_cat')}</label>
-    ${catSelectHTML('np_c','np_c_new', selCat)}
+    ${catSelectHTML('np_c','np_c_new', ed?ed.cat:selCat)}
     <label class="fld">${t('na_text')}</label>
-    <textarea id="np_x" placeholder="${t('na_text_ph')}"></textarea>
-    <label class="fld">${t('na_link')}</label><input type="url" id="np_l" placeholder="https://…">
+    <textarea id="np_x" placeholder="${t('na_text_ph')}">${ed?esc(ed.text):''}</textarea>
+    <label class="fld">${t('na_link')}</label><input type="url" id="np_l" placeholder="https://…" value="${ed&&ed.link?esc(ed.link):''}">
     <label class="fld">${t('ef_adj')}</label>
     <p class="muted" style="margin:0 0 6px;font-size:.85rem">${t('ef_adj_txt').replace('{n}', ADJ_MAX_MB)}</p>
     <input type="file" id="ev_adj" style="display:none" onchange="evAdjElegir(this.files[0]);this.value=''">
     <div id="ev_adj_info"></div>
     <button type="button" class="btn ghost block" onclick="document.getElementById('ev_adj').click()">${t('ef_adj_btn')}</button>
     <div class="row" style="margin-top:16px">
-      <button class="btn primary" style="flex:1" onclick="saveUserPractice()">${t('na_save')}</button>
+      <button class="btn primary" style="flex:1" onclick="saveUserPractice()">${t(ed?'na_save_edit':'na_save')}</button>
       <button class="btn ghost" style="flex:1" onclick="closeModal()">${t('na_cancel')}</button>
     </div>
-    <p class="muted" style="margin-top:6px">${t('na_email_note').replace('{e}',METRICS_EMAIL)}</p>
-    <input type="file" id="np_file" accept=".docx,.json,.txt,.js" style="display:none" onchange="importPracticesFile(this.files[0])">
-    <button class="btn ghost block" style="margin-top:16px" onclick="document.getElementById('np_file').click()">${t('na_upload')}</button>
-    <p class="center cbtn" style="margin-top:8px"><button type="button" class="tbtn" onclick="descargarPlantilla()">${t('na_download_tpl')}</button></p>
-    <p class="center cbtn" style="margin-top:8px"><button type="button" class="tbtn" onclick="abrirZipInfo()">${t('zip_btn')}</button></p>
-    <p class="muted" style="margin-top:6px">${t('na_formats')}</p>`;
+    ${ed?'':`<p class="muted" style="margin-top:6px">${t('na_email_note').replace('{e}',METRICS_EMAIL)}</p>
+    <h3 style="margin:22px 0 6px">${t('up_title')}</h3>
+    <ol class="uppasos">
+      <li>${t('up_s1')}</li>
+      <li>${t('up_s2')}</li>
+      <li>${t('up_s3').replace('{n}', ADJ_MAX_MB)}</li>
+    </ol>
+    <p class="muted" style="margin:0 0 8px;font-size:.86rem">${t('up_note')}</p>
+    <input type="file" id="np_file" multiple style="display:none" onchange="subirPracticas(this.files);this.value=''">
+    <button class="btn ghost block" onclick="document.getElementById('np_file').click()">${t('up_btn')}</button>
+    <p class="center cbtn" style="margin-top:8px"><button type="button" class="tbtn" onclick="descargarPlantilla()">${t('na_download_tpl')}</button></p>`}`;
   openModal(true);
+  if(_evAdj.actual) evAdjPintar();
 }
+let _editId=null;
 
 /* ¿El prefijo leído corresponde a este campo, en cualquier idioma? */
 /* ¿Es una práctica creada por la persona? Los ids propios empiezan por «u». */
@@ -311,8 +322,21 @@ function saveUserPractice(enviar){
   const x=document.getElementById('np_x').value.trim();
   const l=document.getElementById('np_l').value.trim();
   const c=catSelectValue('np_c','np_c_new');
-  if(!titulo || (!x && !l && !_evAdj.nuevo)){ toast(t('ts_add_titletext')); return; }
+  const conservaAdj=!!(_editId && _evAdj.actual && !_evAdj.quitar);
+  if(!titulo || (!x && !l && !_evAdj.nuevo && !conservaAdj)){ toast(t('ts_add_titletext')); return; }
   if(l && !enlaceSeguro(l)){ toast(t('ev_bad_link')); return; }
+  // Editar una propia: se cambia en su sitio, sin volver a enviarla
+  const k=_editId ? userLib.findIndex(u=>u.id===_editId) : -1;
+  if(k>=0){
+    const p=userLib[k];
+    p.cat=texto(c,80); p.title=texto(titulo,300);
+    p.text=texto(x||(l?t('default_link_text'):t('default_adj_text')),20000);
+    if(l) p.link=enlaceSeguro(l); else delete p.link;
+    evAdjAplicar(p);
+    LS.set('mpt_userlib', userLib); libCacheDirty();
+    _editId=null; closeModal(); renderLib(); toast(t('ts_practice_saved'));
+    return;
+  }
   const p={id:'u'+Date.now(), cat:texto(c,80), title:texto(titulo,300), text:texto(x||(l?t('default_link_text'):t('default_adj_text')),20000)};
   if(l) p.link=enlaceSeguro(l);
   evAdjAplicar(p);

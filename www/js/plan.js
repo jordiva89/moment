@@ -11,7 +11,7 @@ function pickPractices(n, exclude){
   // si tiene más de las pedidas, se eligen al azar entre sus favoritas.
   const excl=new Set(exclude||[]);
   const favPool=favs.filter(id=>{
-    if(!byId(id) || excl.has(id) || paused.includes(id)) return false;
+    if(!byId(id) || byId(id).fis || excl.has(id) || paused.includes(id)) return false;
     if((cfg.constNo || anyConstFlag()) && esCatConst((byId(id)||{}).cat)) return false;
     return true;
   });
@@ -22,6 +22,7 @@ function pickPractices(n, exclude){
   for(let i=0;i<nFav;i++){ chosen.push(favPool[i]); excl.add(favPool[i]); }
   const rest=ALL().map(p=>p.id).filter(id=>{
     if(excl.has(id) || favs.includes(id) || paused.includes(id)) return false;
+    if((byId(id)||{}).fis) return false;   // las sesiones de Físico solo salen en sus días
     if((cfg.constNo || anyConstFlag()) && esCatConst((byId(id)||{}).cat)) return false;
     return true;
   });
@@ -42,7 +43,7 @@ function placeCategoryPrefs(ids){
     if(ids.some(id=>catCanonOf(id)===cp.id)) return;   // ya hay una de esa categoría
     const cand=ids.map((_,k)=>k).filter(k=>!franjas.has(k) && !favs.includes(ids[k]) && ids[k]!==VIS_ID);
     if(!cand.length) return;
-    const pool=ALL().filter(p=>p.cat===cp.id && !ids.includes(p.id) && !paused.includes(p.id)).map(p=>p.id);
+    const pool=ALL().filter(p=>p.cat===cp.id && !p.fis && !ids.includes(p.id) && !paused.includes(p.id)).map(p=>p.id);
     if(!pool.length) return;
     const k=cand[Math.floor(Math.random()*cand.length)];
     ids[k]=pool[Math.floor(Math.random()*pool.length)];
@@ -262,6 +263,7 @@ function pickRandom(exclude){
   const excl=new Set(exclude||[]);
   const pool=ALL().map(p=>p.id).filter(id=>{
     if(excl.has(id) || paused.includes(id)) return false;
+    if((byId(id)||{}).fis) return false;
     if(cfg && cfg.constNo && esCatConst((byId(id)||{}).cat)) return false;
     return true;
   });

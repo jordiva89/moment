@@ -96,7 +96,7 @@ function azarVoraz(libres, n, sep){
 }
 function azarPracticas(n, usados, a){
   const ex=new Set(a.excl||[]);
-  const pool=ALL().filter(p=>!usados.has(p.id) && !paused.includes(p.id) && !ex.has(p.cat)).map(p=>p.id);
+  const pool=ALL().filter(p=>!p.fis && !usados.has(p.id) && !paused.includes(p.id) && !ex.has(p.cat)).map(p=>p.id);
   shuffle(pool);
   return pool.slice(0, n);
 }

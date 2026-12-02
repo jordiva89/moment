@@ -42,6 +42,7 @@ function sanearPractica(p){
   if (!title) return null;
   const o = { id: p.id, cat: texto(p.cat, 80).trim() || 'Importadas', title, text: texto(p.text, 20000) };
   const l = enlaceSeguro(p.link); if (l) o.link = l;
+  if (p.fis === true) o.fis = true;   // sesión de la pestaña Físico
   const a = p.adj;
   if (a && typeof a === 'object' && esId(a.id) && ['image','audio','video','text','file'].includes(a.tipo))
     o.adj = { id: a.id, tipo: a.tipo, nombre: texto(a.nombre, 200), mime: texto(a.mime, 100), kb: entero(a.kb, 0, 1e7, 0) };
@@ -65,6 +66,7 @@ function sanearEvento(e){
   };
   if (e.excl) o.excl = true;
   if (e.prof) o.prof = true;     // «Profundizar en una constelación»
+  if (e.fis) o.fis = true;       // sesión de la pestaña Físico
   return o;
 }
 function sanearIds(a, max){ return [...new Set((Array.isArray(a) ? a : []).filter(esId))].slice(0, max || 5000); }
