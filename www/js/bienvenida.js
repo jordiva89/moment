@@ -16,7 +16,13 @@ const FLUJO_OB = {
   azar:   ['modo', 'az1', 'az2', 'az3', 3],
   propio: ['modo', 'pr', 3],
 };
-function obFlujo(){ return FLUJO_OB[ob.modo] || FLUJO_OB.patron; }
+// «Abrir y cerrar el día» se suma al modo elegido: si se marca, su paso va justo
+// antes de los avisos.
+function obFlujo(){
+  const f=(FLUJO_OB[ob.modo] || FLUJO_OB.patron).slice();
+  if(ob.dia) f.splice(f.length-1, 0, 'dia');
+  return f;
+}
 function obAnterior(paso){ const f=obFlujo(), k=f.indexOf(paso); return k>0 ? f[k-1] : 'import'; }
 function obSiguiente(paso){ const f=obFlujo(), k=f.indexOf(paso); return f[Math.min(k+1, f.length-1)]; }
 function obPuntos(paso){ const f=obFlujo(), k=f.indexOf(paso); return f.map((p,i)=>`<span class="${i<=k?'on':''}"></span>`).join(''); }
@@ -130,6 +136,9 @@ function renderOnboarding(step){
         <p class="muted">${t('ob_mode_sub')}</p>
         ${OPC.map(o=>`<button type="button" class="modo ${ob.modo===o.m?'sel':''}" aria-pressed="${ob.modo===o.m}" onclick="ob.modo='${o.m}';renderOnboarding('modo')">
           <b>${o.i} ${o.tit}</b><span>${o.txt}</span></button>`).join('')}
+        <p class="muted" style="margin:14px 0 6px">${t('ob_mode_plus')}</p>
+        <button type="button" class="modo ${ob.dia?'sel':''}" aria-pressed="${!!ob.dia}" onclick="ob.dia=!ob.dia;renderOnboarding('modo')">
+          <b>🌅 ${t('ob_mode_dia')} ${ob.dia?'✓':''}</b><span>${t('ob_mode_dia_txt')}</span></button>
         ${seguir()}
       </div>
     </div>`;
@@ -165,6 +174,18 @@ function renderOnboarding(step){
         <p class="muted">${t('az_cat_txt')}</p>
         ${azCatsHTML('ob')}
         <div style="margin-top:16px">${seguir(azarSinCategorias(azObj('ob'))?'disabled':'')}</div>
+      </div>
+    </div>`;
+  } else if(step==='dia'){
+    M.innerHTML = `<div class="ob-step">
+      <div class="progress">${dots}</div>
+      <div class="card">
+        ${atras}
+        <h2>🌅 ${t('ob_mode_dia')}</h2>
+        ${diaPresentacionHTML()}
+        <p class="muted">${t('ob_dia_sub')}</p>
+        ${diaAjustesHTML('ob')}
+        <div style="margin-top:16px">${seguir()}</div>
       </div>
     </div>`;
   } else if(step==='pr'){
@@ -249,8 +270,9 @@ function finishOnboarding(){
   // después desde Ajustes, parte de algo razonable. Las migraciones completan los
   // ajustes que faltan (así la configuración nueva tiene la misma forma que una
   // migrada) y la versión evita que se repitan en el próximo arranque.
+  const dia=diaAjustar(Object.assign(diaPorDefecto(), ob.diaCfg||{}, {on: !!ob.dia}));
   cfg={startH:ob.startH, startM:ob.startM, freq:ob.freq, span:ob.span, favPerDay:1, visDia:false, catsPref:{},
-       patron: modo==='patron', azar};
+       patron: modo==='patron', azar, dia};
   MIGRACIONES.forEach(m=>m.aplica(cfg));
   cfg.v=CFG_VERSION;
   LS.set('mpt_cfg', cfg);

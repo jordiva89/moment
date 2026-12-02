@@ -84,7 +84,7 @@ function ditem(p, setName, rerender, o={}){
     </div>
     ${open?`<div class="dbody">
       ${tag?`<span class="cat-tag ${catClass(p.cat)}">${esc(catLabel(p.cat))}</span>
-      `:''}<div class="ptext">${esc(p.text)}</div>
+      `:''}${avisoPractica(p)}<div class="ptext">${esc(p.text)}</div>
       ${enlaceSeguro(p.link)?`<a class="plink" href="${esc(enlaceSeguro(p.link))}" target="_blank" rel="noopener noreferrer">${t('open_ex')}</a>`:''}
       ${adjuntoHTML(p)}
       <p class="cbtn" style="margin:6px 0 0"><button type="button" class="tbtn" onclick="abrirAdjuntoPractica('${p.id}')">${adjDe(p)?t('lib_adj_change'):t('ef_adj_btn')}</button></p>

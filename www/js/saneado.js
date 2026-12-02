@@ -105,6 +105,26 @@ function sanearCfg(c){
     };
     if (z.sep !== undefined) o.azar.sep = entero(z.sep, 1, 240, 13);
   }
+  // 4.01: «Abrir y cerrar el día» y días libres
+  if (c.dia && typeof c.dia === 'object'){
+    const d = c.dia;
+    o.dia = {
+      on: !!d.on,
+      mModo: d.mModo === 'hora' ? 'hora' : 'primera', mh: entero(d.mh, 0, 1439, 480),
+      dOn: !!d.dOn, dModo: d.dModo === 'azar' ? 'azar' : 'cada',
+      dCada: entero(d.dCada, 1, 6, 3), dN: entero(d.dN, 1, 6, 2),
+      nModo: d.nModo === 'ultima' ? 'ultima' : 'hora', nh: entero(d.nh, 0, 1439, 1320),
+    };
+  }
+  if (c.libres && typeof c.libres === 'object'){
+    const f = /^\d{4}-\d{2}-\d{2}$/;
+    o.libres = {
+      rangos: (Array.isArray(c.libres.rangos) ? c.libres.rangos : [])
+        .filter(r => r && typeof r === 'object' && f.test(r.a) && f.test(r.b) && r.a <= r.b)
+        .slice(0, 50).map(r => ({ a: r.a, b: r.b })),
+      basicas: entero(c.libres.basicas, 0, 3, 0),
+    };
+  }
   if (c.constSem && typeof c.constSem === 'object'){
     const s = c.constSem;
     if (Array.isArray(s.filas)){
@@ -150,6 +170,18 @@ function sanearDonelog(l){
   return o;
 }
 
+/* Lo que se escribe por la mañana en «Abrir y cerrar el día»: {AAAA-MM-DD: {m: texto}},
+   como mucho 31 días y 2000 caracteres por día. Es texto: se muestra siempre con esc(). */
+function sanearDiario(d){
+  const o = {};
+  if (!d || typeof d !== 'object' || Array.isArray(d)) return o;
+  Object.keys(d).filter(k => /^\d{4}-\d{2}-\d{2}$/.test(k)).sort().slice(-31).forEach(k => {
+    const v = d[k] && d[k].m;
+    if (typeof v === 'string' && v.trim()) o[k] = { m: v.slice(0, 2000) };
+  });
+  return o;
+}
+
 /* Copia de seguridad: solo las claves conocidas, cada una saneada. Las que son
    caché (el plan ya calculado, el registro de incidencias) no se traen: se
    rehacen solas. Devuelve {clave: valor} listo para guardar, o null. */
@@ -163,6 +195,7 @@ function sanearCopia(data){
   if (tiene('mpt_events')) out.mpt_events = (Array.isArray(leer('mpt_events')) ? leer('mpt_events') : []).map(sanearEvento).filter(Boolean).slice(0, 500);
   ['mpt_favs','mpt_paused','mpt_evpaused'].forEach(k => { if (tiene(k)) out[k] = sanearIds(leer(k)); });
   if (tiene('mpt_cuerpo') && typeof sanearCuerpo === 'function') out.mpt_cuerpo = sanearCuerpo(leer('mpt_cuerpo'));
+  if (tiene('mpt_diario')) out.mpt_diario = sanearDiario(leer('mpt_diario'));
   if (tiene('mpt_stats')) out.mpt_stats = sanearStats(leer('mpt_stats'));
   if (tiene('mpt_donelog')) out.mpt_donelog = sanearDonelog(leer('mpt_donelog'));
   if (tiene('mpt_lang')) { const l = leer('mpt_lang'); if (typeof l === 'string' && /^[a-z]{2,3}(-[A-Za-z]{2,4})?$/.test(l)) out.mpt_lang = l; }

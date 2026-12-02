@@ -129,7 +129,10 @@ function modosTxt(){
   const a=cfg && cfg.azar;
   return t('dv_m_pat')+' '+(patronActivo()?'✓':'✗')
     +' · '+t('dv_m_az')+' '+(azarActivo()?'✓ ('+a.min+'–'+a.max+', '+fmtT(a.ini)+'–'+fmtT(a.fin)+', '+azarSep(a)+' min)':'✗')
-    +' · '+t('dv_m_mom')+' '+userEvents.filter(ev=>!evPaused.includes(ev.id)).length;
+    +' · '+t('dv_m_mom')+' '+userEvents.filter(ev=>!evPaused.includes(ev.id)).length
+    +' · '+t('dv_m_dia')+' '+(typeof diaActivo==='function' && diaActivo()
+      ? '✓ ('+(cfg.dia.mModo==='primera'?t('dv_dia_first'):fmtT(cfg.dia.mh))+' / '+(cfg.dia.dOn?(cfg.dia.dModo==='cada'?cfg.dia.dCada+' h':cfg.dia.dN+' 🎲'):'—')+' / '+(cfg.dia.nModo==='ultima'?t('dv_dia_last'):fmtT(cfg.dia.nh))+')'
+      : '✗');
 }
 function saveStats(){ LS.set('mpt_stats', stats); }
 function statOpen(){ stats.lastOpen=Date.now(); statsDay(); saveStats(); }
@@ -137,13 +140,14 @@ function statOpen(){ stats.lastOpen=Date.now(); statsDay(); saveStats(); }
    nombres de categorías propias ni nombres de archivos. Por día (se podan a los 30):
      org  hechas por origen (STAT_ORIGENES)        hh   hechas por hora (0–23)
      u    uso de funciones (STAT_USOS)             prop propuestas del día */
-const STAT_ORIGENES=['pat','az','own','prof','csem','vis','fuera'];
-const STAT_USOS=['ia','iacopy','qwen','iaadd','zip','imp','adj','cuerpo'];
+const STAT_ORIGENES=['pat','az','own','prof','csem','vis','dia','fis','fuera'];
+const STAT_USOS=['ia','iacopy','qwen','iaadd','zip','imp','adj','cuerpo','dia','libre'];
 // De dónde sale una práctica del día: patrón, azar, momento propio, Profundizar,
 // constelación de la semana o visualización del día. Sin franja: fuera del plan.
 function origenStat(s){
   if(!s) return 'fuera';
-  if(s.ev){ const ev=(typeof getEvent==='function')?getEvent(s.ev):null; return ev && ev.prof ? 'prof' : 'own'; }
+  if(s.dm) return 'dia';
+  if(s.ev){ const ev=(typeof getEvent==='function')?getEvent(s.ev):null; return ev && ev.prof ? 'prof' : ev && ev.fis ? 'fis' : 'own'; }
   if(s.cs) return 'csem';
   if(s.az) return 'az';
   if(cfg && cfg.visDia && typeof VIS_ID!=='undefined' && s.pid===VIS_ID) return 'vis';
@@ -273,6 +277,9 @@ function cuerpoMetricas(){
   L.push(t('mx_prof')+' '+x.prof);
   L.push(t('mx_ev_paused')+' '+x.evPausados);
   L.push(t('mx_vis')+' '+siNo(cfg.visDia));
+  L.push(t('mx_free')+' '+((cfg.libres && cfg.libres.rangos) ? cfg.libres.rangos.filter(r=>r.b>=todayStr()).length : 0)
+    +' · '+t('mx_free_basic')+' '+((cfg.libres && cfg.libres.basicas)|0));
+  L.push(t('mx_diary')+' '+Object.keys(LS.get('mpt_diario', {})||{}).length);
   L.push(t('mx_notif')+' '+(notifOn?t('dv_on'):t('dv_off'))+(IS_NATIVE?' · '+t('dv_mode')+' '+(alarmMode?t('dv_alarm'):t('dv_normal')):''));
   L.push('');
   L.push(t('mx_lib'));

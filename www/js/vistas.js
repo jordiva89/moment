@@ -70,6 +70,8 @@ function catClass(cat){
 function renderHome(){
   ensureDayPlan();
   const M=document.getElementById('main');
+  // si se estaba escribiendo la intención del día, se vuelve a ella tras repintar
+  const escribiendo=document.activeElement && document.activeElement.id==='dia_resp';
   const nm=nowMins();
   const doneCount=statsDay().h;  // hechas reales del día (se mantienen aunque cambies la práctica)
   // si la app se instaló hoy, los momentos "del día" cuentan desde la instalación
@@ -107,7 +109,7 @@ function renderHome(){
   M.innerHTML=`
     <p class="muted" style="margin:4px 2px 4px">${t('hdr_today')}: ${momentosHoy} ${t('hdr_moments')} · ${doneCount} ${t('hdr_done')}${(statsDay().extra||0)>0?` · ${statsDay().extra} ${t('hdr_extra')}`:''}${next?` · ${t('hdr_next_at')} <b>${fmtT(eff(next))}</b>`:''}</p>
     <p class="muted" style="margin:0 2px 12px;font-size:.8rem">${t('hdr_yest')}: ${stAyer?`${stAyer.h} ${t('hdr_yest_done')}${(stAyer.extra||0)>0?` · ${stAyer.extra} ${t('hdr_extra')}`:''} · ${stAyer.ps.length} ${t('hdr_yest_snoozed')}`:t('hdr_nodata')}</p>
-    ${botonPlegarTodo('toggleAllHome()', !showDay && !showPast && !showNextDay)}
+    ${botonPlegarTodo('toggleAllHome()', !showDay && !showPast && !showNextDay && !showWeek)}
     <div class="card">
       ${boxHead(t('h_today'), showDay, 'showDay', 'renderHome()', "expandGroup('day')", allOpen(upcoming), !!upcoming.length)}
       ${showDay?(upcoming.map(o=>dayItem(o, o.i===nextIdx, 'day')).join('') || `<p class="muted center">${t('no_more')}</p>`):''}
@@ -124,17 +126,22 @@ function renderHome(){
       ${boxHead(t('h_next'), showNextDay, 'showNextDay', 'renderHome()', 'expandNextGroup()', nx.length && nx.every((e,k)=>expandedNext.has(k)))}
       ${showNextDay?nx.map((e,k)=>nextItem(e,k)).join(''):''}
     </div>
+    ${semanaHTML()}
     <div class="card">
       <h2 style="margin:0 0 12px">${t('nc_social')}</h2>
       ${ncSocialBlock()}
     </div>`; })()}`;
+  if(escribiendo){
+    const ta=document.getElementById('dia_resp');
+    if(ta){ ta.focus(); try{ ta.setSelectionRange(ta.value.length, ta.value.length); }catch(e){} }
+  }
 }
 function homeBody(p, evd, botones, extra=''){
   // Cuerpo desplegable común de las tarjetas del Programa: categoría, texto,
   // enlace, fila de botones (variable), fila fav/pausa y extra opcional (posposiciones)
   return `<div class="dbody">
       <span class="cat-tag ${catClass(p.cat)}">${esc(catLabel(p.cat))}${evd?` · ${t('hm_own')}`:''}</span>
-      <div class="ptext">${esc(p.text)}</div>
+      ${avisoPractica(p)}<div class="ptext">${esc(p.text)}</div>
       ${enlaceSeguro(p.link)?`<a class="plink" href="${esc(enlaceSeguro(p.link))}" target="_blank" rel="noopener noreferrer">${t('open_ex')}</a>`:''}
       ${adjuntoHTML(p)}
       <div class="row" style="margin-top:14px">
@@ -145,7 +152,25 @@ function homeBody(p, evd, botones, extra=''){
     </div>`;
 }
 // De dónde viene una propuesta de la Agenda: momento propio, al azar o patrón estándar
-function origenTxt(s){ return s.ev ? t('hm_own') : s.az ? t('hm_az') : t('hm_pat'); }
+function origenTxt(s){
+  if(s.dm) return t('hm_dia');
+  if(s.ev){ const ev=getEvent(s.ev); return ev && ev.fis ? t('hm_fis') : t('hm_own'); }
+  return s.az ? t('hm_az') : t('hm_pat');
+}
+// Cabecera y cuerpo de una entrada de «Abrir y cerrar el día»: el bloque entero de
+// prácticas, solo con la campanilla (no tiene sentido una favorita de un bloque) y
+// sin «Cambiar», porque lo ha pedido la persona. dstr: su fecha; editable: hoy.
+function diaItemHTML(s, cab, open, dstr, botones){
+  return `<div class="ditem diaitem ${cab.clase} ${open?'open':''} ${s.done?'done':''}">
+    <div class="dhead" id="${cab.id}" role="button" tabindex="0" onclick="${cab.click}" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();${cab.click}}">
+      <div class="hora">${fmtT(cab.hora)}</div>
+      <div class="grow"><h4>${esc(diaTitulo(s.dm))}</h4><span class="catpill">${origenTxt(s)}${cab.estado||''}${s.muted?t('st_muted'):''}</span></div>
+      <button class="bell ${s.muted?'on':''}" onclick="event.stopPropagation();${cab.mute}" title="${s.muted?t('mute_on'):t('mute_off')}">${s.muted?'🔕':'🔔'}</button>
+    </div>
+    ${open?`<div class="dbody">${diaCuerpoHTML(s, dstr, dstr===todayStr()?true:null)}
+      ${botones?`<div class="row" style="margin-top:14px">${botones}</div>`:''}</div>`:''}
+  </div>`;
+}
 function dayItem(o, isNext, section){
   const s=o.s, i=o.i, p=byId(s.pid);
   if(!p) return '';
@@ -154,6 +179,8 @@ function dayItem(o, isNext, section){
   const evd=s.ev?getEvent(s.ev):null;
   const esVigente = eff(s)<=nowMins();  // su hora ya ha llegado
   const estado=s.done?t('st_done'):(isNext?t('st_next'):'');
+  if(s.dm) return diaItemHTML(s, {id:'dh'+i, clase:isNext?'next':'', click:`toggleExpand(${i})`, hora:eff(s), estado, mute:`toggleMute(${i}, renderHome)`},
+    open, todayStr(), `<button class="btn small ${s.done?'primary':'ghost'}" style="flex:1" onclick="toggleDone(${i});renderHome()">${t('done_mark')}</button>`);
   return `<div class="ditem ${isNext?'next':''} ${open?'open':''} ${s.done?'done':''}">
     <div class="dhead" id="dh${i}" role="button" tabindex="0" onclick="toggleExpand(${i})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleExpand(${i})}">
       <div class="hora">${fmtT(eff(s))}</div>
@@ -179,6 +206,7 @@ function nextItem(e,k){
   const p=byId(e.pid); if(!p) return '';
   const evd=e.ev?getEvent(e.ev):null;
   const open=expandedNext.has(k);
+  if(e.dm) return diaItemHTML(e, {id:'dhn'+k, clase:'', click:`toggleNext(${k})`, hora:e.time, mute:`toggleMuteNext(${k}, renderHome)`}, open, nextDateStr(), '');
   const isFav=favs.includes(p.id);
   return `<div class="ditem ${open?'open':''} ${e.done?'done':''}">
     <div class="dhead" id="dhn${k}" role="button" tabindex="0" onclick="toggleNext(${k})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleNext(${k})}">
@@ -253,7 +281,9 @@ function toggleDone(i){
     // ¿es la práctica del momento actual o una ya vencida y pendiente? → cuenta normal.
     // ¿es una práctica FUTURA (su hora aún no ha llegado)? → cuenta como EXTRA y se
     // regenera esa franja para que, cuando llegue su hora, se proponga una nueva sin hacer.
-    const esFutura = eff(s) > nowMins();
+    // Las de «Abrir y cerrar el día» no se sustituyen: hechas antes de hora, cuentan
+    // como hechas, sin más.
+    const esFutura = eff(s) > nowMins() && !s.dm;
     const esExtra = esFutura || !!s.doneOnce;
     if(esFutura){
       // registrar la extra sobre esta práctica
@@ -388,6 +418,7 @@ function renderFullPractice(id, origin){
     </div>
     <span class="cat-tag ${catClass(p.cat)}">${esc(catLabel(p.cat))}</span>
     <h2 style="margin:4px 0 14px;font-size:1.5rem">${esc(p.title)}</h2>
+    ${avisoPractica(p)}
     <div class="ptext" style="font-size:1.12rem">${esc(p.text)}</div>
     ${enlaceSeguro(p.link)?`<a class="plink" href="${esc(enlaceSeguro(p.link))}" target="_blank" rel="noopener noreferrer">${t('open_ex')}</a>`:''}
     ${adjuntoHTML(p)}
@@ -461,7 +492,7 @@ function botonPlegarTodo(fn, todoPlegado){
   </div>`;
 }
 function toggleAllHome(){
-  const todo = !showDay && !showPast && !showNextDay;
-  showDay=todo; showPast=todo; showNextDay=todo;
+  const todo = !showDay && !showPast && !showNextDay && !showWeek;
+  showDay=todo; showPast=todo; showNextDay=todo; showWeek=todo;
   renderHome();
 }

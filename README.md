@@ -56,7 +56,7 @@ www/                      la aplicación (HTML + CSS + JS, sin compilar)
   index.html              la estructura de la página y el orden de carga
   js/                     la lógica, en módulos por área (plan, azar, avisos, idiomas…)
   i18n.js · contenido.js  textos de la interfaz (ES/EN) y textos legales
-  practices.js            biblioteca de 208 prácticas (ES/EN)
+  practices.js            biblioteca de 226 prácticas (ES/EN)
   sw.js                   service worker de la versión web
 netlify.toml              publicación web y cabeceras de seguridad
 tools/

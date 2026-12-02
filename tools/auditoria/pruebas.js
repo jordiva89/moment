@@ -83,7 +83,7 @@ mk(async (w,d)=>{
   ok('TikTok también en Ajustes', st.includes('tiktok.com/@elnovenocamino'));
   ok('mismo orden en Ajustes', st.indexOf('youtube.com/@elnovenocamino') < st.indexOf('tiktok.com/@elnovenocamino'));
   // ---------- regresiones ----------
-  ok('208 prácticas', w.eval('PRACTICES_ES.length===208 && PRACTICES_EN.length===208'));
+  ok('226 prácticas', w.eval('PRACTICES_ES.length===226 && PRACTICES_EN.length===226'));
   ok('ids alineados ES/EN', w.eval('PRACTICES_ES.every((p,i)=>p.id===PRACTICES_EN[i].id)'));
   ok('sin vocabulario sanitario', w.eval('PRACTICES_ES.filter(p=>/chakra|sanaci|terapia|síntoma/i.test(p.title+p.text)).length')===0);
   ok('secAjustes: 5 secciones', ['notif','patron','share','stats','cuenta'].every(x=>st.includes('data-card="'+x+'"')));
@@ -94,7 +94,7 @@ mk(async (w,d)=>{
   w.setLang('en'); ok('canal en inglés', canal[canal.length-1].nombre==='Moment (alarm)'); w.setLang('es');
   ok('acción Hecha en la notificación', JSON.stringify(acciones).includes('"id":"done"'));
   ok('categorías preferidas', typeof w.setCatPref==='function' && w.eval('catPairs().length')>=8);
-  ok('el patrón se puede apagar (antes «solo mis momentos»)', /if\(patronActivo\(\)\)\{/.test(html) && typeof w.patronActivo==='function');
+  ok('el patrón se puede apagar (antes «solo mis momentos»)', /if\(patronActivo\(\) && !libre\)\{/.test(html) && typeof w.patronActivo==='function');
   ok('momentos propios repetibles', JSON.stringify(w.eval('eventTimes({time:1320, dmode:"int", dcount:3, dgap:4})'))==='[1320,1560,1800]');
   ok('franjasConstelacion única', typeof w.franjasConstelacion==='function');
   ok('aceptación de responsabilidad', typeof w.aceptado==='function' && d.body.innerHTML.length>0);
@@ -310,7 +310,7 @@ mk(async (w,d)=>{
   // ---- categorías como códigos ----
   ok('las prácticas guardan un código', w.eval('PRACTICES_ES.every(p=>/^[a-z]+$/.test(p.cat))'));
   ok('mismo código en ambos idiomas', w.eval('PRACTICES_ES.every((p,i)=>p.cat===PRACTICES_EN[i].cat)'));
-  ok('CATEGORIAS con 8 entradas traducidas', w.eval('CATEGORIAS.length')===8 && w.eval("CATEGORIAS.every(c=>c.id&&c.es&&c.en)"));
+  ok('CATEGORIAS con 10 entradas traducidas', w.eval('CATEGORIAS.length')===10 && w.eval("CATEGORIAS.every(c=>c.id&&c.es&&c.en)"));
   ok('catLabel traduce', w.eval("catLabel('armonizacion')")==='Armonización' && (function(){
      w.setLang('en'); const r=w.eval("catLabel('armonizacion')")==='Harmonization'; w.setLang('es'); return r; })());
   ok('la etiqueta se ve traducida en pantalla', (function(){
@@ -512,7 +512,7 @@ mk(async (w,d)=>{
   })());
   ok('Ajustes: «x por semana» y «Profundizar», los dos en la lista', aj.includes(w.t('pt_const_sem')) && aj.includes('profundizarToggle(this.checked)')
      && aj.includes(w.t('pt_const_deep_txt')) && !aj.includes('class="btn ghost block" style="margin-top:10px" onclick="openEventForm(null,null,{soloConst:true})"'));
-  ok('configuración: migraciones al día', w.eval('CFG_VERSION')===11 && w.eval('cfg.v')===11 && Array.isArray(w.eval('cfg.constSem.filas')) && w.eval('cfg.azar.sep')===13);
+  ok('configuración: migraciones al día', w.eval('CFG_VERSION')===12 && w.eval('cfg.v')===12 && Array.isArray(w.eval('cfg.constSem.filas')) && w.eval('cfg.azar.sep')===13);
   // ---------- constelaciones x por semana ----------
   ok('x por semana: entra solo los días elegidos', (function(){
     w.eval("cfg.constNo=false; cfg.constIni=false; cfg.constMed=false; cfg.constFin=false; cfg.constSem={on:true,filas:[{d:1,h:1260,pid:null}]};");
@@ -624,7 +624,7 @@ mk(async (w,d)=>{
   const esJson=JSON.parse(require('fs').readFileSync(require('path').join(entorno.RAIZ,'idiomas','es.json'),'utf8'));
   ok('plantilla: mismo reparto que tools/exportar-idiomas.js', JSON.stringify(Object.keys(pl.fijos).sort())===JSON.stringify(Object.keys(esJson.fijos).sort())
      && Object.keys(pl.interfaz).length===Object.keys(esJson.interfaz).length);
-  ok('plantilla: 208 prácticas, 8 categorías e instrucciones', Object.keys(pl.practicas).length===208 && Object.keys(pl.categorias).length===8 && pl._leeme.length===5);
+  ok('plantilla: 226 prácticas, 10 categorías e instrucciones', Object.keys(pl.practicas).length===226 && Object.keys(pl.categorias).length===10 && pl._leeme.length===5);
   ok('plantilla sin código: la app la rechaza explicando por qué', w.revisarIdioma(pl).includes(w.t('iv_codigo')));
   ok('idioma traducido: se importa y se ofrece enviarlo', (function(){
     const fr=Object.assign({}, pl, {codigo:'fr', nombre:'Français', autor:'Prueba'});
@@ -938,10 +938,10 @@ mk(async (w,d)=>{
     w.renderOnboarding('import');
     return d.getElementById('main').innerHTML.includes("renderOnboarding('modo')");
   })());
-  ok('bienvenida: tres modos, explicados, con «Con un patrón» de partida', (function(){
+  ok('bienvenida: tres modos y «Abrir y cerrar el día» para sumar, explicados, con «Con un patrón» de partida', (function(){
     w.renderOnboarding('modo');
     const bs=[...d.querySelectorAll('#main button.modo')];
-    return bs.length===3 && bs[0].classList.contains('sel') && bs.every(b=>b.querySelector('span') && b.querySelector('span').textContent.length>40)
+    return bs.length===4 && bs[0].classList.contains('sel') && !bs[3].classList.contains('sel') && bs.every(b=>b.querySelector('span') && b.querySelector('span').textContent.length>40)
       && d.querySelectorAll('#main .progress span').length===5;
   })());
   ok('bienvenida: el patrón sigue con la hora, el intervalo y las horas', (function(){
@@ -1029,20 +1029,21 @@ mk(async (w,d)=>{
   ok('Ajustes: «Al azar» va al final, tras los momentos propios', (function(){
     const iMom=aj2.indexOf(w.t('pt_moments_label')), iCrear=aj2.indexOf("openEventForm()\">"), iAz=aj2.indexOf(w.t('pt_az_label'));
     const finSec=aj2.indexOf('data-card="share"');
-    return iMom>0 && iCrear>iMom && iAz>iCrear && (finSec<0 || iAz<finSec) && aj2.includes('azToggle(this.checked)') && !aj2.includes('class="contador"');
+    // el único contador con el azar apagado es el de los días libres
+    return iMom>0 && iCrear>iMom && iAz>iCrear && (finSec<0 || iAz<finSec) && aj2.includes('azToggle(this.checked)') && d.querySelectorAll('#main .contador').length===1;
   })());
   ok('Ajustes: ya no existe «solo mis momentos»', !aj2.includes('soloEventos') && w.t('pt_only_own')==='pt_only_own');
-  ok('Ajustes: «Prácticas propuestas», con tres títulos: Patrón estándar, Momentos propios y Al azar', (function(){
+  ok('Ajustes: «Prácticas propuestas», con sus títulos: Patrón estándar, Momentos propios, Al azar, Abrir y cerrar el día y Días libres', (function(){
     w.eval('setCollapsed={}'); w.renderSet();
     const h=d.getElementById('main').innerHTML;
     const tit=[...d.querySelectorAll('#main h3.modotit')].map(x=>x.textContent.trim());
     return w.t('set_pattern')==='Prácticas propuestas' && h.includes('>'+w.t('set_pattern')+' <')
-      && JSON.stringify(tit)===JSON.stringify(['🕐 Patrón estándar','✍️ Momentos propios','🎲 Al azar'])
+      && JSON.stringify(tit)===JSON.stringify(['🕐 Patrón estándar','✍️ Momentos propios','🎲 Al azar','🌅 Abrir y cerrar el día','🏖️ Días libres'])
       && h.includes('Prácticas de la biblioteca o creadas por ti');
   })());
   ok('Ajustes: con el azar activo aparecen franja, cantidad y categorías', (function(){
     w.azToggle(true); aj2=d.getElementById('main').innerHTML;
-    const r=w.eval('cfg.azar.on')===true && aj2.includes("azHora('cfg','ini'") && d.querySelectorAll('#main .contador').length===3
+    const r=w.eval('cfg.azar.on')===true && aj2.includes("azHora('cfg','ini'") && d.querySelectorAll('#main .contador').length===4
       && aj2.includes("azSepFijar('cfg', this.value)")
       && aj2.includes('id="az_sum_cfg"') && aj2.includes(w.t('st_az'));
     restaurar(); return r;
@@ -1081,7 +1082,7 @@ mk(async (w,d)=>{
   ok('bienvenida: los modos se llaman como en Ajustes', (function(){
     w.renderOnboarding('modo');
     const nombres=[...d.querySelectorAll('#main button.modo b')].map(b=>b.textContent.trim());
-    return JSON.stringify(nombres)===JSON.stringify(['🕐 Patrón estándar','🎲 Al azar','✍️ Momentos propios'])
+    return JSON.stringify(nombres)===JSON.stringify(['🕐 Patrón estándar','🎲 Al azar','✍️ Momentos propios','🌅 Abrir y cerrar el día'])
       && w.t('ob_mode_sub').includes('Prácticas propuestas') && w.t('ob_pr_next').includes('Prácticas propuestas');
   })());
   // ---------- 3.97: archivos por ZIP ----------
@@ -1234,6 +1235,137 @@ mk(async (w,d)=>{
   ok('el .gitignore no deja fuera los iconos (resources/android)', (function(){
     const lineas=fs.readFileSync(require('path').join(entorno.RAIZ,'.gitignore'),'utf8').split('\n').map(l=>l.trim());
     return lineas.includes('/android/') && !lineas.some(l=>/^android\/?$/.test(l));
+  })());
+  // ================= 4.01: Abrir y cerrar el día, días libres, Perdón Radical y temblor =================
+  const conDia=extra=>w.eval("cfg=Object.assign("+cfg0+",{startH:8,startM:0,freq:2,span:12,patron:true,azar:{on:false,ini:540,fin:1260,min:2,max:3,sep:13,excl:[]},constIni:false,constMed:false,constFin:false,constSem:{on:false,filas:[]},visDia:false,catsPref:{},libres:{rangos:[],basicas:0},dia:Object.assign(diaPorDefecto(),{on:true},"+JSON.stringify(extra||{})+")}); userEvents=[]; LS.set('mpt_plans',{});");
+  const D='2026-03-10';
+  ok('día: el saneado corrige «Abrir y cerrar el día» y los días libres', (function(){
+    const c=w.sanearCfg({startH:8,startM:0,freq:2,span:12,dia:{on:1,mModo:'x',mh:99999,dOn:true,dModo:'azar',dCada:40,dN:0,nModo:'ultima',nh:-3},
+      libres:{rangos:[{a:'2026-12-24',b:'2026-12-26'},{a:'2026-12-30',b:'2026-12-01'},{a:'<b>',b:'x'},null],basicas:9}});
+    return c.dia.on===true && c.dia.mModo==='primera' && c.dia.mh===480 && c.dia.dModo==='azar' && c.dia.dCada===3 && c.dia.dN===2
+      && c.dia.nModo==='ultima' && c.dia.nh===1320 && c.libres.rangos.length===1 && c.libres.basicas===0;
+  })());
+  ok('día: la migración lo añade apagado', (function(){
+    w.eval("cfg={startH:8,startM:0,freq:2,span:14,v:11}; migrarCfg();");
+    const r=w.eval('cfg.dia.on===false && cfg.dia.mModo==="primera" && cfg.dia.nh===1320 && Array.isArray(cfg.libres.rangos) && cfg.libres.basicas===0 && cfg.v===12');
+    restaurar(); return r;
+  })());
+  ok('día: la mañana va a la primera práctica y la sustituye; la noche, a su hora', (function(){
+    conDia(); const p=plan(D);
+    const m=p.filter(e=>e.dm==='m'), n=p.filter(e=>e.dm==='n');
+    const r=m.length===1 && m[0].time===480 && m[0].pid==='p209' && !p.some(e=>!e.dm && e.time===480)
+      && n.length===1 && n[0].time===1320 && n[0].pid==='p213' && p.length===8;
+    restaurar(); return r;
+  })());
+  ok('día: la noche puede ir a la hora de la última práctica', (function(){
+    conDia({nModo:'ultima'}); const p=plan(D);
+    const r=p.filter(e=>e.dm==='n')[0].time===1200 && !p.some(e=>!e.dm && e.time===1200) && p.length===7;
+    restaurar(); return r;
+  })());
+  ok('día: el recuerdo de sí cada X horas no pisa otras propuestas', (function(){
+    conDia({dOn:true, dModo:'cada', dCada:3}); const p=plan(D);
+    const d=p.filter(e=>e.dm==='d'), otras=p.filter(e=>e.dm!=='d');
+    const r=d.length>=3 && d.every(x=>x.pid==='p212' && x.time>480 && x.time<1320 && otras.every(o=>Math.abs(o.time-x.time)>=10));
+    restaurar(); return r;
+  })());
+  ok('día: el recuerdo de sí al azar da los que se piden, separados', (function(){
+    conDia({dOn:true, dModo:'azar', dN:4}); let r=true;
+    for(let k=0;k<10;k++){
+      const p=plan(D), d=p.filter(e=>e.dm==='d').map(e=>e.time);
+      r = r && d.length===4 && d.every(h=>h>=510 && h<=1290) && d.every((h,i)=>i===0 || h-d[i-1]>=45)
+        && d.every(h=>p.filter(e=>e.dm!=='d').every(o=>Math.abs(o.time-h)>=10));
+    }
+    restaurar(); return r;
+  })());
+  ok('día: no se pausa con la pausa de la biblioteca', (function(){
+    conDia(); w.eval("paused=['p209','p213','p212']");
+    const p=plan(D), r=p.some(e=>e.dm==='m' && e.pid==='p209') && p.some(e=>e.dm==='n');
+    restaurar(); return r;
+  })());
+  ok('día: la app no propone sola «Inicio y cierre del día» ni «Cuerpo y temblor»', (function(){
+    const ids=w.eval("(function(){ const o=[]; for(let i=0;i<400;i++){ const x=pickRandom([]); if(x) o.push(byId(x).cat); } for(let i=0;i<30;i++) pickPractices(7,[]).forEach(id=>o.push(byId(id).cat)); return o; })()");
+    w.eval("cfg.azar={on:true,ini:540,fin:1260,min:5,max:5,sep:13,excl:[]}");
+    const az=w.eval("(function(){ const o=[]; for(let i=0;i<30;i++) azarEntradas([]).forEach(e=>o.push(byId(e.pid).cat)); return o; })()");
+    const cats=w.eval("azCatsHTML('cfg')");
+    restaurar();
+    return !ids.concat(az).some(c=>c==='diario' || c==='temblor') && !cats.includes("'diario'") && !cats.includes("'temblor'");
+  })());
+  ok('día: preguntas que rotan por fecha, dos distintas cada noche', (function(){
+    const a=w.preguntasNoche('2026-03-10'), b=w.preguntasNoche('2026-03-10');
+    const vistas=new Set(); for(let k=1;k<=24;k++){ const q=w.preguntasNoche('2026-04-'+String(k).padStart(2,'0')); if(q[0]===q[1]) return false; q.forEach(x=>vistas.add(x)); }
+    return a.join()===b.join() && vistas.size===12 && w.eval("DIA_ES.noche.length===12 && DIA_EN.noche.length===12 && DIA_ES.mananaRota.length===5")
+      && w.preguntaRota('2026-03-10')!==w.preguntaRota('2026-03-11') && w.eval("DIA_ES.mananaRota[2].includes('y/o')");
+  })());
+  ok('día: la Agenda muestra el bloque; lo escrito por la mañana sale por la noche', (function(){
+    conDia({mModo:'hora', mh:5, nModo:'hora', nh:1435}); w.eval('dayState=null'); w.gotoTab('home'); w.renderHome();
+    const im=w.eval("dayState.plan.findIndex(s=>s.dm==='m')"), iN=w.eval("dayState.plan.findIndex(s=>s.dm==='n')");
+    w.eval('expandedSlots.add('+im+'); expandedSlots.add('+iN+'); showDay=true; showPast=true; renderHome()');
+    const h1=d.getElementById('main').innerHTML;
+    const r1=h1.includes(w.t('dia_m_tit')) && h1.includes(w.t('hm_dia')) && !!d.getElementById('dia_resp')
+      && h1.includes(w.esc(w.preguntaRota(w.eval('todayStr()'))));
+    w.diarioGuardar(w.eval('todayStr()'), 'Llamar a mi madre <b>');
+    w.renderHome(); const h2=d.getElementById('main').innerHTML;
+    const r2=h2.includes('Llamar a mi madre &lt;b&gt;') && h2.includes(w.t('dia_resp_noche')) && h2.includes(w.t('dia_noche_preg'));
+    const r3=w.entradaAviso({dm:'m'}).startsWith(w.t('dia_m_tit')) && w.entradaAviso({dm:'d'}).startsWith(w.t('dia_d_tit'));
+    w.diarioGuardar(w.eval('todayStr()'), ''); restaurar(); w.eval('dayState=null'); w.renderHome();
+    return r1 && r2 && r3;
+  })());
+  ok('día: «hecha» antes de hora no cambia el bloque por otra práctica', (function(){
+    conDia({mModo:'hora', mh:1436, nModo:'hora', nh:1437}); w.eval('dayState=null; ensureDayPlan()');
+    const i=w.eval("dayState.plan.findIndex(s=>s.dm==='n')"); w.toggleDone(i);
+    const s2=w.eval('dayState.plan['+i+']'); const r=s2.dm==='n' && s2.pid==='p213' && s2.done===true;
+    restaurar(); w.eval('dayState=null'); return r;
+  })());
+  ok('día: el diario se guarda saneado en la copia', (function(){
+    const c=w.sanearCopia({mpt_diario:JSON.stringify({'2026-03-10':{m:'hola'},'x':{m:'no'},'2026-03-11':{m:5},'2026-03-12':{m:'a'.repeat(3000)}})});
+    return c && Object.keys(c.mpt_diario).join()==='2026-03-10,2026-03-12' && c.mpt_diario['2026-03-12'].m.length===2000;
+  })());
+  ok('días libres: sin patrón ni azar; lo fijado a mano y el modo del día siguen', (function(){
+    conDia(); w.eval("cfg.azar.on=true; cfg.libres={rangos:[{a:'2026-03-09',b:'2026-03-11'}],basicas:0}; userEvents=[sanearEvento({id:'e9',pid:'p039',title:'x',time:700,rep:'daily',startY:2026,startM:1,startD:1})]");
+    const p=plan(D), fuera=plan('2026-03-12');
+    const r=p.length===3 && p.some(e=>e.ev==='e9') && p.filter(e=>e.dm).length===2 && fuera.some(e=>e.az) && w.esDiaLibre(D) && !w.esDiaLibre('2026-03-12');
+    w.eval("cfg.dia.on=false; cfg.azar.on=false; cfg.libres.basicas=2; userEvents=[]");
+    const b=plan(D), r2=b.length===2 && b[0].time===480 && b[1].time===1200;
+    restaurar(); return r && r2;
+  })());
+  ok('días libres: se añaden y se quitan desde Ajustes', (function(){
+    w.eval('setCollapsed={}'); w.gotoTab('set'); w.renderSet();
+    const hoy=w.eval('todayStr()');
+    d.getElementById('lb_a').value=hoy; d.getElementById('lb_b').value=hoy; w.libreAnadir();
+    const r1=w.eval('cfg.libres.rangos.length')===1 && w.esDiaLibre(hoy) && d.getElementById('main').innerHTML.includes('libreQuitar(0)');
+    w.libreQuitar(0); const r2=w.eval('cfg.libres.rangos.length')===0;
+    restaurar(); return r1 && r2;
+  })());
+  ok('Agenda: origen de Abrir y cerrar el día y de Físico, y resto de la semana', (function(){
+    const ev=w.eval("userEvents"); w.eval("userEvents=[{id:'ef',pid:'p039',fis:true,title:'x',time:600,rep:'daily',startY:2026,startM:1,startD:1}]");
+    const r1=w.origenTxt({dm:'n'})===w.t('hm_dia') && w.origenTxt({ev:'ef'})===w.t('hm_fis') && w.origenStat({dm:'m'})==='dia' && w.origenStat({ev:'ef'})==='fis';
+    w.eval('userEvents='+JSON.stringify(ev));
+    w.gotoTab('home'); w.eval('showWeek=true; weekOpen=new Set(semanaDias()); renderHome()');
+    const h=d.getElementById('main').innerHTML;
+    const r2=h.includes(w.t('h_week')) && d.querySelectorAll('#main [data-sem]').length===5;
+    w.eval('showWeek=false; weekOpen=new Set()'); w.renderHome();
+    return r1 && r2;
+  })());
+  ok('biblioteca: Perdón Radical enlaza sus PDF y el temblor lleva su aviso', (function(){
+    const bid=id=>w.eval('byId('+JSON.stringify(id)+')');
+    const pr=['p216','p217','p218','p219'].map(bid);
+    const r1=pr.every(p=>p.cat==='introspeccion' && /^https:\/\/perdonradical\.es\//.test(p.link));
+    const tre=w.eval("PRACTICES_ES.filter(p=>p.cat==='temblor')");
+    w.renderFullPractice('p226','lib'); const h=d.getElementById('main').innerHTML;
+    const r2=tre.length===7 && tre.every(p=>p.link==='https://treglobal.org/about/') && h.includes(w.t('legal_tre')) && !w.avisoPractica(bid('p216'));
+    const r3=w.eval("PRACTICES_ES.filter(p=>p.cat==='diario').length")===7 && bid('p214').text.includes('rechazas de otros está dentro de ti') && !bid('p214').text.includes('si te molesta');
+    w.gotoTab('home'); return r1 && r2 && r3;
+  })());
+  ok('bienvenida: «Abrir y cerrar el día» se suma con su propio paso', (function(){
+    w.eval("ob.modo='patron'; ob.dia=true");
+    const f=w.eval('JSON.stringify(obFlujo())');
+    w.renderOnboarding('dia'); const h=d.getElementById('main').innerHTML;
+    w.eval("ob.dia=false"); w.renderOnboarding('modo');
+    return f==='["modo",0,1,2,"dia",3]' && h.includes(w.esc(w.eval('DIA_ES.presentacion'))) && h.includes("diaSet('ob','mModo'");
+  })());
+  ok('métricas: el día y los días libres cuentan, nunca el texto', (function(){
+    w.diarioGuardar('2026-03-10','secreto'); const m=w.cuerpoMetricas(); w.diarioGuardar('2026-03-10','');
+    return !m.includes('secreto') && m.includes(w.t('mx_diary')) && m.includes(w.t('mx_f_dia')) && w.modosTxt().includes(w.t('dv_m_dia'));
   })());
   let sinError=true; try{ w.nativeReschedule(); }catch(e){ sinError=false; }
   ok('nativeReschedule sin error', sinError);

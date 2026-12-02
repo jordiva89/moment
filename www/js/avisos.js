@@ -43,6 +43,13 @@ function tryOpenPending(intento){
   }
   const id=pendingOpen; pendingOpen=null;
   gotoTab('home');
+  // Un aviso de «Abrir y cerrar el día» abre su bloque en la Agenda, no solo la
+  // primera práctica: la mañana y la noche son varias prácticas seguidas.
+  try{
+    ensureDayPlan();
+    const i=dayState.plan.findIndex(s=>s.dm && s.pid===id && !s.done);
+    if(i>=0){ expandedSlots.add(i); renderHome(); verCaja('#dh'+i); return; }
+  }catch(e){}
   try{ openFullPractice(id, true); }catch(e){ toast(t('ts_no_open_notif')); }
 }
 // Marca como hecha la práctica del aviso, sin tener que buscarla dentro de la app.
@@ -212,7 +219,7 @@ async function nativeReschedule(){
       list.push({
         id:(d+1)*1000+idx,
         title:t('app_title'),
-        body:(evd?evd.title+': ':'')+p.title+' — '+p.text.slice(0,70)+'…',
+        body:entradaAviso(s, p, evd),
         schedule:{at, allowWhileIdle:true},
         channelId:canal, actionTypeId:'MPT',
         extra:{pid:s.pid, d, idx, snoozes:(d===0 && dayState.plan[idx])?dayState.plan[idx].snoozes:0}
@@ -249,7 +256,7 @@ async function nativeScheduleSlot(idx){
   const at=new Date(now.getFullYear(), now.getMonth(), now.getDate(), Math.floor(mins/60), mins%60, 0);
   if(at<=now) at.setTime(Date.now()+30000);
   const canal=await canalActual();
-  const nn={id:1000+idx, title:t('app_title'), body:p.title+' — '+p.text.slice(0,80)+'…',
+  const nn={id:1000+idx, title:t('app_title'), body:entradaAviso(s, p),
     channelId:canal, actionTypeId:'MPT',
     schedule:{at, allowWhileIdle:true},
     extra:{pid:s.pid, d:0, idx, snoozes:s.snoozes}};
@@ -356,7 +363,7 @@ function tick(){
 async function fireNotification(slot){
   if(!notifOn) return;                    // interruptor de la app
   const p=byId(slot.pid); if(!p) return;
-  const body=p.title+' — '+p.text.slice(0,80)+'…';
+  const body=entradaAviso(slot, p);
   chime();                                // refuerzo sonoro cuando la app está viva
   try{
     const reg=await navigator.serviceWorker.getRegistration();
