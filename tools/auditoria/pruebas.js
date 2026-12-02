@@ -269,8 +269,18 @@ mk(async (w,d)=>{
       && de('A. J. Muste').includes('la paz es el camino') && !de('Buda').includes('la paz es el camino')
       && de('Friedrich Nietzsche').includes('porqué') && de('P. J. O’Rourke').includes('único derecho')
       && de('Corán').includes('pueblos y tribus') && !de('Mahoma').includes('pueblos y tribus')
-      && de('Carl Jung').includes('como destino') && de('Tradición sufí').includes('gota')
-      && !de('Ibn Arabi').includes('conoce a su Señor') && de('David Hume').includes('belleza');
+      && de('Carl Jung').includes('le llamarás destino') && de('Rumi').includes('gota')
+      && de('Ibn Arabi').includes('conoce a su Señor') && de('David Hume').includes('belleza');
+  })());
+  // 4.02: como en la infografía «El Noveno Camino» (hojas 22-24): 42 entradas, 52 frases,
+  // y la reserva de cada atribución dudosa en su descriptor
+  ok('citas: 42 entradas y 52 frases, con las reservas de la infografía', (function(){
+    const es=w.eval('NOVENO_QS_ES'), c=n=>(es.find(e=>e.a===n)||{}).c||'';
+    return es.length===42 && es.reduce((x,e)=>x+e.qs.length,0)===52
+      && !es.some(e=>e.a==='Tradición sufí' || /^Hadiz/.test(e.a))
+      && c('Carl Jung').includes('paráfrasis en circulación') && c('Rumi').includes('Las dos frases no se han localizado')
+      && c('Ibn Arabi').includes('hadiz de cadena discutida') && c('Albert Einstein').includes('Eric Gutkind')
+      && c('Werner Heisenberg').includes('Wernher von Braun') && !es.some(e=>(e.c||'').includes('hoja 14'));
   })());
   // separación de archivos
   ok('i18n.js y contenido.js existen', (function(){
