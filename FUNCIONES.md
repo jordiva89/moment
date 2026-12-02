@@ -3,7 +3,7 @@
 Inventario completo de funciones, para tenerlo a la vista al escribir sobre la
 app, preparar la ficha de Google Play o explicársela a alguien.
 
-Versión 3.98 · 208 prácticas · español e inglés
+Versión 3.99 · 208 prácticas · español e inglés
 
 ---
 
@@ -115,6 +115,23 @@ Aquí está el control fino: cuando ya conoces las prácticas, montas tu día ex
 - **Caja de hechas** con el recuento de cada práctica.
 - **Preparada para archivos:** cualquier práctica de la biblioteca puede llevar
   audio, imagen o vídeo dentro de la app, cada uno con su idioma.
+
+## 5 bis. Cuerpo: ejercicios para fortalecer cada zona
+
+- **Pestaña propia** con un **mapa del cuerpo** (delante y detrás): tocas las
+  zonas que quieres fortalecer, o «Todo el cuerpo». 15 zonas: cuello, hombros,
+  pecho, bíceps, tríceps, antebrazos, trapecio y espalda media, dorsales,
+  abdominales, oblicuos, lumbares, glúteos, cuádriceps, isquiotibiales y gemelos.
+- Para cada zona, **enlaces** a sus ejercicios sin material en **MuscleWiki** (en
+  español o inglés, con figura de hombre o de mujer) y a colecciones de
+  entrenamientos de **DAREBEE**. Moment no copia ni guarda nada: solo enlaza, y
+  las páginas se abren fuera de la app.
+- **Plan semanal** de 2, 3 o 4 días: cada zona sale dos días distintos (la OMS
+  recomienda fuerza de todos los grandes grupos al menos dos días por semana),
+  con calentamiento y vuelta a la calma en cada sesión.
+- **Programas para todo el cuerpo** de DAREBEE, sin material.
+- **Aviso**: sirve para fortalecer, no diagnostica, previene ni trata; con dolor
+  o lesión, consultar antes a un profesional.
 
 ## 6. Seguimiento
 

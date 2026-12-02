@@ -215,6 +215,30 @@ mk(async (w,d)=>{
     w.eval('favs='+antesFavs); w.eval('renderLibList()');
     return sinCaja && iFav>=0 && iBib>=0 && iFav<iBib;
   })());
+  // Pestaña Cuerpo (3.99): zonas, enlaces, plan y saneado
+  ok('cuerpo: el saneado solo deja zonas conocidas', (function(){
+    const o=w.sanearCuerpo({sel:['pecho','inventada','pecho','<img>'], dias:9, modelo:'x'});
+    return JSON.stringify(o.sel)==='["pecho"]' && o.dias===3 && o.modelo==='m';
+  })());
+  ok('cuerpo: el plan pone cada zona dos días distintos', [2,3,4].every(d=>{
+    const ids=w.eval('CUERPO_IDS'), plan=w.planCuerpo(ids, d);
+    return plan.length===d && ids.every(id=>plan.filter(dia=>dia.includes(id)).length===2);
+  }) && w.planCuerpo(['pecho'],3).flat().length===2);
+  ok('cuerpo: la pestaña enlaza a MuscleWiki (sin material) y a DAREBEE, con el aviso', (function(){
+    const antes=w.eval('JSON.stringify(cuerpo)');
+    w.eval("cuerpo={sel:['pecho','gemelos'],dias:3,modelo:'f'}"); w.gotoTab('body');
+    const h=d.getElementById('main').innerHTML;
+    const r=h.includes('musclewiki.com/es-es/exercises/chest/bodyweight?model=f') && h.includes('darebee.com/collections/calves-workouts.html')
+      && h.includes(w.t('legal_cuerpo')) && d.querySelectorAll('.czona').length>=18 && !!d.querySelector('nav [data-tab="body"]')
+      && h.includes('rel="noopener noreferrer"');
+    w.czToggle('pecho');
+    const r2=!w.eval('cuerpo.sel').includes('pecho') && JSON.parse(w.localStorage.getItem('mpt_cuerpo')).sel.join()==='gemelos';
+    w.eval('cuerpo='+antes); w.gotoTab('home'); return r && r2;
+  })());
+  ok('cuerpo: la copia de seguridad conserva las zonas, saneadas', (function(){
+    const c=w.sanearCopia({mpt_cuerpo:JSON.stringify({sel:['lumbares','x'],dias:4,modelo:'f'})});
+    return c && c.mpt_cuerpo.sel.join()==='lumbares' && c.mpt_cuerpo.dias===4;
+  })());
   // Citas del Noveno Camino: atribuciones revisadas (3.98) y mismas entradas en ES y EN
   ok('citas: ES y EN con las mismas entradas y frases', (function(){
     const es=w.eval('NOVENO_QS_ES'), en=w.eval('NOVENO_QS_EN');

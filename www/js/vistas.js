@@ -42,7 +42,7 @@ function expandGroup(g){
 let viewStack=[];
 function navActive(t){ document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active', b.dataset.tab===t)); }
 function renderView(v){
-  if(v.type==='tab'){ tab=v.tab; navActive(v.tab); ({home:renderHome, lib:renderLib, fav:renderFav, set:renderSet})[v.tab](); }
+  if(v.type==='tab'){ tab=v.tab; navActive(v.tab); ({home:renderHome, lib:renderLib, fav:renderFav, body:renderCuerpo, set:renderSet})[v.tab](); }
   else { renderFullPractice(v.id, v.origin||'day'); }
   window.scrollTo(0,0);
 }

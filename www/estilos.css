@@ -335,3 +335,25 @@ button.hpart:focus-visible{ outline:2px solid var(--dorado); outline-offset:1px 
 /* Resultado de la importación de archivos por ZIP: listas que se desplazan solas */
 .ziplista{margin:0;padding:0 0 0 18px;max-height:180px;overflow-y:auto;font-size:.86rem;line-height:1.45;overflow-wrap:anywhere}
 .ziplista li{margin:2px 0}
+/* Pestaña Cuerpo: mapa propio (delante y detrás), zonas que se eligen tocando */
+.czmapa{display:flex;gap:8px;justify-content:center}
+.czfig{margin:0;flex:1;max-width:190px;text-align:center}
+.czfig svg{width:100%;height:auto;display:block}
+.czfig figcaption{font-size:.85rem;color:var(--muted,#7a6e5c);margin-top:2px}
+.czona{fill:#E3D5B8;stroke:#B9A77F;stroke-width:1.5;cursor:pointer;transition:fill .15s}
+.czona:hover{fill:#D9C59B}
+.czona.on{fill:var(--dorado);stroke:#8A6A1F}
+.czona:focus{outline:none}
+.czona:focus-visible{stroke:#2B241C;stroke-width:3}
+.czchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;justify-content:center}
+.czchip{border:1px solid #CDBF9F;background:#FFFDF7;border-radius:999px;padding:6px 11px;font-size:.84rem;cursor:pointer;color:inherit}
+.czchip.on{background:var(--dorado);border-color:#8A6A1F;color:#2B241C;font-weight:600}
+.czficha{border-top:1px solid #E4D9C2;padding:12px 0 2px}
+.czficha h3{margin:0 0 2px;font-size:1.05rem}
+.czficha p{margin:0 0 6px}
+.czenl{display:flex;flex-direction:column;gap:4px}
+.czdia{border:1px solid #E4D9C2;border-radius:12px;padding:10px 12px;margin-bottom:10px;background:#FFFDF7}
+.czdia h3{margin:0 0 4px;font-size:1rem}
+.czdia ul{margin:4px 0;padding-left:20px;line-height:1.6}
+.czdia-l{margin:2px 0;font-size:.88rem}
+.czprog{margin:0;padding-left:20px;line-height:1.8}
