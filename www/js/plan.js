@@ -22,7 +22,9 @@ function pickPractices(n, exclude){
   for(let i=0;i<nFav;i++){ chosen.push(favPool[i]); excl.add(favPool[i]); }
   const rest=ALL().map(p=>p.id).filter(id=>{
     if(excl.has(id) || favs.includes(id) || paused.includes(id)) return false;
-    if((byId(id)||{}).fis) return false;   // las sesiones de Físico solo salen en sus días
+    // las sesiones de Físico solo salen en sus días; «Inicio y cierre del día» y
+    // «Cuerpo y temblor», solo cuando se eligen (ver CATS_A_MANO)
+    if(!propuestaAuto(byId(id))) return false;
     if((cfg.constNo || anyConstFlag()) && esCatConst((byId(id)||{}).cat)) return false;
     return true;
   });
@@ -36,7 +38,7 @@ function pickPractices(n, exclude){
 // igual que la visualización diaria, ocupando huecos libres del patrón
 function placeCategoryPrefs(ids){
   if(!cfg || !cfg.catsPref || !ids.length) return ids;
-  const prefs=catPairs().filter(cp=>cfg.catsPref[cp.id] && cp.id!=='constelaciones');
+  const prefs=catPairs().filter(cp=>cfg.catsPref[cp.id] && cp.id!=='constelaciones' && cp.id!=='diario');
   if(!prefs.length) return ids;
   const franjas=franjasConstelacion(ids.length);
   prefs.forEach(cp=>{
@@ -202,13 +204,20 @@ function buildDayEntries(dstr){
   const entries=[];
   // las horas donde un momento propio pidió quedarse solo pierden la propuesta del patrón
   const excl=horasExclusivas(dstr);
-  if(patronActivo()){
+  // Día libre: nada del patrón ni del azar; solo, si se pidió, unas pocas básicas
+  const libre=esDiaLibre(dstr);
+  if(patronActivo() && !libre){
     const times=slotTimes();
     const ids=pickPractices(times.length, occ.map(o=>o.ev.pid));
     times.forEach((t,i)=>{ if(!excl.has(t%1440)) entries.push({time:t, pid:ids[i]||null}); });
   }
+  if(libre){
+    const times=horasBasicas();
+    const ids=pickPractices(times.length, occ.map(o=>o.ev.pid));
+    times.forEach((t,i)=>{ if(!excl.has(t%1440) && ids[i]) entries.push({time:t, pid:ids[i]}); });
+  }
   occ.forEach(o=>entries.push({time:o.time, pid:o.ev.pid, ev:o.ev.id}));
-  if(patronActivo()){
+  if(patronActivo() && !libre){
     // Constelaciones «x por semana»: si coinciden con una propuesta del patrón, la
     // sustituyen (así no suenan dos a la vez); si no, se añaden a su hora.
     const usados=new Set(entries.map(e=>e.pid));
@@ -229,7 +238,10 @@ function buildDayEntries(dstr){
     });
   }
   // Prácticas al azar: a horas que no pisan las anteriores y sin repetir ninguna
-  azarEntradas(entries).forEach(e=>entries.push(e));
+  if(!libre) azarEntradas(entries).forEach(e=>entries.push(e));
+  // «Abrir y cerrar el día»: mañana, noche y, si se quiere, el recuerdo de sí. Lo ha
+  // activado la persona, así que sale también los días libres (ver dia.js).
+  diaEntradas(entries);
   entries.sort((a,b)=>a.time-b.time);
   return entries;
 }
@@ -263,7 +275,7 @@ function pickRandom(exclude){
   const excl=new Set(exclude||[]);
   const pool=ALL().map(p=>p.id).filter(id=>{
     if(excl.has(id) || paused.includes(id)) return false;
-    if((byId(id)||{}).fis) return false;
+    if(!propuestaAuto(byId(id))) return false;
     if(cfg && cfg.constNo && esCatConst((byId(id)||{}).cat)) return false;
     return true;
   });
@@ -279,7 +291,7 @@ function ensureDayPlan(){
   Object.keys(plans).forEach(k=>{ if(k<=todayStr()) delete plans[k]; });
   LS.set('mpt_plans', plans);
   dayState={date:todayStr(), used:[...new Set(entries.map(e=>e.pid))],
-    plan: entries.map(e=>Object.assign({time:e.time, pid:e.pid, ev:e.ev, done:false, snoozes:0, snoozeUntil:null}, e.fija?{fija:true}:{}, e.az?{az:true}:{}, e.cs?{cs:true}:{}))};
+    plan: entries.map(e=>Object.assign({time:e.time, pid:e.pid, ev:e.ev, done:false, snoozes:0, snoozeUntil:null}, e.fija?{fija:true}:{}, e.az?{az:true}:{}, e.cs?{cs:true}:{}, e.dm?{dm:e.dm}:{}))};
   LS.set('mpt_day', dayState);
   try{ statPropuestas(dayState.plan.filter(s=>s.pid).length); }catch(e){}
 }
@@ -301,7 +313,7 @@ function currentSlotIndex(){
 }
 
 function getPlanFor(dstr){
-  if(dstr===todayStr()){ ensureDayPlan(); return dayState.plan.map(s=>Object.assign({time:s.time, pid:s.pid, ev:s.ev}, s.az?{az:true}:{}, s.cs?{cs:true}:{})); }
+  if(dstr===todayStr()){ ensureDayPlan(); return dayState.plan.map(s=>Object.assign({time:s.time, pid:s.pid, ev:s.ev}, s.az?{az:true}:{}, s.cs?{cs:true}:{}, s.dm?{dm:s.dm}:{})); }
   const plans=LS.get('mpt_plans', {});
   if(plans[dstr]) return plans[dstr];
   const plan=buildDayEntries(dstr);

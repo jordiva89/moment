@@ -3,15 +3,15 @@
 Inventario completo de funciones, para tenerlo a la vista al escribir sobre la
 app, preparar la ficha de Google Play o explicársela a alguien.
 
-Versión 4.00 · 208 prácticas · español e inglés
+Versión 4.01 · 226 prácticas · español e inglés
 
 ---
 
 ## 1. El día que te propone
 
-Tres formas de recibir prácticas, que se combinan como quieras. Al empezar se
-elige una; después, en Ajustes → Prácticas propuestas, se activan las que se
-quieran:
+Cuatro formas de recibir prácticas, que se combinan como quieras. Al empezar se
+elige una de las tres primeras y, si se quiere, se le suma la cuarta; después, en
+Ajustes → Prácticas propuestas, se activan las que se quieran:
 
 - **Patrón estándar:** cada día a las mismas horas (lo que se describe abajo).
 - **Momentos propios:** tus «Momentos para ti», con prácticas de la biblioteca o
@@ -22,6 +22,25 @@ quieran:
   (iguales = siempre las mismas), cuántos minutos pasan como mínimo entre una
   propuesta y otra (13 de partida) y de qué categorías. Nunca salen las
   pausadas ni se repite una práctica en el día.
+- **Abrir y cerrar el día:** la práctica mínima del examen diario, que cuatro
+  tradiciones (Versos de oro pitagóricos, Ignacio de Loyola, Séneca y el Cuarto
+  Camino) prescriben por igual. Se suma a los otros modos:
+  - **Por la mañana**, a la hora de la primera práctica o a una hora fija:
+    quietud al despertar, intención del día (tres preguntas fijas y una que
+    cambia cada día) y visualizar el día que empieza. Lo que te propones se
+    puede escribir; se queda en el móvil.
+  - **Durante el día**, si quieres, el **recuerdo de sí** (30 segundos): cada
+    X horas o al azar, a horas distintas cada día para que no se vuelva costumbre.
+  - **Por la noche**, a la hora que elijas (mejor, una hora antes de dormir) o a
+    la de la última práctica: repaso del día (con lo que te propusiste por la
+    mañana a la vista), el espejo del día (la ley del espejo y dos preguntas que
+    rotan cada noche) y perdonar y perdonarme.
+  - Si la mañana o la noche caen a la hora de una propuesta del patrón o del
+    azar, la sustituyen. No se pausa con la pausa de la biblioteca.
+- **Días libres:** fechas (vacaciones, un retiro, un taller) en las que no se
+  propone nada del patrón ni del azar. Lo fijado a mano sigue saliendo (momentos
+  propios, Físico, Abrir y cerrar el día) y, si quieres, de 1 a 3 prácticas
+  básicas repartidas en las horas de tu patrón.
 
 **Patrón estándar:**
 
@@ -36,6 +55,10 @@ quieran:
 - **Posponer.** Con intervalos crecientes, no siempre los mismos minutos.
 - **Silenciar una propuesta concreta** sin tocar las demás.
 - **Mañana, a la vista.** Puedes ver y ajustar el plan del día siguiente.
+- **El resto de la semana**, en una caja plegable: los cinco días siguientes,
+  cada uno con sus propuestas, y los días libres marcados.
+- **De dónde viene cada propuesta**, con su icono: patrón 🕐, azar 🎲, momento
+  propio ✦, Físico 💪 o Abrir y cerrar el día 🌅.
 
 ## 2. Cómo elige qué proponerte
 
@@ -108,9 +131,17 @@ Aquí está el control fino: cuando ya conoces las prácticas, montas tu día ex
 
 ## 5. La biblioteca base
 
-- **208 prácticas** en 8 categorías: constelaciones familiares 58, meditación 38,
-  respiración 37, energía 26, valores 25, armonización 12, introspección 9 y
-  psicomagia 3.
+- **226 prácticas** en 10 categorías: constelaciones familiares 58, meditación 38,
+  respiración 37, energía 26, valores 25, introspección 13, armonización 12,
+  inicio y cierre del día 7, cuerpo y temblor 7 y psicomagia 3.
+- **Perdón Radical** (en Introspección): perdón radical en 4 etapas, pedir perdón
+  radical, la plantilla y los 13 pasos en audio, explicados con palabras de Moment
+  y con enlace a los PDF y herramientas de perdonradical.es.
+- **Cuerpo y temblor**: seis ejercicios preparatorios y el temblor, inspirados en
+  el método TRE™ de David Berceli, con un aviso al abrir cada uno y enlace a la web
+  oficial. Se presentan como temblor y relajación, sin prometer efectos.
+- **Inicio y cierre del día** y **Cuerpo y temblor** solo salen cuando los eliges
+  tú (favoritas, categoría preferida o momento propio): la app no los propone sola.
 - Todas **en solitario**, sin materiales y sin necesitar guía externa.
 - **62 con vídeo** enlazado.
 - **Buscador** por texto y **filtro** por categoría.
@@ -153,11 +184,13 @@ Aquí está el control fino: cuando ya conoces las prácticas, montas tu día ex
   autor si quieres ayudar a mejorar la app. Nunca se envían solas. Incluyen:
   hechas, extra, pospuestas y descartadas; cumplimiento (hechas de las
   propuestas); hechas por origen (patrón, azar, momentos propios, Profundizar,
-  constelaciones de la semana, visualización del día, fuera del plan); franjas
+  constelaciones de la semana, visualización del día, Físico, Abrir y cerrar el
+  día, fuera del plan); franjas
   con más hechas y con más posposiciones; racha actual y mejor; hechas por
   categoría; la configuración de cada modo; versión, plataforma e idioma;
   prácticas en pausa, propias y con archivo; y el uso de funciones (ventana de la
-  IA, Qwen, ZIP, importaciones). Solo recuentos: nunca textos, títulos de
+  IA, Qwen, ZIP, importaciones, Abrir y cerrar el día, días libres). Solo
+  recuentos: nunca textos (tampoco lo que escribes por la mañana), títulos de
   prácticas propias ni nombres de archivos.
 
 ## 7. Idiomas

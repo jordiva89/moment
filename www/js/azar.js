@@ -50,7 +50,7 @@ function azarAjustar(a){
 }
 function azarSinCategorias(a){
   const ex=new Set(a.excl||[]);
-  return catPairs().every(cp=>ex.has(cp.id));
+  return catPairs().filter(cp=>!CATS_A_MANO.includes(cp.id)).every(cp=>ex.has(cp.id));
 }
 
 /* ---- El sorteo de cada día ---- */
@@ -96,7 +96,7 @@ function azarVoraz(libres, n, sep){
 }
 function azarPracticas(n, usados, a){
   const ex=new Set(a.excl||[]);
-  const pool=ALL().filter(p=>!p.fis && !usados.has(p.id) && !paused.includes(p.id) && !ex.has(p.cat)).map(p=>p.id);
+  const pool=ALL().filter(p=>propuestaAuto(p) && !usados.has(p.id) && !paused.includes(p.id) && !ex.has(p.cat)).map(p=>p.id);
   shuffle(pool);
   return pool.slice(0, n);
 }
@@ -212,7 +212,7 @@ function azResumenHTML(ctx){
 }
 function azCatsHTML(ctx){
   const a=azObj(ctx), ex=new Set(a.excl||[]);
-  return catPairs().map(cp=>`<label class="chkrow" style="margin:0 0 6px">
+  return catPairs().filter(cp=>!CATS_A_MANO.includes(cp.id)).map(cp=>`<label class="chkrow" style="margin:0 0 6px">
       <input type="checkbox" ${ex.has(cp.id)?'':'checked'} onchange="azCat('${ctx}', ${jsAttr(cp.id)}, this.checked)"> ${cp.propia?esc(cp.id):esc(catLabel(cp.id))}
     </label>`).join('')
     + (azarSinCategorias(a) ? `<p class="muted" style="color:#B3402A;margin:4px 0 0">${t('az_cat_none')}</p>` : '');

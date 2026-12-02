@@ -191,3 +191,72 @@ const NC_TEXTO_EN = {
     cam1:"The “walker” of the Ninth Path is someone who seeks to free themselves completely from their chains — inner conflicts such as traumas, beliefs and the like — and also immortality, by developing their solar body and fulfilling their highest purpose in the service of humanity and of life.",
     cam2:"They are responsible and respectful, built on good values; they question what surrounds them, overcome their fears and inner dogmas, and seek to live in full coherence, aligning what they feel, think, say and do with their divine essence."
   };
+
+/* «Abrir y cerrar el día» (4.01): presentación del modo, sus cuatro fuentes y los
+   bancos de preguntas. La presentación y las fuentes vienen de la infografía de
+   Jordi Beold «La práctica mínima · El examen diario». Las preguntas de la mañana
+   y las de la ley del espejo son las suyas; el resto, de la propuesta que validó.
+   Las de la noche incluyen las cuatro de la ley del espejo, que la práctica
+   «El espejo del día» recuerda en su texto. */
+const DIA_ES = {
+  presentacion:'Cuatro tradiciones sin contacto entre sí prescriben la misma operación: al final del día, repasar lo hecho sin justificarse y sin castigarse.',
+  fuentes:[
+    ['Pitagorismo','Versos de oro, vv. 40-44'],
+    ['Cristianismo','Ignacio de Loyola, Ejercicios espirituales (1548), nn. 24-43'],
+    ['Estoicismo','Séneca, De ira, III, 36'],
+    ['Cuarto Camino','Gurdjieff, en P. D. Ouspensky, Fragmentos de una enseñanza desconocida (1949), caps. 6-7'],
+  ],
+  manana:['¿Qué esperas del día de hoy?','¿Qué buena acción podrías hacer hoy?','¿Qué te propones para hoy?'],
+  mananaRota:[
+    '¿Qué puedo hacer hoy para que mi vida sea mejor?',
+    '¿Qué puedo hacer hoy para que el mundo sea un poco mejor?',
+    '¿Qué puedo hacer hoy para que quienes me rodean sean más felices y/o estén más sanos?',
+    '¿A quién quiero dedicar hoy un momento de atención de verdad?',
+    '¿Qué actitud quiero cuidar hoy?',
+  ],
+  noche:[
+    '¿Qué he aprendido hoy?',
+    '¿Qué haría distinto si volviera a vivir el día?',
+    '¿Por qué tres cosas de hoy doy las gracias?',
+    '¿He hecho mi vida mejor hoy? ¿Y la de alguien más?',
+    '¿He cuidado mi cuerpo hoy?',
+    '¿En qué momento he estado de verdad presente?',
+    '¿Qué he dicho que no quería decir, o he callado lo que quería decir?',
+    '¿Qué me llevo a mañana?',
+    '¿Qué me ha afectado hoy de lo que me han hecho o dicho? ¿Dónde me lo hago yo, o se lo hago a otros?',
+    '¿Qué me ha molestado hoy de alguien? ¿Qué parte de mí reconozco en eso?',
+    '¿Qué he admirado hoy en alguien? ¿Qué talento mío me está señalando?',
+    '¿Qué creencia mía puede haber dado forma a lo que he vivido hoy?',
+  ],
+};
+const DIA_EN = {
+  presentacion:'Four traditions with no contact between them call for the same operation: at the end of the day, review what you have done without justifying or punishing yourself.',
+  fuentes:[
+    ['Pythagoreanism','Golden Verses, vv. 40-44'],
+    ['Christianity','Ignatius of Loyola, Spiritual Exercises (1548), nos. 24-43'],
+    ['Stoicism','Seneca, On Anger, III, 36'],
+    ['Fourth Way','Gurdjieff, in P. D. Ouspensky, In Search of the Miraculous (1949), chs. 6-7'],
+  ],
+  manana:['What do you expect from today?','What good deed could you do today?','What do you set out to do today?'],
+  mananaRota:[
+    'What can I do today to make my life better?',
+    'What can I do today to make the world a little better?',
+    'What can I do today so that the people around me are happier and/or healthier?',
+    'Whom do I want to give a moment of real attention to today?',
+    'What attitude do I want to look after today?',
+  ],
+  noche:[
+    'What have I learned today?',
+    'What would I do differently if I lived the day again?',
+    'What three things from today am I grateful for?',
+    'Have I made my life better today? And someone else\'s?',
+    'Have I looked after my body today?',
+    'At what moment was I truly present?',
+    'What did I say that I did not mean to say, or leave unsaid that I wanted to say?',
+    'What do I take with me into tomorrow?',
+    'What affected me today in what was done or said to me? Where do I do it to myself, or to others?',
+    'What bothered me today about someone? What part of me do I recognize in it?',
+    'What did I admire today in someone? What talent of mine is it pointing to?',
+    'What belief of mine may have shaped what I lived today?',
+  ],
+};

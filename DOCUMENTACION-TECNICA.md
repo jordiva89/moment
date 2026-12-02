@@ -99,6 +99,7 @@ global y `index.html` los carga en este orden:
 | `adjuntos.js` | audios, imágenes y vídeos de las prácticas propias |
 | `plan.js` | qué se propone cada día y a qué hora |
 | `azar.js` | el modo al azar: el sorteo diario y sus controles (bienvenida y Ajustes) |
+| `dia.js` | «Abrir y cerrar el día» (`diaEntradas`: mañana, recuerdo de sí y noche; bloques `DIA_BLOQUES`; preguntas que rotan por fecha; respuestas de la mañana en `mpt_diario`), días libres (`esDiaLibre`, `horasBasicas`), la caja «Resto de la semana» de la Agenda y el aviso previo de «Cuerpo y temblor» (`avisoPractica`) |
 | `avisos.js` | notificaciones, posponer, puntualidad y sonido |
 | `reloj.js` | el reloj táctil |
 | `bienvenida.js` | primer arranque y aceptación |
@@ -148,7 +149,8 @@ con JSON y captura de errores). Claves:
 
 | Clave | Contenido |
 |---|---|
-| `mpt_cfg` | Configuración: `startH`, `startM`, `freq`, `span`, `favPerDay`, `visDia`, `catsPref`, `constIni/Med/Fin`, `constNo`, `constSem` (`{on, filas:[{d, h, pid}]}`: de 1 a 7, día 0-6, hora en minutos y constelación o `null` = al azar), `patron` (sí/no), `azar` (`{on, ini, fin, min, max, sep, excl}`), `v` |
+| `mpt_cfg` | Configuración: `startH`, `startM`, `freq`, `span`, `favPerDay`, `visDia`, `catsPref`, `constIni/Med/Fin`, `constNo`, `constSem` (`{on, filas:[{d, h, pid}]}`: de 1 a 7, día 0-6, hora en minutos y constelación o `null` = al azar), `patron` (sí/no), `azar` (`{on, ini, fin, min, max, sep, excl}`), `dia` (`{on, mModo 'primera'|'hora', mh, dOn, dModo 'cada'|'azar', dCada 1-6, dN 1-6, nModo 'hora'|'ultima', nh}`), `libres` (`{rangos:[{a, b}], basicas 0-3}`, fechas AAAA-MM-DD), `v` |
+| `mpt_diario` | Lo que se escribe por la mañana en «Abrir y cerrar el día»: `{AAAA-MM-DD: {m}}`, 31 días como mucho. Viaja en la copia de seguridad (`sanearDiario`); nunca en métricas ni correos |
 | `mpt_day` | Plan del día en curso: `{date, used, plan[]}` |
 | `mpt_plans` | Caché de planes de días futuros |
 | `mpt_events` | Momentos propios creados por la persona |
@@ -168,6 +170,7 @@ Una entrada del plan del día:
 { time: 600,          // minutos desde medianoche
   pid: 'p042',        // id de práctica
   ev: 'e17849…',      // id del momento propio, si lo es
+  dm: 'm',            // «Abrir y cerrar el día»: 'm' mañana, 'd' recuerdo de sí, 'n' noche
   done: false,
   snoozes: 0,
   snoozeUntil: null,
@@ -199,7 +202,7 @@ huecos. De ahí salen `PRACTICES_ES` y `PRACTICES_EN`, que conservan la forma
 anterior (`id`, `cat`, `catLabel`, `title`, `text`, `link`) para que el resto del
 código no cambie.
 
-Estado actual: **208 prácticas** en 8 categorías. 62 con vídeo enlazado.
+Estado actual: **226 prácticas** en 10 categorías. 62 con vídeo enlazado. Las de Perdón Radical (p216-p219) y «Cuerpo y temblor» (p220-p226) enlazan a su fuente: se explican con palabras propias porque perdonradical.es se reserva todos los derechos y TRE™ es marca registrada.
 
 **Archivos de la biblioteca (3.89).** Una práctica puede llevar audio, imagen o
 vídeo, igual que las propias. Van **dentro de la app**, en `www/medios/`, y se
@@ -267,6 +270,27 @@ Cómo se construye el plan (`buildDayEntries`):
    `sep` minutos: se prueban varios sorteos; si en un día muy lleno ninguno lo
    consigue, se eligen entre los minutos libres (`azarLibres`, `azarVoraz`) y, si
    ni así caben, vale el sorteo con menos choques.
+9. **Días libres** (`esDiaLibre`): esos días no entran ni el patrón ni las
+   constelaciones de la semana ni el azar. Si `libres.basicas` > 0, salen de 1 a 3
+   prácticas sobre las horas del patrón guardado (`horasBasicas`), aunque esté
+   apagado. Los momentos propios y «Abrir y cerrar el día» siguen.
+10. **«Abrir y cerrar el día»** (`diaEntradas`, al final): la mañana va a la primera
+   hora del día ya montado (o a `mh`) y la noche a `nh` (o a la última hora, si es
+   posterior a la mañana; si `nh` es anterior a la mañana, pasa al día siguiente).
+   Si coinciden con una propuesta que eligió la app (sin `ev`, `fija` ni `dm`), la
+   sustituyen. El recuerdo de sí va entre las dos, a 10 minutos como poco de
+   cualquier otra propuesta: cada `dCada` horas (se corre un cuarto de hora si
+   choca) o `dN` al azar, a cualquier minuto y separados 45 minutos. Cada entrada
+   lleva `dm` y el `pid` de la primera práctica de su bloque (`DIA_BLOQUES`), así
+   que avisos, «hecha» y métricas (origen `dia`) funcionan como con cualquier otra.
+   «Hecha» antes de hora no la sustituye por otra práctica; al tocar su aviso se
+   abre el bloque en la Agenda.
+
+**Lo que la app no propone sola** (`propuestaAuto`): las sesiones de Físico
+(`fis`) y las categorías de `CATS_A_MANO` (`diario`, «Inicio y cierre del día», y
+`temblor`, «Cuerpo y temblor»). No entran en los huecos del patrón, el azar ni las
+sustituciones; sí como favoritas, categoría preferida (menos `diario`, que ya
+tiene su modo) o momento propio.
 
 **La pausa solo vale para lo que elige la app.** Una práctica en pausa no la
 proponen ni el patrón estándar (huecos, favoritas, categorías, constelaciones de
@@ -586,10 +610,12 @@ Al añadir un `try/catch` nuevo, **anotar en él** en vez de dejarlo vacío.
 orden y solo las que falten. **No añadir comprobaciones sueltas** del tipo
 `if(cfg.x===undefined)`.
 
-La última es la **v11** (3.89): `constSem` pasa de días × horas a filas
-(`constSemFilasDe`, hasta 7) y el azar recibe `sep: 13`. Las migraciones se
+La última es la **v12** (4.01): `dia` (apagado, `diaPorDefecto`) y `libres`
+(ninguno, `libresPorDefecto`). La anterior, **v11** (3.89): `constSem` pasa de días
+× horas a filas (`constSemFilasDe`, hasta 7) y el azar recibe `sep: 13`. Las migraciones se
 ejecutan al cargar `configuracion.js`, antes que `azar.js`: por eso `AZ_SEP_DEF`
-y `CONST_SEM_MAX` viven en `configuracion.js`.
+y `CONST_SEM_MAX` viven en `configuracion.js`, igual que `diaPorDefecto` y
+`libresPorDefecto`.
 
 ## 11. Herramientas de auditoría
 

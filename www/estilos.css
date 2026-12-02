@@ -122,7 +122,7 @@ nav button.active{color:var(--dorado)}
   color:#C9BBA0; padding:4px;
 }
 .fav-btn.on{color:var(--terracota)}
-input[type=text],input[type=url],textarea,select{
+input[type=text],input[type=url],input[type=date],textarea,select{
   width:100%; border:1.5px solid #D8CCB2; border-radius:12px; padding:12px;
   font-size:1rem; font-family:inherit; background:#FFFDF7; color:var(--oscuro);
 }
@@ -375,3 +375,17 @@ button.hpart:focus-visible{ outline:2px solid var(--dorado); outline-offset:1px 
 .czwd{display:flex;flex-wrap:wrap;gap:6px}
 .czdia,.czprog,.czficha,.czprogs{text-align:left}
 .czprog li,.czdia li{text-align:left}
+
+/* ---- Abrir y cerrar el día (4.01) ---- */
+.diapaso{ border-left:3px solid rgba(176,141,62,.45); padding:2px 0 4px 12px; margin:0 0 16px; text-align:left }
+.diapaso h5{ margin:0 0 6px; font-size:1rem; color:var(--oscuro) }
+.diaint{ margin:0 0 4px; font-weight:600; text-align:left }
+.diapreg{ margin:0 0 8px; padding-left:20px; line-height:1.5; text-align:left }
+.diapreg li{ margin:0 0 4px }
+.diahoy{ margin:0 0 6px; padding:8px 10px; border-radius:10px; background:rgba(176,141,62,.14); font-weight:600; text-align:left }
+.diacita{ margin:4px 0 8px; padding:8px 12px; border-left:3px solid var(--dorado); font-style:italic; line-height:1.5; text-align:left }
+.diafuentes{ margin:0 0 12px; padding-left:20px; font-size:.85rem; line-height:1.5; color:var(--gris); text-align:left }
+.diaitem .dhead .bell{ align-self:center }
+.semfila{ display:flex; gap:10px; align-items:flex-start; padding:6px 0; border-bottom:1px solid rgba(138,127,110,.18); text-align:left }
+.semfila:last-child{ border-bottom:none }
+.semfila .hora{ flex:0 0 50px; white-space:nowrap; font-weight:700 }

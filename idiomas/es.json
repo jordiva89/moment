@@ -17,7 +17,9 @@
   "pr_accept_chk": "Aceptación de responsabilidad activa",
   "pr_accept_txt": "Si la desactivas, la app quedará bloqueada hasta que vuelvas a leer y aceptar el aviso.",
   "pr_titular": "App de código abierto que vive por completo en tu dispositivo. Responsable del servicio: Jordi Beold (nombre artístico) · datos: jordibeold@jordibeold.com. Proyecto que pretende constituirse como asociación y, más adelante, como la Fundación del Noveno Camino.",
-  "legal_close": "Cerrar"
+  "legal_close": "Cerrar",
+  "legal_tre_t": "Antes de empezar.",
+  "legal_tre": "Estos ejercicios de temblor y relajación se inspiran en el método TRE™, de David Berceli; no son su versión oficial ni prometen ningún efecto. Si tienes una condición física o psicológica, una historia de trauma complejo o limitaciones médicas, consulta antes con un médico o con un instructor certificado. Para cuando quieras estirando las piernas."
  },
  "categorias": {
   "armonizacion": "Armonización",
@@ -27,7 +29,9 @@
   "meditacion": "Meditación",
   "psicomagia": "Psicomagia",
   "respiracion": "Respiración",
-  "valores": "Valores"
+  "valores": "Valores",
+  "diario": "Inicio y cierre del día",
+  "temblor": "Cuerpo y temblor"
  },
  "interfaz": {
   "ob_mode_title": "¿Cómo quieres recibir tus prácticas?",
@@ -880,7 +884,70 @@
   "day_s": "día",
   "days_s": "días",
   "notif_muted_toast": "Notificación silenciada 🔕",
-  "notif_unmuted_toast": "Notificación reactivada 🔔"
+  "notif_unmuted_toast": "Notificación reactivada 🔔",
+  "hm_dia": "🌅 Abrir y cerrar el día",
+  "hm_fis": "💪 Físico",
+  "dia_m_tit": "Abrir el día",
+  "dia_n_tit": "Cerrar el día",
+  "dia_d_tit": "Recuerdo de sí",
+  "dia_int_txt": "Contesta por dentro, o por escrito:",
+  "dia_int_hoy": "Y la pregunta de hoy:",
+  "dia_resp_lbl": "Lo que te propones hoy (opcional)",
+  "dia_resp_ph": "Escribe aquí, si quieres…",
+  "dia_resp_priv": "Se queda en tu móvil. Esta noche, en el repaso, lo verás para mirar si se ha cumplido.",
+  "dia_resp_noche": "Esta mañana te propusiste:",
+  "dia_resp_nada": "Esta mañana no escribiste nada. Recuerda lo que te propusiste.",
+  "dia_noche_preg": "Preguntas de esta noche:",
+  "dia_m_lbl": "Por la mañana",
+  "dia_m_txt": "Quietud, intención y visualización del día.",
+  "dia_m_primera": "A la hora de tu primera práctica",
+  "dia_m_hora": "A una hora fija",
+  "dia_d_lbl": "Durante el día",
+  "dia_d_txt": "Un aviso breve, el «recuerdo de sí»: «¿Dónde estás ahora? Nota los pies, la respiración, la cara.» Treinta segundos.",
+  "dia_d_on": "Recibir el recuerdo de sí",
+  "dia_d_cada": "Cada cierto tiempo",
+  "dia_d_cada_n": "Cada (horas)",
+  "dia_d_azar": "Al azar",
+  "dia_d_azar_n": "Avisos al día",
+  "dia_d_azar_txt": "Llegan a horas distintas cada día, entre la mañana y la noche, para que te pillen desprevenido: así el recuerdo no se convierte en costumbre.",
+  "dia_n_lbl": "Por la noche",
+  "dia_n_txt": "Repaso del día, el espejo del día y perdonar y perdonarme.",
+  "dia_n_hora": "A la hora que elijas (mejor, una hora antes de dormir)",
+  "dia_n_ultima": "A la hora de tu última práctica",
+  "dia_sum": "Hoy: mañana a las {m} · noche a las {n}",
+  "dia_sum_d": "recuerdo de sí a las {h}",
+  "pt_dia_label": "Abrir y cerrar el día",
+  "pt_dia_txt": "Un rato de quietud e intención por la mañana, un recuerdo de ti durante el día si quieres, y un repaso antes de dormir. Se suma a los otros modos y no se pausa con la pausa de la biblioteca, porque lo activas tú.",
+  "pt_dia_on": "Abrir y cerrar el día",
+  "st_dia": "Abrir y cerrar el día:",
+  "st_dia_on": "activado",
+  "ob_mode_plus": "Y, si quieres, súmale:",
+  "ob_mode_dia": "Abrir y cerrar el día",
+  "ob_mode_dia_txt": "Quietud e intención por la mañana, un recuerdo de ti durante el día si quieres, y un repaso antes de dormir. Se suma al modo que elijas.",
+  "ob_dia_sub": "Elige cuándo te llega cada momento. Podrás cambiarlo cuando quieras en Ajustes.",
+  "lb_free_label": "Días libres",
+  "lb_free_txt": "Fechas en las que no te proponemos nada del patrón ni del azar: vacaciones, un retiro, un día de taller. Lo que hayas fijado tú (momentos propios, Físico, Abrir y cerrar el día) sigue saliendo.",
+  "lb_free_none": "No hay días libres marcados.",
+  "lb_free_from": "Desde",
+  "lb_free_to": "Hasta",
+  "lb_free_add": "Añadir días libres",
+  "lb_free_del": "Quitar",
+  "lb_free_bad": "Elige una fecha válida.",
+  "lb_free_day": "día libre",
+  "lb_free_basic": "Lo básico",
+  "lb_free_basic_txt": "Si quieres, esos días te proponemos igualmente unas pocas prácticas, repartidas en las horas de tu patrón.",
+  "lb_free_basic_n": "Prácticas en un día libre",
+  "h_week": "Resto de la semana",
+  "mx_o_dia": "abrir y cerrar el día",
+  "mx_o_fis": "Físico",
+  "mx_f_dia": "Abrir y cerrar el día activado:",
+  "mx_f_libre": "Días libres añadidos:",
+  "dv_m_dia": "abrir y cerrar el día",
+  "dv_dia_first": "1.ª práctica",
+  "dv_dia_last": "última práctica",
+  "mx_free": "Días libres por venir:",
+  "mx_free_basic": "básicas:",
+  "mx_diary": "Días con intención escrita (solo el número):"
  },
  "practicas": {
   "p001": {
@@ -1714,6 +1781,78 @@
   "p208": {
    "t": "Motivarse con amabilidad",
    "x": "Piensa en un rasgo por el que te criticas creyendo que así cambiarás ('vago', 'impulsivo'…). Siente primero el dolor que esa crítica te causa y dale compasión.\n\nBusca ahora una forma más amable de motivarte: ¿qué te diría un mentor sabio y cariñoso para señalar lo mejorable mientras te anima?\n\nCada vez que te sorprendas juzgándote, nota el dolor, date compasión y reformula el mensaje en tono de apoyo.\n\nRecuerda: para motivar de verdad, el amor es más poderoso que el miedo."
+  },
+  "p209": {
+   "t": "Quietud al despertar",
+   "x": "Antes de mirar el móvil, siéntate en la cama o en una silla, con la espalda cómoda.\n\nNota el cuerpo tal como está: el peso, el contacto con el asiento, la temperatura.\n\nSigue unas cuantas respiraciones sin cambiarlas, solo mirándolas pasar.\n\nUno o dos minutos bastan: es el rato de quietud con el que se abre el día."
+  },
+  "p210": {
+   "t": "Intención del día",
+   "x": "Antes de empezar el día, contesta por dentro, o por escrito, estas tres preguntas:\n\n¿Qué esperas del día de hoy?\n¿Qué buena acción podrías hacer hoy?\n¿Qué te propones para hoy?\n\nY una más, que cambia cada día:\n\n¿Qué puedo hacer hoy para que mi vida sea mejor?\n¿Qué puedo hacer hoy para que el mundo sea un poco mejor?\n¿Qué puedo hacer hoy para que quienes me rodean sean más felices y/o estén más sanos?\n¿A quién quiero dedicar hoy un momento de atención de verdad?\n¿Qué actitud quiero cuidar hoy?\n\nPor la noche, en el repaso del día, mira si lo que te propusiste se ha cumplido."
+  },
+  "p211": {
+   "t": "Visualizar el día que empieza",
+   "x": "Con los ojos cerrados, recorre el día que viene: los encuentros, las tareas, lo que puede costar.\n\nMírate atravesándolo con la actitud que te has propuesto.\n\nDos o tres minutos son suficientes."
+  },
+  "p212": {
+   "t": "Recuerdo de sí",
+   "x": "Para un momento, estés donde estés.\n\n¿Dónde estás ahora? Nota los pies, la respiración, la cara.\n\nNo corrijas nada: solo mírate.\n\nTreinta segundos bastan. Después sigue con lo que hacías."
+  },
+  "p213": {
+   "t": "Repaso del día",
+   "x": "Antes de dormir, recorre el día de principio a fin, sin justificarte y sin castigarte, como si lo miraras desde fuera.\n\n¿En qué he faltado?\n¿Qué he hecho bien?\n¿Qué he dejado sin hacer?\n\nLo que te propusiste esta mañana, ¿se ha cumplido?\n\nSon las tres preguntas que los Versos de oro pitagóricos (vv. 40-44) piden hacerse antes de dormir."
+  },
+  "p214": {
+   "t": "El espejo del día",
+   "x": "La ley del espejo\n\n«Como es arriba, es abajo; como es adentro, es afuera.»\n\nEn las relaciones con otros tenemos la mayor oportunidad de conocernos; cuanto más íntimas, más profundo el aprendizaje. Las personas y situaciones que encontramos son reflejos de nosotros mismos.\n\n· Lo que otros te hacen refleja lo que les haces o te haces a ti mismo. Si lo que te dicen te afecta, está dentro de ti; si no, está en el otro.\n\n· Todo lo que te gusta, amas o admiras en otros también está dentro de ti: tus propios talentos o potenciales.\n\n· Todo lo que te molesta, irrita o rechazas de otros está dentro de ti: aspectos por resolver o rechazados en uno mismo.\n\n· Todo lo que experimentas es una proyección tuya: la realidad externa se modela según tus creencias, emociones y pensamientos.\n\nMira los encuentros de hoy con esta ley, sobre todo el que más te haya removido, y pregúntate:\n\n¿Qué me ha afectado hoy de lo que me han hecho o dicho? ¿Dónde me lo hago yo, o se lo hago a otros?\n¿Qué me ha molestado hoy de alguien? ¿Qué parte de mí reconozco en eso?\n¿Qué he admirado hoy en alguien? ¿Qué talento mío me está señalando?\n¿Qué creencia mía puede haber dado forma a lo que he vivido hoy?"
+  },
+  "p215": {
+   "t": "Perdonar y perdonarme",
+   "x": "Una versión corta de las cuatro etapas del Perdón Radical, para lo que más te haya removido hoy:\n\nReconocer. Esto que me ha molestado, de algún modo lo he atraído o tiene algo que enseñarme.\n\nSentir sin juzgar. Nombra lo que sientes y la historia que te cuentas sobre ello, sin culparte por sentirlo.\n\nAbrirte a otra mirada. Considera, aunque sea un poco, que quizá no ha pasado nada malo y que esa persona te ha dado una ocasión de crecer.\n\nElegir la paz. Suelta el juicio y el resentimiento, y decide desde la calma lo que haga falta hacer mañana.\n\nSi el daño lo hiciste tú, la misma práctica sirve para perdonarte. Va al final del día para cerrarlo en paz."
+  },
+  "p216": {
+   "t": "Perdón radical en 4 etapas",
+   "x": "Para cuando algo o alguien te remueve y quieres soltarlo.\n\nEl Perdón Radical propone recorrer cuatro etapas: reconocer lo que ha pasado y lo que sientes, sentirlo sin juzgarte, abrirte a la posibilidad de que haya algo que aprender y elegir la paz.\n\nElige una sola situación. Abre el PDF de Perdón Radical y contesta sus preguntas por escrito, con calma."
+  },
+  "p217": {
+   "t": "Pedir perdón radical",
+   "x": "Para cuando eres tú quien quiere pedir perdón.\n\nPiensa en la persona y en lo que hiciste, sin justificarte y sin castigarte.\n\nAbre el PDF de Perdón Radical y sigue su proceso por escrito: reconocer lo que pasó, perdonarte y decidir si hace falta dar algún paso con esa persona."
+  },
+  "p218": {
+   "t": "Plantilla de perdón radical",
+   "x": "La versión completa, para un tema más profundo.\n\nReserva un rato tranquilo, sin prisa, y elige una sola situación o persona.\n\nAbre la plantilla de Perdón Radical y complétala por escrito, paso a paso. Si algo pesa demasiado, para y retómala otro día, o busca apoyo."
+  },
+  "p219": {
+   "t": "Los 13 pasos del perdón radical (audio)",
+   "x": "Para seguir el proceso escuchando.\n\nEn la página de herramientas de Perdón Radical encontrarás el audio de los 13 pasos.\n\nBusca un lugar tranquilo, piensa en la situación que quieres trabajar y deja que la grabación te guíe."
+  },
+  "p220": {
+   "t": "Temblor 1 · Tobillos",
+   "x": "De pie, con los pies separados al ancho de la cadera.\n\nCarga el peso sobre el borde exterior de un pie y luego sobre el interior, despacio, unas cuantas veces. Cambia de pie.\n\nEs el primero de seis ejercicios que cansan suavemente las piernas y la cadera antes del temblor."
+  },
+  "p221": {
+   "t": "Temblor 2 · Gemelos",
+   "x": "De pie sobre una pierna, apoyándote en una pared, sube y baja el talón hasta notar el cansancio en el gemelo.\n\nCambia de pierna y repite."
+  },
+  "p222": {
+   "t": "Temblor 3 · Muslos",
+   "x": "De pie sobre una pierna, con una mano en la pared, dobla y estira un poco la rodilla, sin llegar a bloquearla, hasta notar el cansancio en el muslo.\n\nCambia de pierna y repite."
+  },
+  "p223": {
+   "t": "Temblor 4 · Parte de atrás de las piernas",
+   "x": "Con las piernas separadas, deja caer el tronco hacia delante y apoya las manos en el suelo; dobla las rodillas lo que haga falta.\n\nRespira con calma unas cuantas veces. Sube despacio, vértebra a vértebra."
+  },
+  "p224": {
+   "t": "Temblor 5 · Cadera",
+   "x": "De pie, con las manos en la parte baja de la espalda, empuja suavemente la pelvis hacia delante y respira con calma unas cuantas veces.\n\nVuelve despacio a la postura inicial."
+  },
+  "p225": {
+   "t": "Temblor 6 · Sentadilla en la pared",
+   "x": "Con la espalda contra la pared, baja hasta notar el esfuerzo en los muslos y aguanta respirando.\n\nSube antes de que duela. Si quieres, sacude las piernas al terminar."
+  },
+  "p226": {
+   "t": "Temblor 7 · El temblor",
+   "x": "Túmbate boca arriba, con las plantas de los pies juntas y las rodillas abiertas.\n\nSube la pelvis durante un minuto y bájala.\n\nLuego ve juntando las rodillas poco a poco y deja que el temblor aparezca, sin forzarlo.\n\nPara cuando quieras estirando las piernas, y quédate unos minutos en reposo."
   }
  }
 }

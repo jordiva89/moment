@@ -127,7 +127,7 @@ async function restaurarTodo(){
   // cancelar todos los avisos programados
   try{ if(IS_NATIVE && CapLN){ const pend=await CapLN.getPending(); if(pend && pend.notifications && pend.notifications.length) await CapLN.cancel({notifications:pend.notifications}); } }catch(e){}
   // borrar todos los datos de la app excepto las fechas de instalación/actualización
-  ['mpt_cfg','mpt_day','mpt_plans','mpt_favs','mpt_paused','mpt_evpaused','mpt_userlib','mpt_adjlib','mpt_cuerpo','mpt_events','mpt_stats','mpt_donelog','mpt_alarm','mpt_log'].forEach(k=>{ try{ localStorage.removeItem(k); }catch(e){} });
+  ['mpt_cfg','mpt_day','mpt_plans','mpt_favs','mpt_paused','mpt_evpaused','mpt_userlib','mpt_adjlib','mpt_cuerpo','mpt_diario','mpt_events','mpt_stats','mpt_donelog','mpt_alarm','mpt_log'].forEach(k=>{ try{ localStorage.removeItem(k); }catch(e){} });
   // los adjuntos de las prácticas propias también
   try{ if(window.indexedDB) indexedDB.deleteDatabase(ADJ_DB); }catch(e){}
   location.reload();
@@ -160,14 +160,15 @@ function secAjustes(id, titulo, cuerpo){
 function nadaQueProponer(){
   const azarUtil = azarActivo() && !azarSinCategorias(cfg.azar);
   const momentos = userEvents.some(ev=>!evPaused.includes(ev.id));
-  return !patronActivo() && !azarUtil && !momentos;
+  return !patronActivo() && !azarUtil && !momentos && !diaActivo();
 }
 function patronToggle(on){ cfg.patron=!!on; applyCfg(); }
 function resumenModosHTML(){
   return `<p class="muted"><b>${t('st_pattern')}</b> ${patronActivo()
       ? `${slotTimes().length} ${t('st_pattern_a')} ${pad(cfg.startH)}:${pad(cfg.startM)} ${t('st_pattern_b')} ${cfg.freq} ${t('st_pattern_c')} ${cfg.span} ${t('st_pattern_d')}`
       : t('st_pat_off')}</p>`
-    + (azarActivo() ? `<p class="muted"><b>${t('st_az')}</b> ${esc(azarResumen(cfg.azar))}</p>` : '');
+    + (azarActivo() ? `<p class="muted"><b>${t('st_az')}</b> ${esc(azarResumen(cfg.azar))}</p>` : '')
+    + (diaActivo() ? `<p class="muted"><b>${t('st_dia')}</b> ${t('st_dia_on')}</p>` : '');
 }
 function renderSet(){
   ensureDayPlan();
@@ -245,7 +246,7 @@ function renderSet(){
         <label class="chkrow" style="margin:0 0 6px">
           <input type="checkbox" ${cfg.visDia?'checked':''} onchange="cfg.visDia=this.checked;applyCfg()"> ${t('pt_vis_chk')}
         </label>
-        ${catPairs().filter(cp=>cp.id!=='constelaciones').map(cp=>`<label class="chkrow" style="margin:0 0 6px">
+        ${catPairs().filter(cp=>cp.id!=='constelaciones' && cp.id!=='diario').map(cp=>`<label class="chkrow" style="margin:0 0 6px">
           <input type="checkbox" ${cfg.catsPref && cfg.catsPref[cp.id]?'checked':''} onchange="setCatPref(${jsAttr(cp.id)}, this.checked)"> ${cp.propia?esc(cp.id):esc(catLabel(cp.id))}
         </label>`).join('')}
         <div class="constsec">
@@ -292,6 +293,17 @@ function renderSet(){
         <input type="checkbox" ${azarActivo()?'checked':''} onchange="azToggle(this.checked)"> ${t('pt_az_on')}
       </label>
       ${azarActivo()?azBloqueAjustes():''}
+
+      <h3 class="modotit">🌅 ${t('pt_dia_label')}</h3>
+      <p class="muted" style="margin:0 0 8px">${t('pt_dia_txt')}</p>
+      <label class="chkrow" style="margin:0 0 6px">
+        <input type="checkbox" ${diaActivo()?'checked':''} onchange="diaToggle(this.checked)"> ${t('pt_dia_on')}
+      </label>
+      ${diaActivo()?diaBloqueAjustes():''}
+
+      <h3 class="modotit">🏖️ ${t('lb_free_label')}</h3>
+      <p class="muted" style="margin:0 0 8px">${t('lb_free_txt')}</p>
+      ${libresHTML()}
     `)}
     ${secAjustes('share', t('set_share'), `
       <p class="muted">${t('sr_intro')}</p>

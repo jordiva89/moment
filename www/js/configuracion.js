@@ -29,6 +29,32 @@ const AZ_SEP_DEF = 13;
 // NO se proponen).
 function azarPorDefecto(){ return {on:false, ini:9*60, fin:21*60, min:3, max:5, sep:AZ_SEP_DEF, excl:[]}; }
 
+/* ---- «Abrir y cerrar el día» (4.01) ----
+   Un cuarto modo que se suma a los otros tres. Por la mañana, un bloque de quietud,
+   intención y visualización; durante el día, si se quiere, el «recuerdo de sí»; por
+   la noche, el repaso. Los campos van planos para sanearlos sin sorpresas:
+     mModo 'primera' = a la hora de la primera práctica del día · 'hora' = a mh
+     dOn  aviso durante el día · dModo 'cada' = cada dCada horas · 'azar' = dN al azar
+     nModo 'hora' = a nh (por defecto, una hora antes de dormir) · 'ultima' = a la
+           hora de la última práctica del día
+   Se define aquí y no en dia.js porque la usan las migraciones, que se ejecutan al
+   cargar este archivo. */
+function diaPorDefecto(){
+  return {on:false, mModo:'primera', mh:8*60, dOn:false, dModo:'cada', dCada:3, dN:2, nModo:'hora', nh:22*60};
+}
+/* ---- Días libres (4.01) ----
+   Fechas (vacaciones, un retiro, un taller) en las que la app no propone nada del
+   patrón ni del azar. Lo fijado a mano (momentos propios, Físico, «Abrir y cerrar
+   el día») sigue saliendo. basicas = cuántas prácticas «básicas» proponer igualmente
+   esos días (0 = ninguna). */
+function libresPorDefecto(){ return {rangos:[], basicas:0}; }
+/* Categorías que solo salen cuando la persona las elige: las de «Inicio y cierre del
+   día» tienen su momento (mañana o noche) y las de «Cuerpo y temblor» llevan un aviso
+   previo. No entran en lo que la app elige sola (patrón, azar, sustituciones), pero
+   sí como favoritas, categoría preferida o momento propio. */
+const CATS_A_MANO = ['diario', 'temblor'];
+function propuestaAuto(p){ return !!p && !p.fis && !CATS_A_MANO.includes(p.cat); }
+
 /* ---- Constelaciones «x por semana» ----
    cfg.constSem = {on, filas:[{d, h, pid}]}: de 1 a 7 a la semana, cada una con su
    día (0 = domingo … 6 = sábado), su hora (minutos desde medianoche) y su
@@ -89,6 +115,11 @@ const MIGRACIONES = [
   { v:11, aplica(c){
       c.constSem = constSemFilasDe(c.constSem);
       if(c.azar && c.azar.sep===undefined) c.azar.sep = AZ_SEP_DEF;
+  } },
+  // v12: «Abrir y cerrar el día» (apagado) y días libres (ninguno)
+  { v:12, aplica(c){
+      if(!c.dia) c.dia = diaPorDefecto();
+      if(!c.libres) c.libres = libresPorDefecto();
   } },
 ];
 // La versión es siempre la de la última migración: antes era un número fijo y,
