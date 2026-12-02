@@ -108,6 +108,7 @@ global y `index.html` los carga en este orden:
 | `archivos.js` | importar y exportar |
 | `compartir.js` | invitar, textos legales y suscripción |
 | `noveno.js` | la pestaña de El Noveno Camino |
+| `cuerpo.js` | la pestaña Cuerpo: mapa del cuerpo propio (SVG), zonas, enlaces a MuscleWiki y DAREBEE y plan semanal (`planCuerpo`: cada zona dos días distintos). Estado en `mpt_cuerpo`, saneado con `sanearCuerpo`. Solo enlaza: no copia ni guarda ejercicios (MuscleWiki prohíbe el scraping y DAREBEE el uso de su material en apps) |
 | `ajustes.js` | la pantalla de Ajustes |
 | `calendario.js` | el calendario descargable (solo web) |
 | `arranque.js` | lo que se ejecuta al abrir; va siempre el último |

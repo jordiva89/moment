@@ -138,7 +138,7 @@ function statOpen(){ stats.lastOpen=Date.now(); statsDay(); saveStats(); }
      org  hechas por origen (STAT_ORIGENES)        hh   hechas por hora (0–23)
      u    uso de funciones (STAT_USOS)             prop propuestas del día */
 const STAT_ORIGENES=['pat','az','own','prof','csem','vis','fuera'];
-const STAT_USOS=['ia','iacopy','qwen','iaadd','zip','imp','adj'];
+const STAT_USOS=['ia','iacopy','qwen','iaadd','zip','imp','adj','cuerpo'];
 // De dónde sale una práctica del día: patrón, azar, momento propio, Profundizar,
 // constelación de la semana o visualización del día. Sin franja: fuera del plan.
 function origenStat(s){

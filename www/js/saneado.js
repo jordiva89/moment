@@ -160,6 +160,7 @@ function sanearCopia(data){
   if (tiene('mpt_userlib')) out.mpt_userlib = (Array.isArray(leer('mpt_userlib')) ? leer('mpt_userlib') : []).map(sanearPractica).filter(Boolean).slice(0, 5000);
   if (tiene('mpt_events')) out.mpt_events = (Array.isArray(leer('mpt_events')) ? leer('mpt_events') : []).map(sanearEvento).filter(Boolean).slice(0, 500);
   ['mpt_favs','mpt_paused','mpt_evpaused'].forEach(k => { if (tiene(k)) out[k] = sanearIds(leer(k)); });
+  if (tiene('mpt_cuerpo') && typeof sanearCuerpo === 'function') out.mpt_cuerpo = sanearCuerpo(leer('mpt_cuerpo'));
   if (tiene('mpt_stats')) out.mpt_stats = sanearStats(leer('mpt_stats'));
   if (tiene('mpt_donelog')) out.mpt_donelog = sanearDonelog(leer('mpt_donelog'));
   if (tiene('mpt_lang')) { const l = leer('mpt_lang'); if (typeof l === 'string' && /^[a-z]{2,3}(-[A-Za-z]{2,4})?$/.test(l)) out.mpt_lang = l; }
