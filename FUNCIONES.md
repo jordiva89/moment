@@ -3,7 +3,7 @@
 Inventario completo de funciones, para tenerlo a la vista al escribir sobre la
 app, preparar la ficha de Google Play o explicársela a alguien.
 
-Versión 4.05 · 226 prácticas · español e inglés
+Versión 4.06 · 226 prácticas · español e inglés
 
 ---
 
@@ -15,7 +15,8 @@ Ajustes → Prácticas propuestas, se activan las que se quieran:
 
 - **Patrón estándar:** cada día a las mismas horas (lo que se describe abajo).
 - **Momentos propios:** tus «Momentos para ti», con prácticas de la biblioteca o
-  creadas por ti, el día y a la hora que elijas (sección 3).
+  creadas por ti, el día y a la hora que elijas (sección 3). Se pueden apagar
+  todos a la vez en Ajustes: quedan en pausa, sin borrarse.
 - **Al azar:** cada día a horas distintas, por sorpresa, a cualquier minuto
   (13:00 o 13:41). Eliges la franja horaria (primera y última hora, también
   pasando la medianoche), cuántas prácticas al día con un mínimo y un máximo
@@ -30,17 +31,22 @@ Ajustes → Prácticas propuestas, se activan las que se quieran:
     cambia cada día) y visualizar el día que empieza. Lo que te propones se
     puede escribir; se queda en el móvil.
   - **Durante el día**, si quieres, el **recuerdo de sí** (30 segundos): cada
-    X horas o al azar, a horas distintas cada día para que no se vuelva costumbre.
+    X horas o al azar (de 1 a 99 avisos), a horas distintas cada día para que no
+    se vuelva costumbre. Sus horas no se muestran en ningún sitio, para que pille
+    desprevenido: en la Agenda solo se ve, bajo el título del día, cuántos se han
+    hecho sobre el total. Tocar el aviso cuenta como hecho.
   - **Por la noche**, a la hora que elijas (mejor, una hora antes de dormir) o a
     la de la última práctica: repaso del día (con lo que te propusiste por la
     mañana a la vista), el espejo del día (la ley del espejo y dos preguntas que
     rotan cada noche) y perdonar y perdonarme.
   - Si la mañana o la noche caen a la hora de una propuesta del patrón o del
     azar, la sustituyen. No se pausa con la pausa de la biblioteca.
-- **Días libres:** fechas (vacaciones, un retiro, un taller) en las que no se
-  propone nada del patrón ni del azar. Lo fijado a mano sigue saliendo (momentos
-  propios, Físico, Abrir y cerrar el día) y, si quieres, de 1 a 3 prácticas
-  básicas repartidas en las horas de tu patrón.
+- **Días libres:** días en los que no se propone nada del patrón ni del azar:
+  los fines de semana (si quieres), los festivos nacionales de España que marques
+  (se repiten cada año), un botón para «Descansar el próximo fin de semana» y
+  cualquier otra fecha (vacaciones, un retiro, un taller). Lo fijado a mano sigue
+  saliendo (momentos propios, Físico, Abrir y cerrar el día) y, si quieres, de 1
+  a 3 prácticas básicas repartidas en las horas de tu patrón.
 
 **Patrón estándar:**
 
@@ -106,17 +112,16 @@ Aquí está el control fino: cuando ya conoces las prácticas, montas tu día ex
 - **Añade un archivo a cualquier práctica**, también a las de la biblioteca de la
   app, desde su ficha. Las imágenes, audios, vídeos y textos se ven en la propia
   ficha; el resto se guarda en el móvil con un botón.
-- **Subir varias prácticas y sus archivos de una vez:** un solo botón, al final
-  de «Crear nueva práctica», admite varios archivos a la vez: el documento con
-  las prácticas (Word, texto o JSON, con el formato de la plantilla) y, si
-  quieres, sus archivos (imagen, audio, vídeo, texto…), sueltos o en un ZIP,
-  cada uno llamado como el título de su práctica («Respiración consciente.mp3»).
-  Dan igual mayúsculas, tildes y signos. Sirve también para añadir archivos a
-  prácticas que ya existen, propias o de la biblioteca. Antes de guardar los
-  archivos, la app enseña qué va con qué y qué no encaja.
-- **Editar tus prácticas:** al desplegar una práctica tuya, «✎ Editar práctica»
-  abre el mismo formulario con sus datos (título, categoría, texto, enlace y
-  archivo).
+- **Un solo botón de archivos** en «Crear nueva práctica»: un archivo suelto va
+  con la práctica que estás creando; si eliges un documento con prácticas (Word,
+  texto o JSON, con el formato de la plantilla), un ZIP o varios archivos a la
+  vez, Moment crea las prácticas y junta cada archivo con la suya por el nombre
+  («Respiración consciente.mp3»). Dan igual mayúsculas, tildes y signos. Sirve
+  también para añadir archivos a prácticas que ya existen, propias o de la
+  biblioteca. Antes de guardar, la app enseña qué va con qué y qué no encaja.
+- **Editar y Eliminar tus prácticas:** al desplegar una práctica tuya, los dos
+  botones van juntos. «Editar» abre el mismo formulario con sus datos (título,
+  categoría, texto, enlace y archivo).
 - **Tus propias categorías**, que entran en el reparto como las demás.
 - **Impórtalas en bloque** desde un documento Word o un archivo de texto, con una
   plantilla descargable. El lector entiende las etiquetas en cualquier idioma
@@ -158,7 +163,8 @@ Aquí está el control fino: cuando ya conoces las prácticas, montas tu día ex
   hombros, pecho, bíceps, tríceps, antebrazos, trapecio y espalda media, dorsales,
   abdominales, oblicuos, lumbares, glúteos, cuádriceps, isquiotibiales y gemelos.
 - Para cada zona: **cómo calentarla** (movimientos dinámicos, según la guía del
-  ACSM), sus **ejercicios sin material en MuscleWiki**, su **movilidad y
+  ACSM), sus **ejercicios sin material adicional, solo con el peso del cuerpo, en
+  MuscleWiki**, su **movilidad y
   estiramientos** en MuscleWiki y colecciones de **DAREBEE**. Moment no copia ni
   guarda nada: solo enlaza, y las páginas se abren fuera de la app.
 - **Plan semanal**, con la recomendación de Moment: fuerza al menos 2 días a la

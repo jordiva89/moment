@@ -295,7 +295,7 @@ function renderCuerpo(){
       <div class="czchips">${CUERPO_IDS.map(id => `<button type="button" class="czchip${cuerpo.sel.includes(id) ? ' on' : ''}"
         aria-pressed="${cuerpo.sel.includes(id)}" onclick="czToggle('${id}')">${esc(t('cz_' + id))}</button>`).join('')}</div>
       <div class="row" style="margin-top:12px">
-        <button class="btn gold" style="flex:1" onclick="czTodo(true)">${t('cz_all')}</button>
+        <button class="btn ${sel.length===CUERPO_IDS.length ? 'gold' : 'ghost'}" style="flex:1" onclick="czTodo(true)" aria-pressed="${sel.length===CUERPO_IDS.length}">${t('cz_all')}</button>
         <button class="btn ghost" style="flex:1" onclick="czTodo(false)" ${sel.length ? '' : 'disabled'}>${t('cz_none')}</button>
       </div>
     </div>

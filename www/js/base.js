@@ -11,7 +11,7 @@ const LS = {
   remove(k){ try{ localStorage.removeItem(k); }catch(e){} }
 };
 
-const APP_VERSION = '4.05';   // visible en Ajustes: confirma qué versión está corriendo
+const APP_VERSION = '4.06';   // visible en Ajustes: confirma qué versión está corriendo
 
 const IS_NATIVE = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
 const CapLN  = IS_NATIVE ? window.Capacitor.Plugins.LocalNotifications : null;
@@ -27,6 +27,7 @@ const APK_ASSET = 'moment.apk';   // copia del APK dentro de la app (opcional, v
 const APK_DOWNLOAD_URL = '';               // enlace de descarga alternativo (opcional)
 const METRICS_CADA_DIAS = 3;
 
+const AVISOS_MAX = 400;  // tope de avisos programados a la vez en Android (límite del sistema: 500)
 const DAYS_AHEAD = 4;    // días de avisos programados por adelantado en el sistema.
 // Cuatro días bastan: la app reprograma al abrirse y, si no se abre, RECARGA_DIAS (4)
 // dispara una recarga silenciosa. Menos alarmas en cola = menos trabajo en cada

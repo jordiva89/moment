@@ -73,16 +73,18 @@ function renderHome(){
   // si se estaba escribiendo la intención del día, se vuelve a ella tras repintar
   const escribiendo=document.activeElement && document.activeElement.id==='dia_resp';
   const nm=nowMins();
-  const doneCount=statsDay().h;  // hechas reales del día (se mantienen aunque cambies la práctica)
+  // Los recuerdos de sí no son cajas: se cuentan aparte, sin sus horas (pillan desprevenido)
+  const recHechos=dayState.plan.filter(s=>s.dm==='d' && s.done).length;
+  const doneCount=Math.max(0, statsDay().h-recHechos);  // hechas reales del día (se mantienen aunque cambies la práctica)
   // si la app se instaló hoy, los momentos "del día" cuentan desde la instalación
   const instTs=LS.get('mpt_install',0);
   const instHoy=instTs && dateStrOf(new Date(instTs))===todayStr();
   const instMin=instHoy?(new Date(instTs).getHours()*60+new Date(instTs).getMinutes()):0;
-  const momentosHoy=instHoy?dayState.plan.filter(s=>eff(s)>=instMin).length:dayState.plan.length;
+  const momentosHoy=dayState.plan.filter(s=>s.dm!=='d' && (!instHoy || eff(s)>=instMin)).length;
   // estadísticas del día anterior (guardadas en mpt_stats.days)
   const ayer=new Date(); ayer.setDate(ayer.getDate()-1);
   const stAyer=(stats.days&&stats.days[dateStrOf(ayer)])||null;
-  const withIdx=dayState.plan.map((s,i)=>({s,i}));
+  const withIdx=dayState.plan.map((s,i)=>({s,i})).filter(o=>o.s.dm!=='d');
   // Clasificación v2:
   //  - La práctica ACTUAL (la de la franja vigente ahora mismo, si está pendiente) es la
   //    destacada y encabeza "Tu día". Las FUTURAS van después.
@@ -112,6 +114,7 @@ function renderHome(){
     ${botonPlegarTodo('toggleAllHome()', !showDay && !showPast && !showNextDay && !showWeek)}
     <div class="card">
       ${boxHead(t('h_today'), showDay, 'showDay', 'renderHome()', "expandGroup('day')", allOpen(upcoming), !!upcoming.length)}
+      ${recuerdosLinea(dayState.plan, true)}
       ${showDay?(upcoming.map(o=>dayItem(o, o.i===nextIdx, 'day')).join('') || `<p class="muted center">${t('no_more')}</p>`):''}
     </div>
     ${past.length?`<div class="card anteriores">
@@ -123,8 +126,9 @@ function renderHome(){
       const nx=getPlanFor(dateStrOf(man));
       lastNext=nx;
       return `<div class="card">
-      ${boxHead(t('h_next'), showNextDay, 'showNextDay', 'renderHome()', 'expandNextGroup()', nx.length && nx.every((e,k)=>expandedNext.has(k)))}
-      ${showNextDay?nx.map((e,k)=>nextItem(e,k)).join(''):''}
+      ${boxHead(t('h_next'), showNextDay, 'showNextDay', 'renderHome()', 'expandNextGroup()', nx.some(e=>e.dm!=='d') && nx.every((e,k)=>e.dm==='d' || expandedNext.has(k)))}
+      ${recuerdosLinea(nx, false)}
+      ${showNextDay?nx.map((e,k)=>e.dm==='d' ? '' : nextItem(e,k)).join(''):''}
     </div>
     ${semanaHTML()}
     <div class="card">
@@ -230,8 +234,8 @@ function newRecNext(k){
   LS.set('mpt_plans', plans); renderHome();
 }
 function expandNextGroup(){
-  const todos=lastNext.length && lastNext.every((e,k)=>expandedNext.has(k));
-  expandedNext=new Set(todos?[]:lastNext.map((e,k)=>k));
+  const todos=lastNext.some(e=>e.dm!=='d') && lastNext.every((e,k)=>e.dm==='d' || expandedNext.has(k));
+  expandedNext=new Set(todos?[]:lastNext.map((e,k)=>e.dm==='d' ? -1 : k).filter(k=>k>=0));
   renderHome();
 }
 // Plegar/desplegar una tarjeta del plan de mañana o de la biblioteca.

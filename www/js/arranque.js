@@ -17,7 +17,7 @@ if (!IS_NATIVE && 'serviceWorker' in navigator){
 }
 if (!IS_NATIVE && navigator.serviceWorker) navigator.serviceWorker.addEventListener('message', e=>{
   if(!e.data) return;
-  if(e.data.type==='open-practice') openFullPractice(e.data.id, true);
+  if(e.data.type==='open-practice'){ pendingOpen=e.data.id; tryOpenPending(); }
   if(e.data.type==='snooze-practice') snoozeByPid(e.data.id);
   if(e.data.type==='done-practice') doneByPid(e.data.id);
 });
@@ -36,9 +36,8 @@ if(IS_NATIVE){
     else if(ev.actionId==='snooze'){ if(cfg){ nativeSnoozeFromNotif(ex); } }
     else if(ex.pid){
       // app abierta: abrir la práctica directamente; si aún hay splash, se encola
-      if(cfg && !document.getElementById('splash')){
-        try{ gotoTab('home'); openFullPractice(ex.pid, true); }catch(e){ pendingOpen=ex.pid; tryOpenPending(); }
-      } else { pendingOpen=ex.pid; tryOpenPending(); }
+      // (tryOpenPending espera al splash y sabe abrir los bloques de «Abrir y cerrar el día»)
+      pendingOpen=ex.pid; tryOpenPending();
     }
   });
   CapApp.addListener('backButton', ()=>{

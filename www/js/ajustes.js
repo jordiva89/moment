@@ -157,9 +157,11 @@ function secAjustes(id, titulo, cuerpo){
 
 // ¿Se va a proponer algo? Si el patrón está apagado, el azar no tiene categorías
 // (o está apagado) y no hay momentos propios activos, el día quedaría vacío.
+// Encender o apagar todos los momentos propios a la vez: apagados quedan en pausa
+function momToggle(on){ cfg.momentos=!!on; applyCfg(); }
 function nadaQueProponer(){
   const azarUtil = azarActivo() && !azarSinCategorias(cfg.azar);
-  const momentos = userEvents.some(ev=>!evPaused.includes(ev.id));
+  const momentos = userEvents.some(ev=>!evPaused.includes(ev.id) && (ev.fis || momentosActivos()));
   return !patronActivo() && !azarUtil && !momentos && !diaActivo();
 }
 function patronToggle(on){ cfg.patron=!!on; applyCfg(); }
@@ -282,6 +284,10 @@ function renderSet(){
 
       <h3 class="modotit">✍️ ${t('pt_moments_label')}</h3>
       <p class="muted" style="margin:0 0 8px">${t('pt_moments_txt')}</p>
+      <label class="chkrow" style="margin:0 0 6px">
+        <input type="checkbox" ${momentosActivos()?'checked':''} onchange="momToggle(this.checked)"> ${t('pt_moments_on')}
+      </label>
+      ${momentosActivos()?'':`<p class="muted" style="margin:0 0 8px;font-size:.85rem">⏸ ${t('pt_moments_off')}</p>`}
       ${userEvents.length?userEvents.map(ev=>filaMomentoHTML(ev, true)).join(''):`<p class="muted">${t('mo_none')}</p>`}
 
       <button class="btn gold block" onclick="openEventForm()">${t('pt_create')}</button>

@@ -47,7 +47,12 @@ function tryOpenPending(intento){
   // primera práctica: la mañana y la noche son varias prácticas seguidas.
   try{
     ensureDayPlan();
-    const i=dayState.plan.findIndex(s=>s.dm && s.pid===id && !s.done);
+    // El recuerdo de sí no tiene caja: tocar su aviso es hacerlo. Cuenta el último
+    // pendiente cuya hora ya ha llegado.
+    let r=-1;
+    dayState.plan.forEach((s,k)=>{ if(s.dm==='d' && s.pid===id && !s.done && eff(s)<=nowMins()) r=k; });
+    if(r>=0){ toggleDone(r); saveDay(); renderHome(); toast(t('dia_rec_ok')); return; }
+    const i=dayState.plan.findIndex(s=>s.dm && s.dm!=='d' && s.pid===id && !s.done);
     if(i>=0){ expandedSlots.add(i); renderHome(); verCaja('#dh'+i); return; }
   }catch(e){}
   try{ openFullPractice(id, true); }catch(e){ toast(t('ts_no_open_notif')); }
@@ -226,6 +231,10 @@ async function nativeReschedule(){
       });
     });
   }
+  // Android no admite más de unas 500 alarmas por app: con muchos recuerdos de sí se
+  // programan primero las más cercanas (el resto, al reprogramar en días siguientes).
+  list.sort((a,b)=>a.schedule.at-b.schedule.at);
+  list.splice(AVISOS_MAX);
   if(list.length){
     try{ await CapLN.schedule({notifications:list}); }
     catch(e){

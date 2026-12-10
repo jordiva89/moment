@@ -571,6 +571,14 @@ function emparejarArchivos(items){
 }
 let _zip=null;      // {va:[…]} mientras se revisa el resultado
 let _subida=null;   // prácticas recién añadidas, para ofrecer enviarlas al final
+// ¿Es un ZIP o un documento que trae prácticas (y no un archivo para adjuntar)?
+async function esDocumentoDePracticas(f){
+  const ext=((f && f.name||'').split('.').pop()||'').toLowerCase();
+  if(ext==='zip') return true;
+  if(!['docx','json','js','txt'].includes(ext) || f.size>IMPORT_MAX_MB*1024*1024) return false;
+  try{ const arr=await leerPracticasDe(f); return Array.isArray(arr) && arr.some(it=>it && it.title && (it.text || it.link)); }
+  catch(e){ return false; }
+}
 async function subirPracticas(lista){
   const files=[...(lista||[])]; if(!files.length) return;
   const docs=[], items=[];
