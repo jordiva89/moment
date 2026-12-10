@@ -149,7 +149,7 @@ con JSON y captura de errores). Claves:
 
 | Clave | Contenido |
 |---|---|
-| `mpt_cfg` | Configuración: `startH`, `startM`, `freq`, `span`, `favPerDay`, `visDia`, `catsPref`, `constIni/Med/Fin`, `constNo`, `constSem` (`{on, filas:[{d, h, pid}]}`: de 1 a 7, día 0-6, hora en minutos y constelación o `null` = al azar), `patron` (sí/no), `azar` (`{on, ini, fin, min, max, sep, excl}`), `dia` (`{on, mModo 'primera'|'hora', mh, dOn, dModo 'cada'|'azar', dCada 1-6, dN 1-6, nModo 'hora'|'ultima', nh}`), `libres` (`{rangos:[{a, b}], basicas 0-3}`, fechas AAAA-MM-DD), `v` |
+| `mpt_cfg` | Configuración: `startH`, `startM`, `freq`, `span`, `favPerDay`, `visDia`, `catsPref`, `constIni/Med/Fin`, `constNo`, `constSem` (`{on, filas:[{d, h, pid}]}`: de 1 a 7, día 0-6, hora en minutos y constelación o `null` = al azar), `patron` (sí/no), `azar` (`{on, ini, fin, min, max, sep, excl}`), `dia` (`{on, mModo 'primera'|'hora', mh, dOn, dModo 'cada'|'azar', dCada 1-6, dN 1-99, nModo 'hora'|'ultima', nh}`), `libres` (`{rangos:[{a, b}], basicas 0-3, finde, fest:[ids de FESTIVOS]}`, fechas AAAA-MM-DD), `momentos` (sí/no: apagados, los momentos propios quedan en pausa; las sesiones de Físico no), `v` |
 | `mpt_diario` | Lo que se escribe por la mañana en «Abrir y cerrar el día»: `{AAAA-MM-DD: {m}}`, 31 días como mucho. Viaja en la copia de seguridad (`sanearDiario`); nunca en métricas ni correos |
 | `mpt_day` | Plan del día en curso: `{date, used, plan[]}` |
 | `mpt_plans` | Caché de planes de días futuros |
@@ -270,7 +270,9 @@ Cómo se construye el plan (`buildDayEntries`):
    `sep` minutos: se prueban varios sorteos; si en un día muy lleno ninguno lo
    consigue, se eligen entre los minutos libres (`azarLibres`, `azarVoraz`) y, si
    ni así caben, vale el sorteo con menos choques.
-9. **Días libres** (`esDiaLibre`): esos días no entran ni el patrón ni las
+9. **Días libres** (`esDiaLibre`: un rango, sábado o domingo si `finde`, o un
+   festivo nacional elegido en `fest`; `festivoDe()` reconoce los de `FESTIVOS`,
+   con Viernes Santo calculado desde la Pascua): esos días no entran ni el patrón ni las
    constelaciones de la semana ni el azar. Si `libres.basicas` > 0, salen de 1 a 3
    prácticas sobre las horas del patrón guardado (`horasBasicas`), aunque esté
    apagado. Los momentos propios y «Abrir y cerrar el día» siguen.
@@ -280,7 +282,12 @@ Cómo se construye el plan (`buildDayEntries`):
    Si coinciden con una propuesta que eligió la app (sin `ev`, `fija` ni `dm`), la
    sustituyen. El recuerdo de sí va entre las dos, a 10 minutos como poco de
    cualquier otra propuesta: cada `dCada` horas (se corre un cuarto de hora si
-   choca) o `dN` al azar, a cualquier minuto y separados 45 minutos. Cada entrada
+   choca) o `dN` al azar (hasta 99), a cualquier minuto y separados 45 minutos o lo
+   que permita la franja. Sus entradas (`dm:'d'`) no se pintan ni salen en el
+   calendario `.ics`: la Agenda solo cuenta hechas sobre el total
+   (`recuerdosLinea`), y tocar su aviso la marca hecha (`tryOpenPending`). Con
+   muchas, `nativeReschedule` programa como mucho `AVISOS_MAX` (400), las más
+   cercanas, por el límite de alarmas de Android. Cada entrada
    lleva `dm` y el `pid` de la primera práctica de su bloque (`DIA_BLOQUES`), así
    que avisos, «hecha» y métricas (origen `dia`) funcionan como con cualquier otra.
    «Hecha» antes de hora no la sustituye por otra práctica; al tocar su aviso se
@@ -508,7 +515,10 @@ del máximo (ZIP «bomba»). Sin ZIP cifrados ni ZIP64; máximo `ZIP_MAX_ENTRADA
 y, si no, página de códigos 850 (lo que hace Windows en español). `docxToText()`
 usa el mismo lector.
 
-**Subir prácticas y archivos (`subirPracticas`).** Un solo selector con varios
+**Subir prácticas y archivos (`subirPracticas`).** El formulario de crear tiene
+un solo botón de archivos (`formArchivos`): un archivo que no sea un documento de
+prácticas ni un ZIP (`esDocumentoDePracticas`) se adjunta a esa práctica; lo
+demás pasa a `subirPracticas`, que recibe varios
 archivos. Cada documento (Word, JSON, texto) se lee con `leerPracticasDe()` y solo
 cuenta como documento si trae prácticas; si no, es un archivo más. Los ZIP se abren
 con `zipEntradas()`. Primero se añaden las prácticas (`addImportedPracticas(arr,
@@ -610,7 +620,8 @@ Al añadir un `try/catch` nuevo, **anotar en él** en vez de dejarlo vacío.
 orden y solo las que falten. **No añadir comprobaciones sueltas** del tipo
 `if(cfg.x===undefined)`.
 
-La última es la **v12** (4.01): `dia` (apagado, `diaPorDefecto`) y `libres`
+La última es la **v13** (4.06): `momentos: true` y, en `libres`, `finde: false` y
+`fest: []`. La **v12** (4.01): `dia` (apagado, `diaPorDefecto`) y `libres`
 (ninguno, `libresPorDefecto`). La anterior, **v11** (3.89): `constSem` pasa de días
 × horas a filas (`constSemFilasDe`, hasta 7) y el azar recibe `sep: 13`. Las migraciones se
 ejecutan al cargar `configuracion.js`, antes que `azar.js`: por eso `AZ_SEP_DEF`

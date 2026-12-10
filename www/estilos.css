@@ -358,8 +358,6 @@ button.hpart:focus-visible{ outline:2px solid var(--dorado); outline-offset:1px 
 .czdia-l{margin:2px 0;font-size:.88rem}
 .czprog{margin:0;padding-left:20px;line-height:1.8}
 /* Pasos para subir varias prácticas y sus archivos */
-.uppasos{margin:0 0 8px;padding-left:20px;line-height:1.55;font-size:.92rem}
-.uppasos li{margin-bottom:6px}
 /* Físico (4.00): maniquí con silueta propia, calentamientos y plan con agenda */
 .czbase{fill:#F3EADB;stroke:#C9B998;stroke-width:1.4}
 .czona path,.czona rect{stroke-linejoin:round}

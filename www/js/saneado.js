@@ -112,7 +112,7 @@ function sanearCfg(c){
       on: !!d.on,
       mModo: d.mModo === 'hora' ? 'hora' : 'primera', mh: entero(d.mh, 0, 1439, 480),
       dOn: !!d.dOn, dModo: d.dModo === 'azar' ? 'azar' : 'cada',
-      dCada: entero(d.dCada, 1, 6, 3), dN: entero(d.dN, 1, 6, 2),
+      dCada: entero(d.dCada, 1, 6, 3), dN: entero(d.dN, 1, 99, 2),
       nModo: d.nModo === 'ultima' ? 'ultima' : 'hora', nh: entero(d.nh, 0, 1439, 1320),
     };
   }
@@ -123,6 +123,10 @@ function sanearCfg(c){
         .filter(r => r && typeof r === 'object' && f.test(r.a) && f.test(r.b) && r.a <= r.b)
         .slice(0, 50).map(r => ({ a: r.a, b: r.b })),
       basicas: entero(c.libres.basicas, 0, 3, 0),
+      // 4.06: fines de semana y festivos nacionales elegidos (ver FESTIVOS en dia.js)
+      finde: !!c.libres.finde,
+      fest: [...new Set((Array.isArray(c.libres.fest) ? c.libres.fest : [])
+        .filter(x => typeof x === 'string' && /^[a-z]{2,16}$/.test(x)))].slice(0, 20),
     };
   }
   if (c.constSem && typeof c.constSem === 'object'){

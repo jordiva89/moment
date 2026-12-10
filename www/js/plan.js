@@ -110,6 +110,8 @@ function eventsFor(dstr){
   const date=new Date(y,m-1,dd);
   return userEvents.filter(ev=>{
     if(evPaused.includes(ev.id)) return false;
+    // momentos propios apagados en Ajustes: quedan en pausa (las sesiones de Físico, no)
+    if(!momentosActivos() && !ev.fis) return false;
     const sd=new Date(ev.startY, ev.startM-1, ev.startD);
     const diff=Math.round((date-sd)/(24*60*60*1000));
     if(diff<0) return false;

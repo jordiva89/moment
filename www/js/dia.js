@@ -20,7 +20,7 @@ const DIA_BLOQUES = {
   d: ['p212'],                 // durante el día: recuerdo de sí
   n: ['p213','p214','p215'],   // noche: repaso, espejo, perdonar y perdonarme
 };
-const DIA_CADA_MAX = 6, DIA_N_MAX = 6;
+const DIA_CADA_MAX = 6, DIA_N_MAX = 99;
 const DIARIO_DIAS = 31;        // respuestas de la mañana que se guardan (días)
 
 function diaActivo(){ return !!(cfg && cfg.dia && cfg.dia.on); }
@@ -36,9 +36,50 @@ function diaAjustar(c){
 
 /* ---- Días libres ---- */
 function libresCfg(){ if(!cfg.libres) cfg.libres=libresPorDefecto(); return cfg.libres; }
+// Un día es libre si cae en un rango marcado, en fin de semana (si se pidió) o en un
+// festivo nacional elegido
 function esDiaLibre(dstr){
-  const r = cfg && cfg.libres && cfg.libres.rangos;
-  return Array.isArray(r) && r.some(x=>x && x.a<=dstr && dstr<=x.b);
+  const c = cfg && cfg.libres; if(!c) return false;
+  if(Array.isArray(c.rangos) && c.rangos.some(x=>x && x.a<=dstr && dstr<=x.b)) return true;
+  if(c.finde){ const [y,m,d]=dstr.split('-').map(Number), w=new Date(y,m-1,d).getDay(); if(w===0 || w===6) return true; }
+  const f = festivoDe(dstr);
+  return !!(f && Array.isArray(c.fest) && c.fest.includes(f));
+}
+
+/* ---- Festivos nacionales de España ----
+   Los que valen en todo el país: los ocho no sustituibles del artículo 45.1 del Real
+   Decreto 2001/1983 (con la Asunción, que en 2027 cae en domingo) y la Epifanía, que
+   ninguna comunidad sustituye. Fuente: relaciones de fiestas laborales de 2026 (BOE
+   núm. 259, de 28 de octubre de 2025) y de 2027 (BOE de 13 de octubre de 2026). Jueves Santo, San José o el lunes
+   tras la Asunción dependen de la comunidad: van con las fechas a mano. */
+const FESTIVOS = [
+  {id:'ano', md:'01-01'}, {id:'reyes', md:'01-06'}, {id:'vsanto', md:null},
+  {id:'trabajo', md:'05-01'}, {id:'asuncion', md:'08-15'}, {id:'hispanidad', md:'10-12'},
+  {id:'santos', md:'11-01'}, {id:'constitucion', md:'12-06'}, {id:'inmaculada', md:'12-08'},
+  {id:'navidad', md:'12-25'},
+];
+// Domingo de Pascua (algoritmo anónimo gregoriano, Meeus/Jones/Butcher)
+function pascua(y){
+  const a=y%19, b=Math.floor(y/100), c=y%100, d=Math.floor(b/4), e=b%4, f=Math.floor((b+8)/25),
+    g=Math.floor((b-f+1)/3), h=(19*a+b-d-g+15)%30, i=Math.floor(c/4), k=c%4,
+    l=(32+2*e+2*i-h-k)%7, m=Math.floor((a+11*h+22*l)/451),
+    mes=Math.floor((h+l-7*m+114)/31), dia=((h+l-7*m+114)%31)+1;
+  return new Date(y, mes-1, dia);
+}
+function fechaFestivo(id, y){
+  const f=FESTIVOS.find(x=>x.id===id); if(!f) return null;
+  if(f.md) return y+'-'+f.md;
+  const p=pascua(y); return dateStrOf(new Date(p.getFullYear(), p.getMonth(), p.getDate()-2));
+}
+function festivoDe(dstr){
+  const y=+dstr.slice(0,4);
+  const f=FESTIVOS.find(x=>fechaFestivo(x.id, y)===dstr);
+  return f ? f.id : null;
+}
+// La próxima vez que toca (este año o el siguiente)
+function proximoFestivo(id){
+  const hoy=todayStr(), y=+hoy.slice(0,4), a=fechaFestivo(id, y);
+  return a>=hoy ? a : fechaFestivo(id, y+1);
 }
 // Horas de las prácticas básicas de un día libre: repartidas sobre el patrón guardado
 // (aunque esté apagado, sus horas siguen ahí): la del medio; la primera y la última;
@@ -96,9 +137,17 @@ function diaHorasRecuerdo(c, m, n, ocupadas){
   const cand=[];
   for(let h=m+30; h<=n-30; h++) if(libre(h)) cand.push(h);
   shuffle(cand);
-  for(const h of cand){
-    if(out.length>=c.dN) break;
-    if(out.every(x=>Math.abs(x-h)>=45)) out.push(h);
+  // Separación entre recuerdos: 45 minutos si caben; si se piden muchos (hasta 99),
+  // la que permita la franja, y se va bajando hasta que quepan todos los posibles.
+  let sep=Math.max(2, Math.min(45, Math.floor((n-m-60)/(c.dN+1))));
+  for(;;){
+    out.length=0;
+    for(const h of cand){
+      if(out.length>=c.dN) break;
+      if(out.every(x=>Math.abs(x-h)>=sep)) out.push(h);
+    }
+    if(out.length>=c.dN || sep<=2) break;
+    sep=Math.max(2, Math.floor(sep*0.75));
   }
   return out.sort((a,b)=>a-b);
 }
@@ -222,14 +271,27 @@ function diaAjustesHTML(ctx){
     ${diaRadio(ctx,'nModo','hora', c.nModo==='hora', t('dia_n_hora'), c.nModo==='hora'?diaBotonHora(ctx,'nh'):'')}
     ${diaRadio(ctx,'nModo','ultima', c.nModo==='ultima', t('dia_n_ultima'))}`;
 }
-// Resumen de hoy, a partir del plan ya calculado
+// «a las 08:00», pero «a la 01:30» (en inglés, «at»)
+function aLaHora(min){ const h=Math.floor(((min%1440)+1440)%1440/60); return t(h===1 ? 'a_la' : 'a_las').replace('{h}', fmtT(min)); }
+// Resumen de hoy, a partir del plan ya calculado. Las horas del recuerdo de sí no se
+// dicen: solo cuántos hay, para que pillen desprevenido.
 function diaResumenHoy(){
   if(!diaActivo() || !dayState) return '';
-  const de=dm=>dayState.plan.filter(s=>s.dm===dm).map(s=>fmtT(s.time));
-  const m=de('m'), n=de('n'), d=de('d');
-  let txt=t('dia_sum').replace('{m}', m[0]||'—').replace('{n}', n[0]||'—');
-  if(d.length) txt+=' · '+t('dia_sum_d').replace('{h}', d.join(', '));
+  const m=dayState.plan.find(s=>s.dm==='m'), n=dayState.plan.find(s=>s.dm==='n');
+  const d=dayState.plan.filter(s=>s.dm==='d').length;
+  if(!m || !n) return '';
+  let txt=t('dia_sum').replace('{m}', aLaHora(m.time)).replace('{n}', aLaHora(n.time));
+  if(d) txt+=' '+(d===1 ? t('dia_sum_d1') : t('dia_sum_d').replace('{k}', d));
   return `<p class="muted" style="margin:10px 0 0;text-align:center"><b>${txt}</b></p>`;
+}
+// Recuento del recuerdo de sí bajo el título del día: hechos sobre el total, sin horas.
+// Un recuerdo cuenta como hecho al tocar su aviso o su botón «Hecha».
+function recuerdosLinea(plan, conHechos){
+  const d=(plan||[]).filter(s=>s.dm==='d');
+  if(!d.length) return '';
+  const txt=conHechos ? t('dia_rec_hoy').replace('{h}', d.filter(s=>s.done).length).replace('{k}', d.length)
+                      : t(d.length===1 ? 'dia_rec_man1' : 'dia_rec_man').replace('{k}', d.length);
+  return `<p class="muted diarec" style="margin:-4px 0 10px;font-size:.88rem">🧘 ${txt}</p>`;
 }
 function diaBloqueAjustes(){
   return `<div class="subcaja">
@@ -257,6 +319,28 @@ function libreQuitar(k){
   c.rangos=f;
   applyCfg();
 }
+function libresFinde(on){ libresCfg().finde=!!on; applyCfg(); }
+function libreFestivo(id, on){
+  const c=libresCfg(), s=new Set(Array.isArray(c.fest)?c.fest:[]);
+  if(on) s.add(id); else s.delete(id);
+  c.fest=FESTIVOS.map(f=>f.id).filter(x=>s.has(x));
+  applyCfg();
+}
+function libresTodosFestivos(on){ libresCfg().fest = on ? FESTIVOS.map(f=>f.id) : []; applyCfg(); }
+// «Descanso el próximo fin de semana»: el sábado y el domingo que vienen; si hoy ya
+// es fin de semana, los de la semana siguiente.
+function libreProximoFinde(){
+  const hoy=new Date(), w=hoy.getDay();
+  const hasta = w===6 ? 7 : w===0 ? 6 : 6-w;
+  const sab=new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate()+hasta);
+  const dom=new Date(sab.getFullYear(), sab.getMonth(), sab.getDate()+1);
+  const c=libresCfg(), r={a:dateStrOf(sab), b:dateStrOf(dom)};
+  if(!libresFuturos().some(x=>x.a===r.a && x.b===r.b))
+    c.rangos=libresFuturos().concat(r).sort((x,y)=>x.a.localeCompare(y.a)).slice(0, 50);
+  statUso('libre');
+  toast(t('lb_free_wk_ok').replace('{a}', fechaCorta(r.a)).replace('{b}', fechaCorta(r.b)));
+  applyCfg();
+}
 function libresBasicas(d){
   const c=libresCfg();
   c.basicas=Math.max(0, Math.min(3, (c.basicas|0)+d));
@@ -268,7 +352,15 @@ function fechaCorta(dstr){
 }
 function libresHTML(){
   const c=libresCfg(), f=libresFuturos(), hoy=todayStr();
+  const fest=new Set(Array.isArray(c.fest)?c.fest:[]);
   return `<div class="subcaja">
+    <label class="chkrow" style="margin:0 0 6px;text-align:left"><input type="checkbox" ${c.finde?'checked':''} onchange="libresFinde(this.checked)"> <span>${t('lb_free_wkends')}</span></label>
+    <button class="btn ghost block" style="margin:4px 0 10px" onclick="libreProximoFinde()">🏖️ ${t('lb_free_next_wk')}</button>
+    <label class="fld">${t('lb_free_hol')}</label>
+    <p class="muted" style="margin:0 0 6px;font-size:.85rem">${t('lb_free_hol_txt')}</p>
+    ${FESTIVOS.map(f=>`<label class="chkrow" style="margin:0 0 4px;text-align:left"><input type="checkbox" ${fest.has(f.id)?'checked':''} onchange="libreFestivo('${f.id}', this.checked)"> <span>${t('fest_'+f.id)} <span class="muted">· ${esc(fechaCorta(proximoFestivo(f.id)))}</span></span></label>`).join('')}
+    <p class="cbtn" style="margin:4px 0 10px"><button type="button" class="tbtn" onclick="libresTodosFestivos(${fest.size<FESTIVOS.length})">${t(fest.size<FESTIVOS.length?'lb_free_hol_all':'lb_free_hol_none')}</button></p>
+    <label class="fld">${t('lb_free_dates')}</label>
     ${f.length?f.map((r,k)=>`<div class="row" style="align-items:center;gap:8px;margin:0 0 6px">
       <span style="flex:1">🏖️ ${esc(r.a===r.b ? fechaCorta(r.a) : fechaCorta(r.a)+' → '+fechaCorta(r.b))}</span>
       <button type="button" class="btn ghost small" style="margin:0" onclick="libreQuitar(${k})" aria-label="${t('lb_free_del')}">✕</button>
@@ -304,11 +396,12 @@ function semanaHTML(){
   return `<div class="card">
     ${boxHead(t('h_week'), showWeek, 'showWeek', 'renderHome()', 'expandSemana()', dias.every(d=>weekOpen.has(d)))}
     ${showWeek?dias.map(ds=>{
-      const plan=getPlanFor(ds).filter(e=>byId(e.pid));
+      const todo=getPlanFor(ds), plan=todo.filter(e=>byId(e.pid) && e.dm!=='d');
+      const nRec=todo.filter(e=>e.dm==='d').length;
       const abierto=weekOpen.has(ds), libre=esDiaLibre(ds);
       return `<div class="ditem ${abierto?'open':''}" data-sem="${ds}">
         <div class="dhead" role="button" tabindex="0" onclick="toggleSemanaDia('${ds}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleSemanaDia('${ds}')}">
-          <div class="grow"><h4>${esc(fechaCorta(ds))}</h4><span class="catpill">${plan.length} ${t('hdr_moments')}${libre?' · 🏖️ '+t('lb_free_day'):''}</span></div>
+          <div class="grow"><h4>${esc(fechaCorta(ds))}</h4><span class="catpill">${plan.length} ${t('hdr_moments')}${nRec?' · 🧘 '+nRec:''}${libre?' · 🏖️ '+t('lb_free_day'):''}</span></div>
           <span class="muted">${abierto?'▲':'▼'}</span>
         </div>
         ${abierto?`<div class="dbody">${plan.length?plan.map(e=>{ const p=byId(e.pid);

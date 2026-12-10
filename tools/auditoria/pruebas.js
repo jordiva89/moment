@@ -522,7 +522,7 @@ mk(async (w,d)=>{
   })());
   ok('Ajustes: «x por semana» y «Profundizar», los dos en la lista', aj.includes(w.t('pt_const_sem')) && aj.includes('profundizarToggle(this.checked)')
      && aj.includes(w.t('pt_const_deep_txt')) && !aj.includes('class="btn ghost block" style="margin-top:10px" onclick="openEventForm(null,null,{soloConst:true})"'));
-  ok('configuración: migraciones al día', w.eval('CFG_VERSION')===12 && w.eval('cfg.v')===12 && Array.isArray(w.eval('cfg.constSem.filas')) && w.eval('cfg.azar.sep')===13);
+  ok('configuración: migraciones al día', w.eval('CFG_VERSION')===13 && w.eval('cfg.v')===13 && Array.isArray(w.eval('cfg.constSem.filas')) && w.eval('cfg.azar.sep')===13);
   // ---------- constelaciones x por semana ----------
   ok('x por semana: entra solo los días elegidos', (function(){
     w.eval("cfg.constNo=false; cfg.constIni=false; cfg.constMed=false; cfg.constFin=false; cfg.constSem={on:true,filas:[{d:1,h:1260,pid:null}]};");
@@ -809,7 +809,7 @@ mk(async (w,d)=>{
   w.eval('userEvents=[]; LS.set("mpt_events",[]);');
   ok('Crear nueva práctica: permite adjuntar un archivo y basta con él', (function(){
     w.openAddForm();
-    const hay=!!d.getElementById('ev_adj') && !d.getElementById('ev_adj').getAttribute('accept');
+    const hay=!!d.getElementById('np_file') && !d.getElementById('np_file').getAttribute('accept');
     d.getElementById('np_t').value='Con PDF';
     w.evAdjElegir(new w.File(['%PDF'], 'guia.pdf', {type:'application/pdf'}));
     w.eval('location.href="#"'); w.saveUserPractice();
@@ -1158,10 +1158,22 @@ mk(async (w,d)=>{
       && !!fp && fp.tipo==='text' && JSON.parse(w.localStorage.getItem('mpt_adjlib'))[pidL].id===fl.id
       && JSON.parse(w.localStorage.getItem('mpt_userlib')).find(p=>p.id==='u97001').adj.id===fp.id);
     ok('zip: cuenta en las métricas', w.eval("stats.days[todayStr()].u.zip")===2);
-    ok('subir: un solo botón para varios archivos y sin el enlace del ZIP', (function(){
+    ok('subir: un solo botón de archivos en el formulario y sin el enlace del ZIP', (function(){
       w.gotoTab('lib'); const enLib=d.getElementById('main').innerHTML.includes('abrirZipInfo');
       w.openAddForm(); const f=d.getElementById('np_file'), m=d.getElementById('modalContent').innerHTML;
-      w.closeModal(); return !enLib && !!f && f.multiple && m.includes(w.t('up_title')) && !m.includes('abrirZipInfo');
+      const botones=d.querySelectorAll('#modalContent input[type=file]').length;
+      w.closeModal(); return !enLib && !!f && f.multiple && botones===1 && m.includes(w.t('na_files_many')) && !m.includes('abrirZipInfo');
+    })());
+    ok('subir: un archivo suelto va con la práctica; un documento de prácticas, a la subida', await (async()=>{
+      w.openAddForm();
+      await w.formArchivos([new w.File(['hola'], 'nota.txt', {type:'text/plain'})]);
+      const adj=w.eval('_evAdj.nuevo && _evAdj.nuevo.name')==='nota.txt' && d.getElementById('ev_adj_info').innerHTML.includes('nota.txt');
+      const doc=new w.File([w.t('fmt_title')+' Paseo 406\n'+w.t('fmt_cat')+' Mías\n'+w.t('fmt_text')+'\nCaminar.\n'], 'p.txt', {type:'text/plain'});
+      const conf=w.confirm; w.confirm=()=>false;
+      await w.formArchivos([doc]); w.confirm=conf;
+      const creada=!!w.eval("userLib.find(p=>p.title==='Paseo 406')");
+      w.eval("userLib=userLib.filter(p=>p.title!=='Paseo 406'); LS.set('mpt_userlib',userLib); libCacheDirty();"); w.closeModal();
+      return adj && creada;
     })());
     ok('subir: documento y archivo juntos crean la práctica con su archivo', await (async()=>{
       const doc=new w.File([w.t('fmt_title')+' Paseo de prueba 97\n'+w.t('fmt_cat')+' Mías\n'+w.t('fmt_text')+'\nCaminar despacio.\n'], 'practicas.txt', {type:'text/plain'});
@@ -1178,7 +1190,7 @@ mk(async (w,d)=>{
     ok('editar: una práctica propia se cambia en su sitio', (function(){
       w.eval("userLib.push({id:'u97002', cat:'Mías', title:'Antes', text:'texto viejo'}); libCacheDirty();");
       w.openAddForm(null,'u97002');
-      const pre=d.getElementById('np_t').value==='Antes' && d.getElementById('np_x').value==='texto viejo' && !d.getElementById('np_file');
+      const pre=d.getElementById('np_t').value==='Antes' && d.getElementById('np_x').value==='texto viejo' && !d.getElementById('np_file').multiple;
       d.getElementById('np_t').value='Después'; d.getElementById('np_x').value='texto nuevo';
       const n0=w.eval('userLib.length'); w.saveUserPractice();
       const p=w.eval("userLib.find(p=>p.id==='u97002')");
@@ -1257,7 +1269,7 @@ mk(async (w,d)=>{
   })());
   ok('día: la migración lo añade apagado', (function(){
     w.eval("cfg={startH:8,startM:0,freq:2,span:14,v:11}; migrarCfg();");
-    const r=w.eval('cfg.dia.on===false && cfg.dia.mModo==="primera" && cfg.dia.nh===1320 && Array.isArray(cfg.libres.rangos) && cfg.libres.basicas===0 && cfg.v===12');
+    const r=w.eval('cfg.dia.on===false && cfg.dia.mModo==="primera" && cfg.dia.nh===1320 && Array.isArray(cfg.libres.rangos) && cfg.libres.basicas===0 && cfg.v===13 && cfg.momentos===true && cfg.libres.finde===false && cfg.libres.fest.length===0');
     restaurar(); return r;
   })());
   ok('día: la mañana va a la primera práctica y la sustituye; la noche, a su hora', (function(){
@@ -1379,6 +1391,74 @@ mk(async (w,d)=>{
   ok('métricas: el día y los días libres cuentan, nunca el texto', (function(){
     w.diarioGuardar('2026-03-10','secreto'); const m=w.cuerpoMetricas(); w.diarioGuardar('2026-03-10','');
     return !m.includes('secreto') && m.includes(w.t('mx_diary')) && m.includes(w.t('mx_f_dia')) && w.modosTxt().includes(w.t('dv_m_dia'));
+  })());
+  // ================= 4.06 =================
+  ok('recuerdo de sí: hasta 99 avisos al azar, y el saneado los respeta', (function(){
+    conDia({dOn:true, dModo:'azar', dN:99}); const p=plan(D), d=p.filter(e=>e.dm==='d');
+    const r=d.length===99 && new Set(d.map(e=>e.time)).size===99;
+    restaurar();
+    const c=w.sanearCfg({startH:8,startM:0,freq:2,span:12,dia:{dN:99}}), c2=w.sanearCfg({startH:8,startM:0,freq:2,span:12,dia:{dN:150}});
+    return r && c.dia.dN===99 && c2.dia.dN===2 && w.eval('DIA_N_MAX')===99;
+  })());
+  ok('recuerdo de sí: sin cajas ni horas en la Agenda, solo hechos sobre el total', (function(){
+    conDia({dOn:true, dModo:'cada', dCada:2, mModo:'hora', mh:1, nModo:'hora', nh:1430}); w.eval('dayState=null; showDay=true; showPast=true; showNextDay=true; showWeek=true; weekOpen=new Set(semanaDias())'); w.gotoTab('home'); w.renderHome();
+    const plan0=w.eval('dayState.plan'), d=plan0.filter(s=>s.dm==='d');
+    const h=d.map(s=>w.eval('fmtT('+s.time+')'));
+    const main=d.length ? w.document.getElementById('main') : null;
+    const txt=main ? main.innerHTML : '';
+    const sinCaja=!txt.includes('<h4>'+w.t('dia_d_tit')+'</h4>');
+    const linea=txt.includes(w.t('dia_rec_hoy').replace('{h}',0).replace('{k}',d.length));
+    // el aviso tocado cuenta como hecho (el último pendiente cuya hora ya ha llegado)
+    const k=w.eval("(function(){ let r=-1; dayState.plan.forEach((s,i)=>{ if(s.dm==='d' && eff(s)<=nowMins()) r=i; }); return r; })()");
+    let hecho=true;
+    if(k>=0){ w.eval("pendingOpen='p212'"); w.tryOpenPending(); hecho=w.eval('dayState.plan['+k+'].done')===true && w.document.getElementById('main').innerHTML.includes(w.t('dia_rec_hoy').replace('{h}',1).replace('{k}',d.length)); }
+    const res=w.diaResumenHoy();
+    const resumen=res.includes(w.t('a_las').replace('{h}','')) && !h.some(x=>res.includes(x)) && res.includes(String(d.length));
+    restaurar(); w.eval('dayState=null; showWeek=false; weekOpen=new Set()'); w.renderHome();
+    return d.length>0 && sinCaja && linea && hecho && resumen;
+  })());
+  ok('recuerdo de sí: el calendario no lo apunta', /sl\.dm==='d'\) return/.test(require('fs').readFileSync(require('path').join(__dirname,'..','..','www','js','calendario.js'),'utf8')));
+  ok('momentos propios: apagados quedan en pausa (Físico sigue)', (function(){
+    conDia(); w.eval("cfg.dia.on=false; userEvents=[sanearEvento({id:'e406',pid:'p039',title:'x',time:700,rep:'daily',startY:2026,startM:1,startD:1}), sanearEvento({id:'e406f',pid:'p039',fis:true,title:'f',time:900,rep:'daily',startY:2026,startM:1,startD:1})]");
+    const on=plan(D); w.eval('cfg.momentos=false'); const off=plan(D);
+    w.eval("setCollapsed={}"); w.gotoTab('set'); w.renderSet(); const aj=d.getElementById('main').innerHTML;
+    const r=on.some(e=>e.ev==='e406') && !off.some(e=>e.ev==='e406') && off.some(e=>e.ev==='e406f')
+      && aj.includes('momToggle(this.checked)') && aj.includes(w.t('pt_moments_off')) && w.eval('userEvents.length')===2;
+    restaurar(); w.gotoTab('home'); return r;
+  })());
+  ok('días libres: fines de semana, festivos nacionales y el próximo fin de semana', (function(){
+    const pas=w.eval('dateStrOf(pascua(2027))'), vs=w.fechaFestivo('vsanto', 2027);
+    conDia(); w.eval("cfg.dia.on=false; cfg.libres={rangos:[],basicas:0,finde:true,fest:['vsanto','navidad']}");
+    const r=pas==='2027-03-28' && vs==='2027-03-26' && w.eval('dateStrOf(pascua(2026))')==='2026-04-05'
+      && w.festivoDe('2027-03-26')==='vsanto' && w.festivoDe('2026-12-08')==='inmaculada' && w.festivoDe('2026-12-09')===null
+      && w.esDiaLibre('2027-03-26') && w.esDiaLibre('2026-12-25') && !w.esDiaLibre('2026-12-08')
+      && w.esDiaLibre('2026-12-12') && w.esDiaLibre('2026-12-13') && !w.esDiaLibre('2026-12-14')
+      && plan('2026-12-12').length===0 && plan('2026-12-14').length>0;
+    w.eval("cfg.libres.finde=false"); w.libreProximoFinde();
+    const rg=w.eval('cfg.libres.rangos[0]'), sab=new Date(rg.a+'T12:00:00'), dom=new Date(rg.b+'T12:00:00');
+    const r2=sab.getDay()===6 && dom.getDay()===0 && (dom-sab)<2*864e5 && rg.a>w.eval('todayStr()');
+    w.eval("setCollapsed={}"); w.gotoTab('set'); w.renderSet(); const aj=d.getElementById('main').innerHTML;
+    const r3=aj.includes("libreFestivo('vsanto'") && aj.includes('libresFinde(this.checked)') && aj.includes('libreProximoFinde()');
+    const sc=w.sanearCfg({startH:8,startM:0,freq:2,span:12,libres:{rangos:[],basicas:0,finde:1,fest:['vsanto','<b>',5]}});
+    restaurar(); w.gotoTab('home');
+    return r && r2 && r3 && sc.libres.finde===true && sc.libres.fest.join()==='vsanto';
+  })());
+  ok('biblioteca: «Editar» y «Eliminar» juntos en las prácticas propias', (function(){
+    w.eval("userLib.push({id:'u40601', cat:'Mías', title:'Propia 406', text:'x'}); libCacheDirty(); expandedPropias=new Set(['u40601']); showPropias=true;");
+    w.gotoTab('lib'); w.renderLibList(); const h=d.getElementById('main').innerHTML;
+    const i=h.indexOf("openAddForm(null,'u40601')"), j=h.indexOf("delUser('u40601')");
+    const r=i>0 && j>i && j-i<400 && w.t('lib_edit_own')==='Editar' && w.t('lib_del_own')==='Eliminar';
+    w.eval("userLib=userLib.filter(p=>p.id!=='u40601'); libCacheDirty(); expandedPropias=new Set();"); w.gotoTab('home');
+    return r;
+  })());
+  ok('Físico: «Todo el cuerpo» solo resaltado con todo marcado; texto del peso corporal', (function(){
+    const antes=w.eval('JSON.stringify(cuerpo)');
+    w.eval("cuerpo=sanearCuerpo({sel:['pecho']})"); w.gotoTab('body');
+    const b1=[...d.querySelectorAll('#main button')].find(b=>b.textContent===w.t('cz_all'));
+    w.czTodo(true);
+    const b2=[...d.querySelectorAll('#main button')].find(b=>b.textContent===w.t('cz_all'));
+    const r=b1.classList.contains('ghost') && !b1.classList.contains('gold') && b2.classList.contains('gold') && w.t('cz_intro').includes('peso de tu cuerpo');
+    w.eval('cuerpo=sanearCuerpo('+antes+')'); w.gotoTab('home'); return r;
   })());
   let sinError=true; try{ w.nativeReschedule(); }catch(e){ sinError=false; }
   ok('nativeReschedule sin error', sinError);

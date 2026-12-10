@@ -46,8 +46,11 @@ function diaPorDefecto(){
    Fechas (vacaciones, un retiro, un taller) en las que la app no propone nada del
    patrón ni del azar. Lo fijado a mano (momentos propios, Físico, «Abrir y cerrar
    el día») sigue saliendo. basicas = cuántas prácticas «básicas» proponer igualmente
-   esos días (0 = ninguna). */
-function libresPorDefecto(){ return {rangos:[], basicas:0}; }
+   esos días (0 = ninguna); finde = sábados y domingos libres; fest = festivos
+   nacionales elegidos (ids de FESTIVOS, en dia.js). */
+// Momentos propios: se pueden apagar todos a la vez sin borrarlos (4.06)
+function momentosActivos(){ return !(cfg && cfg.momentos===false); }
+function libresPorDefecto(){ return {rangos:[], basicas:0, finde:false, fest:[]}; }
 /* Categorías que solo salen cuando la persona las elige: las de «Inicio y cierre del
    día» tienen su momento (mañana o noche) y las de «Cuerpo y temblor» llevan un aviso
    previo. No entran en lo que la app elige sola (patrón, azar, sustituciones), pero
@@ -120,6 +123,12 @@ const MIGRACIONES = [
   { v:12, aplica(c){
       if(!c.dia) c.dia = diaPorDefecto();
       if(!c.libres) c.libres = libresPorDefecto();
+  } },
+  // v13: los momentos propios se pueden apagar (encendidos) y los días libres
+  // admiten fines de semana y festivos nacionales (ninguno)
+  { v:13, aplica(c){
+      if(c.momentos===undefined) c.momentos = true;
+      if(c.libres){ if(c.libres.finde===undefined) c.libres.finde = false; if(!Array.isArray(c.libres.fest)) c.libres.fest = []; }
   } },
 ];
 // La versión es siempre la de la última migración: antes era un número fijo y,

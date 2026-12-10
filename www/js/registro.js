@@ -129,7 +129,7 @@ function modosTxt(){
   const a=cfg && cfg.azar;
   return t('dv_m_pat')+' '+(patronActivo()?'✓':'✗')
     +' · '+t('dv_m_az')+' '+(azarActivo()?'✓ ('+a.min+'–'+a.max+', '+fmtT(a.ini)+'–'+fmtT(a.fin)+', '+azarSep(a)+' min)':'✗')
-    +' · '+t('dv_m_mom')+' '+userEvents.filter(ev=>!evPaused.includes(ev.id)).length
+    +' · '+t('dv_m_mom')+' '+(momentosActivos() ? userEvents.filter(ev=>!evPaused.includes(ev.id)).length : '⏸')
     +' · '+t('dv_m_dia')+' '+(typeof diaActivo==='function' && diaActivo()
       ? '✓ ('+(cfg.dia.mModo==='primera'?t('dv_dia_first'):fmtT(cfg.dia.mh))+' / '+(cfg.dia.dOn?(cfg.dia.dModo==='cada'?cfg.dia.dCada+' h':cfg.dia.dN+' 🎲'):'—')+' / '+(cfg.dia.nModo==='ultima'?t('dv_dia_last'):fmtT(cfg.dia.nh))+')'
       : '✗');
