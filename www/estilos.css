@@ -81,7 +81,10 @@ nav button.active{color:var(--dorado)}
 }
 .cat-tag.t2{background:var(--terracota)} .cat-tag.t3{background:var(--dorado)}
 .ptext{white-space:pre-wrap; line-height:1.55; font-size:1rem}
-.plink{display:inline-block; margin-top:10px; color:var(--terracota); font-weight:600; word-break:break-all}
+.plink{display:inline-block; margin-top:10px; color:var(--terracota); font-weight:600; word-break:normal; overflow-wrap:break-word; hyphens:manual; text-align:left}
+/* Dentro de una lista o de una fila el enlace es texto corrido: así la viñeta queda en
+   la primera línea y la palabra nunca se parte por la mitad. */
+.czprog .plink, .czdia li .plink, .czdia-l .plink{ display:inline; margin-top:0 }
 .btn{
   display:inline-flex; align-items:center; justify-content:center; gap:8px;
   border:none; border-radius:14px; padding:13px 20px; font-size:1rem; font-weight:600;

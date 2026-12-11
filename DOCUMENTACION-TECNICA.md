@@ -104,12 +104,12 @@ global y `index.html` los carga en este orden:
 | `reloj.js` | el reloj táctil |
 | `bienvenida.js` | primer arranque y aceptación |
 | `momentos.js` | «Momento para ti» |
-| `vistas.js` | navegación, Agenda y práctica a pantalla completa |
+| `vistas.js` | navegación, Agenda y práctica a pantalla completa. `verCaja` lleva una caja a la parte alta tras plegar o desplegar; `conservarPos(repintar)` repinta sin mover la pantalla (para editar: cambiar una hora, un día, una opción) |
 | `biblioteca.js` | la biblioteca y las prácticas propias |
 | `archivos.js` | importar y exportar |
 | `compartir.js` | invitar, textos legales y suscripción |
 | `noveno.js` | la pestaña de El Noveno Camino |
-| `cuerpo.js` | la pestaña Físico: maniquí propio (SVG, cada forma por media silueta reflejada y suavizada con Catmull-Rom), zonas, calentamientos, enlaces a MuscleWiki y DAREBEE, plan semanal (`planCuerpo`: cada zona dos días distintos) o programa de DAREBEE, y su paso a la Agenda (`czSincronizar`: prácticas propias y momentos semanales marcados con `fis`, que no entran en el patrón ni en el azar). Estado en `mpt_cuerpo`, saneado con `sanearCuerpo`. Solo enlaza: no copia ni guarda ejercicios |
+| `cuerpo.js` | la pestaña Físico: maniquí propio (SVG, cada forma por media silueta reflejada y suavizada con Catmull-Rom), zonas, calentamientos, enlaces a MuscleWiki y DAREBEE, plan semanal (`planCuerpo`: cada zona dos días distintos) o programa de DAREBEE, y su paso a la Agenda (`czSincronizar`: prácticas propias y momentos semanales marcados con `fis`, que no entran en el patrón ni en el azar). Apartados plegables (`czCollapsed`, `czPlegar`, `toggleAllCZ`, `secCuerpo`: mismo patrón que `secAjustes`); cada edición se repinta con `conservarPos`. `ACSM_CALENTAR`: la web de ACSM cambió la ruta de sus entradas a `/all-blog-posts/certification-blog/…`. Estado en `mpt_cuerpo`, saneado con `sanearCuerpo`. Solo enlaza: no copia ni guarda ejercicios |
 | `ajustes.js` | la pantalla de Ajustes |
 | `calendario.js` | el calendario descargable (solo web) |
 | `arranque.js` | lo que se ejecuta al abrir; va siempre el último |

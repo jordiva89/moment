@@ -30,6 +30,15 @@ function verCaja(sel){
   setTimeout(ir, 120);   // por si el contenido cambió de alto al desplegarse
   setTimeout(ir, 320);
 }
+// Repinta una pantalla sin moverla: guarda la posición, ejecuta el repintado y la
+// devuelve. Para cualquier cambio que no sea plegar o navegar (editar un día,
+// cambiar una hora, elegir una opción): quien edita sigue donde estaba.
+function conservarPos(repintar){
+  const y=window.scrollY;
+  repintar();
+  const volver=()=>{ if(Math.abs(window.scrollY-y)>1) window.scrollTo(0,y); };
+  volver(); requestAnimationFrame(volver);
+}
 let lastUpcoming=[], lastPast=[];
 function allOpen(list){ return list.length>0 && list.every(o=>expandedSlots.has(o.i)); }
 function expandGroup(g){

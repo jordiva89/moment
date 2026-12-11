@@ -3,7 +3,7 @@
 Inventario completo de funciones, para tenerlo a la vista al escribir sobre la
 app, preparar la ficha de Google Play o explicársela a alguien.
 
-Versión 4.07 · 226 prácticas · español e inglés
+Versión 4.08 · 226 prácticas · español e inglés
 
 ---
 
@@ -178,6 +178,11 @@ Aquí está el control fino: cuando ya conoces las prácticas, montas tu día ex
 - **Añadir a la agenda:** cada sesión se convierte en una práctica propia de la
   categoría «Físico» y en un momento propio semanal. Cada cambio en la pestaña
   actualiza la agenda. Esas prácticas no entran en el patrón ni en el azar.
+- **Apartados plegables**, como en Ajustes y El Noveno Camino: «Fortalece tu cuerpo»,
+  «Tus zonas» y «Plan semanal» se pliegan y despliegan (▲/▼), con «Plegar todo» arriba
+  y «▲ Plegar» al final de cada uno.
+- **La pantalla no se mueve al editar:** cambiar un día, una hora, el programa o el
+  modo repinta la pestaña sin saltar al inicio del apartado.
 - **Aviso**: sirve para fortalecer, no diagnostica, previene ni trata; con dolor
   o lesión, consultar antes a un profesional.
 

@@ -15,7 +15,7 @@
 const MW_BASE = 'https://musclewiki.com';
 const DB_BASE = 'https://darebee.com';
 // Referencia del calentamiento: movimientos dinámicos antes de la fuerza (ACSM)
-const ACSM_CALENTAR = 'https://acsm.org/blog-detail/acsm-certified-blog/2021/09/13/developing-warmup-resistance-exercise-dynamic-flexibility-exercises';
+const ACSM_CALENTAR = 'https://acsm.org/all-blog-posts/certification-blog/acsm-certified-blog/2021/09/13/developing-warmup-resistance-exercise-dynamic-flexibility-exercises';
 const DB_CALENTAR = 'workouts/strength-warmup-workout.html';
 const DB_CALMA = 'collections/cool-down-workouts.html';
 
@@ -81,8 +81,9 @@ function urlDarebee(p){ return DB_BASE + '/' + p; }
 function urlPrograma(id){ return urlDarebee('programs/' + id + '.html'); }
 function urlReto(regs){ return urlDarebee('challenge/goal/' + regs.map(r => DB_RETO[r]).sort().join('%7C') + '.html'); }
 
-// Cada cambio se guarda; si el plan está en la Agenda, la Agenda se actualiza
-function czCambio(volverA){ guardarCuerpo(); if (cuerpo.agenda) czSincronizar(); renderCuerpo(); if (volverA) verCaja('[data-cz=\'' + volverA + '\']'); }
+// Cada cambio se guarda; si el plan está en la Agenda, la Agenda se actualiza.
+// La pantalla se repinta SIN moverse: quien está editando sigue donde estaba.
+function czCambio(){ guardarCuerpo(); if (cuerpo.agenda) czSincronizar(); conservarPos(renderCuerpo); }
 function czToggle(id){
   if (!CUERPO_IDS.includes(id)) return;
   const i = cuerpo.sel.indexOf(id);
@@ -90,15 +91,15 @@ function czToggle(id){
   czCambio();
 }
 function czTodo(on){ cuerpo.sel = on ? CUERPO_IDS.slice() : []; czCambio(); }
-function czDias(n){ cuerpo.dias = n; cuerpo.ses = []; cuerpo = sanearCuerpo(cuerpo); czCambio('plan'); }
-function czModo(m){ cuerpo.modo = m === 'prog' ? 'prog' : 'zonas'; czCambio('plan'); }
-function czSesDia(i, wd){ if (cuerpo.ses[i]) cuerpo.ses[i].wd = +wd; czCambio('plan'); }
-function czSesHora(i, v){ const m = /^(\d{1,2}):(\d{2})$/.exec(v || ''); if (m && cuerpo.ses[i]) { cuerpo.ses[i].h = (+m[1]) * 60 + (+m[2]); czCambio('plan'); } }
-function czProg(id){ if (DB_PROG_IDS.includes(id)) { cuerpo.prog = id; czCambio('plan'); } }
-function czPDia(d){ const i = cuerpo.pwd.indexOf(d); if (i >= 0) { if (cuerpo.pwd.length > 1) cuerpo.pwd.splice(i, 1); } else cuerpo.pwd.push(d); cuerpo.pwd.sort(); czCambio('plan'); }
-function czPHora(v){ const m = /^(\d{1,2}):(\d{2})$/.exec(v || ''); if (m) { cuerpo.ph = (+m[1]) * 60 + (+m[2]); czCambio('plan'); } }
+function czDias(n){ cuerpo.dias = n; cuerpo.ses = []; cuerpo = sanearCuerpo(cuerpo); czCambio(); }
+function czModo(m){ cuerpo.modo = m === 'prog' ? 'prog' : 'zonas'; czCambio(); }
+function czSesDia(i, wd){ if (cuerpo.ses[i]) cuerpo.ses[i].wd = +wd; czCambio(); }
+function czSesHora(i, v){ const m = /^(\d{1,2}):(\d{2})$/.exec(v || ''); if (m && cuerpo.ses[i]) { cuerpo.ses[i].h = (+m[1]) * 60 + (+m[2]); czCambio(); } }
+function czProg(id){ if (DB_PROG_IDS.includes(id)) { cuerpo.prog = id; czCambio(); } }
+function czPDia(d){ const i = cuerpo.pwd.indexOf(d); if (i >= 0) { if (cuerpo.pwd.length > 1) cuerpo.pwd.splice(i, 1); } else cuerpo.pwd.push(d); cuerpo.pwd.sort(); czCambio(); }
+function czPHora(v){ const m = /^(\d{1,2}):(\d{2})$/.exec(v || ''); if (m) { cuerpo.ph = (+m[1]) * 60 + (+m[2]); czCambio(); } }
 function czAgenda(on){
-  cuerpo.agenda = !!on; guardarCuerpo(); czSincronizar(); renderCuerpo(); verCaja('[data-cz=\'plan\']');
+  cuerpo.agenda = !!on; guardarCuerpo(); czSincronizar(); conservarPos(renderCuerpo);
   toast(t(on ? 'cz_ag_added' : 'cz_ag_removed'));
 }
 
@@ -219,7 +220,7 @@ function mapaCuerpoSVG(vista, zonas){
 }
 
 function enlaceExt(url, texto){
-  return `<a class="plink" href="${esc(url)}" target="_blank" rel="noopener noreferrer" onclick="statUso('cuerpo')">${texto} ↗</a>`;
+  return `<a class="plink" href="${esc(url)}" target="_blank" rel="noopener noreferrer" onclick="statUso('cuerpo')">${texto}&nbsp;↗</a>`;
 }
 function fichaZona(id){
   const z = zonaDe(id);
@@ -284,12 +285,34 @@ function planProgHTML(){
     ${botonesAgenda(true)}`;
 }
 
+// Apartados plegables de Físico: mismo patrón que Ajustes y El Noveno Camino
+// (cabecera con ▲/▼, «Plegar todo» arriba y «▲ Plegar» al final de cada apartado).
+let czCollapsed = {};   // {idCaja:true} apartados plegados
+function czPlegar(id){ czCollapsed[id] = !czCollapsed[id]; renderCuerpo(); verCaja('[data-cz=\'' + id + '\']'); }
+function toggleAllCZ(){
+  const ids = Array.from(document.querySelectorAll('[data-cz]')).map(e => e.dataset.cz);
+  const todoPlegado = ids.every(id => czCollapsed[id]);
+  ids.forEach(id => czCollapsed[id] = !todoPlegado);
+  renderCuerpo();
+}
+function secCuerpo(id, titulo, cuerpoHTML){
+  const abierta = !czCollapsed[id];
+  return `<div class="card" data-cz="${id}">
+    <h2 onclick="czPlegar('${id}')" style="cursor:pointer;margin:0">${titulo} <span class="muted">${abierta ? '▲' : '▼'}</span></h2>
+    <div class="czbody" style="${abierta ? 'margin-top:10px' : 'display:none'}">
+      ${cuerpoHTML}
+      <p class="center cbtn" style="margin-top:10px"><button type="button" class="tbtn suave" onclick="czPlegar('${id}')">${t('set_collapse')}</button></p>
+    </div>
+  </div>`;
+}
+
 function renderCuerpo(){
   const M = document.getElementById('main');
   const sel = CUERPO_IDS.filter(id => cuerpo.sel.includes(id));
+  const ids = sel.length ? ['mapa', 'zonas', 'plan'] : ['mapa', 'plan'];
   M.innerHTML = `
-    <div class="card">
-      <h2 style="margin:0 0 6px">${t('cz_title')}</h2>
+    ${botonPlegarTodo('toggleAllCZ()', ids.every(id => czCollapsed[id]))}
+    ${secCuerpo('mapa', t('cz_title'), `
       <p class="muted" style="margin:0 0 12px;line-height:1.55">${t('cz_intro')}</p>
       <div class="czmapa">${mapaCuerpoSVG('cz_front', CUERPO_DELANTE)}${mapaCuerpoSVG('cz_back', CUERPO_DETRAS)}</div>
       <div class="czchips">${CUERPO_IDS.map(id => `<button type="button" class="czchip${cuerpo.sel.includes(id) ? ' on' : ''}"
@@ -297,22 +320,17 @@ function renderCuerpo(){
       <div class="row" style="margin-top:12px">
         <button class="btn ${sel.length===CUERPO_IDS.length ? 'gold' : 'ghost'}" style="flex:1" onclick="czTodo(true)" aria-pressed="${sel.length===CUERPO_IDS.length}">${t('cz_all')}</button>
         <button class="btn ghost" style="flex:1" onclick="czTodo(false)" ${sel.length ? '' : 'disabled'}>${t('cz_none')}</button>
-      </div>
-    </div>
-    ${sel.length ? `<div class="card" data-cz="zonas">
-      <h2 style="margin:0 0 4px">${t('cz_sel').replace('{n}', sel.length)}</h2>
+      </div>`)}
+    ${sel.length ? secCuerpo('zonas', t('cz_sel').replace('{n}', sel.length), `
       <p class="muted" style="margin:0 0 6px">${t('cz_sel_help')} ${enlaceExt(ACSM_CALENTAR, t('cz_acsm'))}</p>
-      ${sel.map(fichaZona).join('')}
-    </div>` : ''}
-    <div class="card" data-cz="plan">
-      <h2 style="margin:0 0 4px">${t('cz_plan')}</h2>
+      ${sel.map(fichaZona).join('')}`) : ''}
+    ${secCuerpo('plan', t('cz_plan'), `
       <p class="muted" style="margin:0 0 10px;line-height:1.55">${t('cz_plan_help')}</p>
       <div class="row" role="group" style="margin-bottom:12px">
         <button class="btn ${cuerpo.modo === 'zonas' ? 'primary' : 'ghost'}" style="flex:1" aria-pressed="${cuerpo.modo === 'zonas'}" onclick="czModo('zonas')">${t('cz_mode_z')}</button>
         <button class="btn ${cuerpo.modo === 'prog' ? 'primary' : 'ghost'}" style="flex:1" aria-pressed="${cuerpo.modo === 'prog'}" onclick="czModo('prog')">${t('cz_mode_p')}</button>
       </div>
-      ${cuerpo.modo === 'prog' ? planProgHTML() : planZonasHTML(sel)}
-    </div>
+      ${cuerpo.modo === 'prog' ? planProgHTML() : planZonasHTML(sel)}`)}
     <div class="card">
       <p style="margin:0 0 10px;line-height:1.55"><b>${t('legal_cuerpo_t')}</b> ${t('legal_cuerpo')}</p>
       <p class="muted" style="margin:0;font-size:.86rem;line-height:1.5">${t('cz_credits')}</p>

@@ -12,6 +12,7 @@ Una a una:
     node tools/auditoria/carga.js              # carga real, cada script como archivo aparte
     node tools/auditoria/instantaneas.js --guardar antes.json   # antes de refactorizar…
     node tools/auditoria/instantaneas.js --comparar antes.json  # …y después: pantallas idénticas
+    node tools/auditoria/auditoria-visual.js   # (opcional, necesita Playwright) texto centrado en varias líneas dentro de cajas alineadas a la izquierda
     node tools/auditoria/analisis-bateria.js   # consumo: temporizadores, red, avisos
     node tools/auditoria/analisis-codigo.js    # código muerto, i18n, duplicación
     node tools/auditoria/escaner-legal.js      # vocabulario con riesgo legal

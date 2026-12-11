@@ -1460,6 +1460,45 @@ mk(async (w,d)=>{
     const r=b1.classList.contains('ghost') && !b1.classList.contains('gold') && b2.classList.contains('gold') && w.t('cz_intro').includes('peso de tu cuerpo');
     w.eval('cuerpo=sanearCuerpo('+antes+')'); w.gotoTab('home'); return r;
   })());
+  ok('Físico: apartados plegables como en el resto de la app (▲/▼, «Plegar todo», «Plegar»)', (function(){
+    const antes=w.eval('JSON.stringify(cuerpo)');
+    w.eval("cuerpo=sanearCuerpo({sel:['pecho']}); czCollapsed={}"); w.gotoTab('body');
+    const ids=[...d.querySelectorAll('#main [data-cz]')].map(e=>e.dataset.cz).join();
+    const plegarTodo=[...d.querySelectorAll('#main button')].some(b=>b.textContent===w.t('set_collapse_all'));
+    w.czPlegar('plan');
+    const plan=d.querySelector('[data-cz="plan"] .czbody'), mapa=d.querySelector('[data-cz="mapa"] .czbody');
+    const r1=plan.style.display==='none' && mapa.style.display!=='none';
+    w.toggleAllCZ(); const r2=[...d.querySelectorAll('.czbody')].every(e=>e.style.display==='none');
+    w.toggleAllCZ(); const r3=[...d.querySelectorAll('.czbody')].every(e=>e.style.display!=='none');
+    w.eval("czCollapsed={}; cuerpo=sanearCuerpo("+antes+")"); w.gotoTab('home');
+    return ids==='mapa,zonas,plan' && plegarTodo && r1 && r2 && r3;
+  })());
+  ok('Físico: editar (día, hora, programa, modo) repinta sin saltar a otra parte', (function(){
+    const antes=w.eval('JSON.stringify(cuerpo)');
+    w.eval("cuerpo=sanearCuerpo({sel:['pecho','gluteos'],dias:2}); window.__vc=0; window.__vcOrig=verCaja; verCaja=function(){ window.__vc++; };");
+    w.gotoTab('body');
+    w.czSesDia(0,3); w.czSesHora(0,'19:30'); w.czDias(3); w.czModo('prog'); w.czProg('foundation'); w.czPDia(2); w.czPHora('18:00'); w.czModo('zonas');
+    const saltos=w.eval('window.__vc');
+    w.eval("verCaja=window.__vcOrig; cuerpo=sanearCuerpo("+antes+")"); w.gotoTab('home');
+    return saltos===0;
+  })());
+  ok('conservarPos devuelve la pantalla a donde estaba tras repintar', (function(){
+    // el repintado «pierde» la posición (como hace el navegador al encogerse la página)
+    let y=null, pos=437; const sc=w.scrollTo; w.scrollTo=(a,b)=>{ y=b; pos=b; };
+    Object.defineProperty(w,'scrollY',{get:()=>pos,configurable:true});
+    let llamado=false; w.conservarPos(()=>{ llamado=true; pos=0; });
+    delete w.scrollY; w.scrollTo=sc;
+    return llamado && y===437;
+  })());
+  ok('Enlace de ACSM con la ruta actual de su web y flecha pegada a la última palabra', (function(){
+    const u=w.eval('ACSM_CALENTAR'); const a=w.eval("enlaceExt('https://x.org','Texto largo de prueba')");
+    return u.startsWith('https://acsm.org/all-blog-posts/') && !u.includes('/blog-detail/') && a.includes('Texto largo de prueba&nbsp;↗');
+  })());
+  ok('Enlaces: sin partir palabras a mitad (nada de word-break:break-all)', (function(){
+    const css=fs.readFileSync(require('path').join(__dirname,'../../www/estilos.css'),'utf8');
+    const regla=(css.match(/\.plink\{[^}]*\}/)||[''])[0];
+    return regla && !/break-all/.test(regla) && /overflow-wrap:\s*break-word/.test(regla);
+  })());
   let sinError=true; try{ w.nativeReschedule(); }catch(e){ sinError=false; }
   ok('nativeReschedule sin error', sinError);
   console.log(res.join('\n'));
