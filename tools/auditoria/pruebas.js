@@ -1490,9 +1490,19 @@ mk(async (w,d)=>{
     delete w.scrollY; w.scrollTo=sc;
     return llamado && y===437;
   })());
-  ok('Enlace de ACSM con la ruta actual de su web y flecha pegada a la última palabra', (function(){
-    const u=w.eval('ACSM_CALENTAR'); const a=w.eval("enlaceExt('https://x.org','Texto largo de prueba')");
-    return u.startsWith('https://acsm.org/all-blog-posts/') && !u.includes('/blog-detail/') && a.includes('Texto largo de prueba&nbsp;↗');
+  ok('Físico: ya no enlaza al blog de ACSM (retirado de su web, solo en inglés); el calentamiento va a DAREBEE', (function(){
+    const antes=w.eval('JSON.stringify(cuerpo)');
+    w.eval("cuerpo=sanearCuerpo({sel:['pecho']})"); w.gotoTab('body');
+    const h=d.getElementById('main').innerHTML;
+    const r=!/acsm/i.test(h) && h.includes('darebee.com/workouts/strength-warmup-workout.html') && w.eval("typeof ACSM_CALENTAR")==='undefined';
+    const a=w.eval("enlaceExt('https://x.org','Texto largo de prueba')");
+    w.eval('cuerpo=sanearCuerpo('+antes+')'); w.gotoTab('home');
+    return r && a.includes('Texto largo de prueba&nbsp;↗');
+  })());
+  ok('Físico: lleva «Seguir el Noveno Camino» como Agenda, Biblioteca, Noveno y Ajustes', (function(){
+    w.gotoTab('body'); const h=d.getElementById('main').innerHTML;
+    const r=h.includes(w.t('nc_social')) && h.includes('youtube.com/@elnovenocamino') && h.includes('t.me/elnovenocamino');
+    w.gotoTab('home'); return r;
   })());
   ok('Enlaces: sin partir palabras a mitad (nada de word-break:break-all)', (function(){
     const css=fs.readFileSync(require('path').join(__dirname,'../../www/estilos.css'),'utf8');
