@@ -3,7 +3,7 @@
 Inventario completo de funciones, para tenerlo a la vista al escribir sobre la
 app, preparar la ficha de Google Play o explicársela a alguien.
 
-Versión 4.08 · 226 prácticas · español e inglés
+Versión 4.09 · 226 prácticas · español e inglés
 
 ---
 
@@ -162,8 +162,8 @@ Aquí está el control fino: cuando ya conoces las prácticas, montas tu día ex
   tocas los músculos que quieres fortalecer, o «Todo el cuerpo». 15 zonas: cuello,
   hombros, pecho, bíceps, tríceps, antebrazos, trapecio y espalda media, dorsales,
   abdominales, oblicuos, lumbares, glúteos, cuádriceps, isquiotibiales y gemelos.
-- Para cada zona: **cómo calentarla** (movimientos dinámicos, según la guía del
-  ACSM), sus **ejercicios sin material adicional, solo con el peso del cuerpo, en
+- Para cada zona: **cómo calentarla** (movimientos dinámicos, con un enlace al
+  calentamiento de fuerza de DAREBEE, que va con imágenes), sus **ejercicios sin material adicional, solo con el peso del cuerpo, en
   MuscleWiki**, su **movilidad y
   estiramientos** en MuscleWiki y colecciones de **DAREBEE**. Moment no copia ni
   guarda nada: solo enlaza, y las páginas se abren fuera de la app.

@@ -14,8 +14,6 @@
 
 const MW_BASE = 'https://musclewiki.com';
 const DB_BASE = 'https://darebee.com';
-// Referencia del calentamiento: movimientos dinámicos antes de la fuerza (ACSM)
-const ACSM_CALENTAR = 'https://acsm.org/all-blog-posts/certification-blog/acsm-certified-blog/2021/09/13/developing-warmup-resistance-exercise-dynamic-flexibility-exercises';
 const DB_CALENTAR = 'workouts/strength-warmup-workout.html';
 const DB_CALMA = 'collections/cool-down-workouts.html';
 
@@ -322,7 +320,7 @@ function renderCuerpo(){
         <button class="btn ghost" style="flex:1" onclick="czTodo(false)" ${sel.length ? '' : 'disabled'}>${t('cz_none')}</button>
       </div>`)}
     ${sel.length ? secCuerpo('zonas', t('cz_sel').replace('{n}', sel.length), `
-      <p class="muted" style="margin:0 0 6px">${t('cz_sel_help')} ${enlaceExt(ACSM_CALENTAR, t('cz_acsm'))}</p>
+      <p class="muted" style="margin:0 0 6px">${t('cz_sel_help')} ${enlaceExt(urlDarebee(DB_CALENTAR), t('cz_warm'))}</p>
       ${sel.map(fichaZona).join('')}`) : ''}
     ${secCuerpo('plan', t('cz_plan'), `
       <p class="muted" style="margin:0 0 10px;line-height:1.55">${t('cz_plan_help')}</p>
@@ -334,5 +332,6 @@ function renderCuerpo(){
     <div class="card">
       <p style="margin:0 0 10px;line-height:1.55"><b>${t('legal_cuerpo_t')}</b> ${t('legal_cuerpo')}</p>
       <p class="muted" style="margin:0;font-size:.86rem;line-height:1.5">${t('cz_credits')}</p>
-    </div>`;
+    </div>
+    <div class="card"><h2 style="margin:0 0 12px">${t('nc_social')}</h2>${ncSocialBlock()}</div>`;
 }
