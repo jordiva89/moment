@@ -296,7 +296,7 @@ function openAddForm(selCat, editId){
     <input type="file" id="np_file" ${ed?'':'multiple'} style="display:none" onchange="formArchivos(this.files);this.value=''">
     <div id="ev_adj_info"></div>
     <button type="button" class="btn ghost block" onclick="document.getElementById('np_file').click()">${t('na_files_btn')}</button>
-    ${ed?'':`<p class="muted" style="margin:8px 0 0;font-size:.85rem">${t('na_files_many')}</p>
+    ${ed?'':`<div class="infobox" style="margin:10px 0 0;text-align:left">📚 ${t('na_files_many')}</div>
     <p class="center cbtn" style="margin-top:6px"><button type="button" class="tbtn" onclick="descargarPlantilla()">${t('na_download_tpl')}</button></p>`}
     <div class="row" style="margin-top:16px">
       <button class="btn primary" style="flex:1" onclick="saveUserPractice()">${t(ed?'na_save_edit':'na_save')}</button>

@@ -962,7 +962,7 @@
   "na_files_txt": "Un archivo para esta práctica: imagen, audio, vídeo, PDF o el que quieras, de {n} MB como máximo. Se guarda solo en este dispositivo.",
   "na_files_btn": "📎 Elegir archivos",
   "na_files_one": "Una práctica lleva un solo archivo: se ha cogido el primero.",
-  "na_files_many": "¿Tienes varias prácticas? Con el mismo botón, elige a la vez un documento hecho con la plantilla y sus archivos, cada uno llamado como su práctica (sueltos o en un ZIP). Moment crea las prácticas, junta cada archivo con la suya y te enseña el resultado antes de guardar. Sirve también para añadir archivos a prácticas que ya tienes.",
+  "na_files_many": "<b>¿Tienes varias prácticas? Súbelas todas de una vez</b> con el mismo botón: elige a la vez <b>un documento hecho con la plantilla y sus archivos</b>, cada uno llamado como su práctica (sueltos o en un ZIP). Moment crea las prácticas, junta cada archivo con la suya y te enseña el resultado antes de guardar. Sirve también para <b>añadir archivos a prácticas que ya tienes</b>.",
   "h_week": "Resto de la semana",
   "mx_o_dia": "abrir y cerrar el día",
   "mx_o_fis": "Físico",

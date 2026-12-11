@@ -962,7 +962,7 @@
   "na_files_txt": "One file for this practice: image, audio, video, PDF or any other, up to {n} MB. It is stored only on this device.",
   "na_files_btn": "📎 Choose files",
   "na_files_one": "A practice takes a single file: the first one has been used.",
-  "na_files_many": "Have several practices? With the same button, choose at once a document made with the template and its files, each named like its practice (loose or in a ZIP). Moment creates the practices, matches each file with its own and shows you the result before saving. It also works to add files to practices you already have.",
+  "na_files_many": "<b>Have several practices? Upload them all at once</b> with the same button: choose together <b>a document made with the template and its files</b>, each named like its practice (loose or in a ZIP). Moment creates the practices, matches each file with its own and shows you the result before saving. It also works to <b>add files to practices you already have</b>.",
   "h_week": "Rest of the week",
   "mx_o_dia": "opening and closing the day",
   "mx_o_fis": "Physical",
