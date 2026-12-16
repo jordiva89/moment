@@ -3,7 +3,7 @@
 Inventario completo de funciones, para tenerlo a la vista al escribir sobre la
 app, preparar la ficha de Google Play o explicársela a alguien.
 
-Versión 4.13 · 226 prácticas · español e inglés
+Versión 4.14 · 226 prácticas · español e inglés
 
 ---
 
@@ -164,7 +164,8 @@ Aquí está el control fino: cuando ya conoces las prácticas, montas tu día ex
 
 - **Materia** (antes «Físico») es la pestaña de las funciones del cuerpo y de lo que
   nos rodea, con un cuadrado por función: **Cuerpo físico** (sección 5 bis),
-  **Despertar con música** y **Noche sin pantallas** (sección 5 quater).
+  **Despertar con música**, **Noche sin pantallas** (sección 5 quater) y **Hábitos
+  digitales** (sección 5 quinquies).
 - **Despertar con música:** una notificación a la hora que elijas (se pregunta a
   qué hora despiertas) con un botón **«Escuchar»**; tocar el aviso solo abre Moment.
   Tres fuentes, a tu elección:
@@ -203,6 +204,18 @@ Aquí está el control fino: cuando ya conoces las prácticas, montas tu día ex
   nota honesta: es información general, no consejo médico, y los filtros y las gafas
   no tienen un efecto demostrado; lo más coherente con los estudios es usar menos el
   móvil antes de dormir.
+
+## 5 quinquies. Hábitos digitales (dentro de Materia)
+
+- Recomendaciones para que el móvil distraiga menos, siempre en tono de recomendación y
+  como apps externas: Moment no las instala ni se conecta a ellas.
+- **Un lanzador minimalista:** se recomienda **Olauncher** (gratuito, de código abierto
+  con licencia GPL-3.0, sin anuncios). Se explica qué es un lanzador, qué hace este
+  (pantalla de inicio sencilla, lista de apps al deslizar hacia arriba, búsqueda
+  rápida, doble toque para bloquear, fondo diario) y se dice con honestidad que su
+  efecto sobre el tiempo de pantalla no está comprobado con estudios. Enlaces a su
+  ficha en F-Droid, a Google Play y al código, con aviso de que es una app con sus
+  propios permisos y de cómo volver al lanzador anterior.
 
 ## 5 bis. Cuerpo físico: ejercicios para fortalecer cada zona (dentro de Materia)
 
