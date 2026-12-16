@@ -1644,7 +1644,7 @@ mk(async (w,d)=>{
     const dentro=c.includes('czona') && c.includes(w.t('mat_back'));
     w.atrasApp(); const vuelta=d.querySelectorAll('#main .matcuadro').length;
     w.gotoTab('home');
-    return nav==='Materia' && w.t('tab_body')==='Materia' && w.t('mat_title')==='Materia' && cuad===2 && sinCuerpo && dentro && vuelta===2;
+    return nav==='Materia' && w.t('tab_body')==='Materia' && w.t('mat_title')==='Materia' && cuad===3 && sinCuerpo && dentro && vuelta===3;
   })());
   ok('4.11: despertar con YouTube: sin reproductor ni marcos; el botón abre el enlace fuera de la app', await (async function(){
     const sinMarco=!d.querySelector('iframe') && !/youtube-nocookie/.test(d.documentElement.outerHTML) && !/youtube-nocookie|\.despReproducir\b/.test(w.eval('despEscuchar.toString()+despTocado.toString()'));
@@ -1693,9 +1693,48 @@ mk(async (w,d)=>{
     w.eval("cfg.despertar=despertarPorDefecto(); cfg.despertar.on=true; cfg.despertar.modo='fija'"); w.renderSet();
     const h=d.getElementById('main').innerHTML;
     const sel=h.includes('despCancion(this.value)') && (h.match(/<option value="[A-Za-z0-9_-]{11}"/g)||[]).length===w.eval('DESP_LISTAIDS.length');
-    w.eval("LS.set=function(){}"); w.despCancion('GTWnvIad1x4'); const ok1=w.eval('cfg.despertar.url')==='GTWnvIad1x4' && w.eval('cfg.despertar.modo')==='fija';
+    w.eval("globalThis.__lsSet=LS.set; LS.set=function(){}"); w.despCancion('GTWnvIad1x4'); const ok1=w.eval('cfg.despertar.url')==='GTWnvIad1x4' && w.eval('cfg.despertar.modo')==='fija';
     w.despEnlace('https://youtu.be/dQw4w9WgXcQ'); const ok2=w.eval('cfg.despertar.url')==='dQw4w9WgXcQ';
-    restaurar(); return sel && ok1 && ok2;
+    w.eval("LS.set=globalThis.__lsSet"); restaurar(); return sel && ok1 && ok2;
+  })());
+  ok('4.12: Noche sin pantallas: tres pasos, ayudas, estudios con DOI y los tres cuadrados de Materia', (function(){
+    w.gotoTab('body'); const hub=d.querySelectorAll('#main .matcuadro').length;
+    w.matAbrir('noche'); const h=d.getElementById('main').innerHTML;
+    const pasos=d.querySelectorAll('#main .noc-pasos li').length;
+    const refs=d.querySelectorAll('#main details ol li a[href^="https://doi.org/"]').length;
+    const tit=h.includes(w.t('noc_title')) && h.includes(w.t('noc_p1')) && h.includes(w.t('noc_p3')) && h.includes(w.t('noc_gafas_t')) && h.includes(w.t('noc_c_ojo'));
+    const doisOk=w.eval('NOCHE_REFS').every(r=>/^10\.\d{4,9}\/\S+$/.test(r.doi) && r.c.length>40) && w.eval('NOCHE_REFS').length===8;
+    const sinRed=!/youtube|iframe/i.test(h.split(w.t('nc_social'))[0]);
+    w.atrasApp(); const vuelta=d.querySelectorAll('#main .matcuadro').length; w.gotoTab('home');
+    return hub===3 && pasos===3 && refs===8 && tit && doisOk && sinRed && vuelta===3;
+  })());
+  ok('4.12: modo noche: se enciende y apaga solo dentro de la app, se recuerda y el filtro no deja azul ni verde', (function(){
+    const fs=require('fs'), path=require('path');
+    const html=entorno.leer('index.html'), css=entorno.leer('estilos.css');
+    const vals=(html.match(/<feColorMatrix[^>]*values="([^"]+)"/)||[])[1]||'';
+    const n=vals.trim().split(/\s+/).map(Number);   // 4 filas de 5: R, G, B, A
+    const verdeAzulCero = n.length===20 && n.slice(5,15).every(x=>x===0) && n[4]>1 && n[0]<0 && n[1]<0 && n[2]<0 && n[18]===1;
+    const cssOk=/html\.noche\s*\{[^}]*filter:\s*url\(#noche-filtro\)/.test(css) && /id="noche-filtro"/.test(html);
+    w.gotoTab('body'); w.matAbrir('noche');
+    const chk=d.getElementById('noc_modo'); const antes=!d.documentElement.classList.contains('noche') && chk && !chk.checked;
+    chk.checked=true; chk.dispatchEvent(new w.Event('change'));
+    const on=d.documentElement.classList.contains('noche') && w.localStorage.getItem('mpt_noche')==='true' && w.eval('nocheActiva()');
+    chk.checked=false; chk.dispatchEvent(new w.Event('change'));
+    const off=!d.documentElement.classList.contains('noche') && !w.eval('nocheActiva()');
+    w.gotoTab('home'); w.localStorage.removeItem('mpt_noche');
+    const sinPermiso=!/SYSTEM_ALERT_WINDOW/.test(fs.readFileSync(path.join(entorno.RAIZ,'tools','prepare-android.js'),'utf8'));
+    return verdeAzulCero && cssOk && antes && on && off && sinPermiso;
+  })());
+  ok('4.12: Luz nocturna y Atenuación extra: botones que abren los ajustes de Android, con respaldo', (function(){
+    const fs=require('fs'), path=require('path');
+    const java=fs.readFileSync(path.join(entorno.RAIZ,'tools','prepare-android.js'),'utf8');
+    const nativo=/"luz_nocturna"/.test(java) && /NIGHT_DISPLAY_SETTINGS/.test(java) && /"atenuacion"/.test(java) && /REDUCE_BRIGHT_COLORS_SETTINGS/.test(java) && /ACTION_DISPLAY_SETTINGS/.test(java) && /ACTION_ACCESSIBILITY_SETTINGS/.test(java);
+    const llamadas=[]; const orig=w.abrirPantalla; w.abrirPantalla=function(x){ llamadas.push(x); };
+    w.gotoTab('body'); w.matAbrir('noche');
+    const botones=d.querySelectorAll('#main button[onclick^="nocheAjuste("]').length;
+    w.nocheAjuste('luz_nocturna'); w.nocheAjuste('atenuacion');
+    w.abrirPantalla=orig; w.gotoTab('home');
+    return nativo && botones===2 && llamadas.join()==='luz_nocturna,atenuacion';
   })());
   ok('4.10: configuración v14 y v15: sin constNo y con avisos y despertar (con archivos y orden)', (function(){
     w.eval("cfg={startH:8,startM:0,freq:2,span:14,v:13,constNo:true}; migrarCfg();");

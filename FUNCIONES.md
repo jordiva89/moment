@@ -3,7 +3,7 @@
 Inventario completo de funciones, para tenerlo a la vista al escribir sobre la
 app, preparar la ficha de Google Play o explicársela a alguien.
 
-Versión 4.11 · 226 prácticas · español e inglés
+Versión 4.12 · 226 prácticas · español e inglés
 
 ---
 
@@ -163,8 +163,8 @@ Aquí está el control fino: cuando ya conoces las prácticas, montas tu día ex
 ## 5 ter. Materia y despertar con música
 
 - **Materia** (antes «Físico») es la pestaña de las funciones del cuerpo y de lo que
-  nos rodea, con un cuadrado por función: **Cuerpo físico** (sección 5 bis) y
-  **Despertar con música**.
+  nos rodea, con un cuadrado por función: **Cuerpo físico** (sección 5 bis),
+  **Despertar con música** y **Noche sin pantallas** (sección 5 quater).
 - **Despertar con música:** una notificación a la hora que elijas (se pregunta a
   qué hora despiertas) con un botón **«Escuchar»**; tocar el aviso solo abre Moment.
   Tres fuentes, a tu elección:
@@ -178,6 +178,26 @@ Aquí está el control fino: cuando ya conoces las prácticas, montas tu día ex
   Moment no se conecta a internet para esto: con YouTube, solo abre el enlace en la app
   de YouTube. Incluye los estudios con su DOI y una nota honesta: no hay prueba de que
   la primera canción decida el día. También está al final de Notificaciones, en Ajustes.
+
+## 5 quater. Noche sin pantallas (dentro de Materia)
+
+- **Lo principal, en tres pasos:** una hora antes de dormir, deja el móvil; haz tu
+  práctica de la noche (que sea lo último que hagas con el móvil); después, olvídate
+  de las pantallas un buen rato antes de acostarte.
+- **Si aun así usas el móvil de noche** (ayudas, presentadas como apoyo y no como
+  sustituto):
+  - **Modo noche de Moment:** pantalla oscura con tonos rojos, solo dentro de la app y
+    sin ningún permiso. La app se dibuja solo con rojo (sin azul ni verde; en pantallas
+    LCD puede quedar algo de luz residual). Se recuerda al cerrar la app.
+  - **Luz nocturna** y **Atenuación extra** de Android: un botón para abrir cada ajuste
+    del sistema (si el móvil no tiene esa pantalla, abre la de Pantalla o la de
+    Accesibilidad) y la ruta escrita por si el botón no está.
+  - **Gafas con filtro de luz azul** (lentes ámbar o naranjas): se pueden probar como
+    apoyo, con la nota de que la evidencia es mixta.
+- **Qué dicen los estudios:** 8 referencias con su DOI, comprobadas en PubMed, y una
+  nota honesta: es información general, no consejo médico, y los filtros y las gafas
+  no tienen un efecto demostrado; lo más coherente con los estudios es usar menos el
+  móvil antes de dormir.
 
 ## 5 bis. Cuerpo físico: ejercicios para fortalecer cada zona (dentro de Materia)
 
