@@ -34,6 +34,7 @@ if(IS_NATIVE){
     const ex=(ev.notification && ev.notification.extra)||{};
     if(ev.actionId==='done'){ if(cfg){ nativeDoneFromNotif(ex); } }
     else if(ev.actionId==='snooze'){ if(cfg){ nativeSnoozeFromNotif(ex); } }
+    else if(ex.mus!==undefined){ despTocado(ex.mus); }
     else if(ex.pid){
       // app abierta: abrir la práctica directamente; si aún hay splash, se encola
       // (tryOpenPending espera al splash y sabe abrir los bloques de «Abrir y cerrar el día»)

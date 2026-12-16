@@ -38,6 +38,9 @@ const ZONAS_OK = {
   'js/compartir.js': [['const LEGAL_COND_ES', 'function LEGAL_COND()']],
   // El prompt para crear constelaciones con una IA lleva su propio aviso («no
   // diagnostica ni trata nada», «busca ayuda profesional»): también es protector.
+  // Los títulos de los estudios citados en el despertar con música se copian tal cual
+  // (con su vocabulario científico: «treatments», «dopamine»): no son una promesa de la app.
+  'js/despertar.js': [['const DESP_REFS = [', '\n];']],
   'i18n.js': [["cp_prompt:'Quiero que me ayudes", '**Constelaciones de Moment que se encuentran'], ["cp_prompt:'I would like you", '**Moment’s constellations, found at']],
 };
 const CLAVE_LEGAL = /^\s*(legal_|acept|cond_|priv_|pr_titular|pr_accept)\w*\s*:/;

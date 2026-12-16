@@ -129,6 +129,20 @@ function sanearCfg(c){
         .filter(x => typeof x === 'string' && /^[a-z]{2,16}$/.test(x)))].slice(0, 20),
     };
   }
+  // 4.10: límite de avisos por hora y despertador con música
+  if (c.avisos && typeof c.avisos === 'object'){
+    const T = ['propio','dia','azar','patron'];
+    const pr = [...new Set((Array.isArray(c.avisos.prio) ? c.avisos.prio : []).filter(x => T.includes(x)))];
+    o.avisos = { max: entero(c.avisos.max, 0, 30, 0), prio: pr.concat(T.filter(x => !pr.includes(x))) };
+  }
+  if (c.despertar && typeof c.despertar === 'object'){
+    const d = c.despertar;
+    o.despertar = {
+      on: !!d.on, h: entero(d.h, 0, 1439, 420),
+      modo: d.modo === 'fija' ? 'fija' : 'lista',
+      url: typeof d.url === 'string' && /^[A-Za-z0-9_-]{11}$/.test(d.url) ? d.url : '',
+    };
+  }
   if (c.constSem && typeof c.constSem === 'object'){
     const s = c.constSem;
     if (Array.isArray(s.filas)){

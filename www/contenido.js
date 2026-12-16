@@ -195,7 +195,7 @@ const NC_TEXTO_EN = {
    Las de la noche incluyen las cuatro de la ley del espejo, que la práctica
    «El espejo del día» recuerda en su texto. */
 const DIA_ES = {
-  presentacion:'Cuatro tradiciones sin contacto entre sí prescriben la misma operación: al final del día, repasar lo hecho sin justificarse y sin castigarse.',
+  presentacion:'Al menos cuatro tradiciones sin contacto entre sí prescriben la misma operación: al final del día, repasar lo hecho sin justificarse y sin castigarse.',
   fuentes:[
     ['Pitagorismo','Versos de oro, vv. 40-44'],
     ['Cristianismo','Ignacio de Loyola, Ejercicios espirituales (1548), nn. 24-43'],
@@ -226,7 +226,7 @@ const DIA_ES = {
   ],
 };
 const DIA_EN = {
-  presentacion:'Four traditions with no contact between them call for the same operation: at the end of the day, review what you have done without justifying or punishing yourself.',
+  presentacion:'At least four traditions with no contact between them call for the same operation: at the end of the day, review what you have done without justifying or punishing yourself.',
   fuentes:[
     ['Pythagoreanism','Golden Verses, vv. 40-44'],
     ['Christianity','Ignatius of Loyola, Spiritual Exercises (1548), nos. 24-43'],

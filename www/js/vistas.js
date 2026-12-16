@@ -51,13 +51,13 @@ function expandGroup(g){
 let viewStack=[];
 function navActive(t){ document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active', b.dataset.tab===t)); }
 function renderView(v){
-  if(v.type==='tab'){ tab=v.tab; navActive(v.tab); ({home:renderHome, lib:renderLib, fav:renderFav, body:renderCuerpo, set:renderSet})[v.tab](); }
+  if(v.type==='tab'){ tab=v.tab; matSub=(v.tab==='body' && v.sub) || null; navActive(v.tab); ({home:renderHome, lib:renderLib, fav:renderFav, body:renderMateria, set:renderSet})[v.tab](); }
   else { renderFullPractice(v.id, v.origin||'day'); }
   window.scrollTo(0,0);
 }
 function pushView(v){
   const top=viewStack[viewStack.length-1];
-  if(top && top.type===v.type && top.tab===v.tab && top.id===v.id) { renderView(v); return; }
+  if(top && top.type===v.type && top.tab===v.tab && top.id===v.id && top.sub===v.sub) { renderView(v); return; }
   viewStack.push(v); renderView(v);
 }
 // Botón atrás: primero cierra un pop-up abierto; si no, retrocede dentro de la app.

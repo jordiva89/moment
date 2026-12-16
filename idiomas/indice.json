@@ -1,7 +1,7 @@
 {
  "esquema": 1,
- "actualizado": "2026-11-08",
- "totalPracticas": 208,
+ "actualizado": "2026-12-16",
+ "totalPracticas": 226,
  "idiomas": [
   {
    "codigo": "es",
@@ -9,7 +9,7 @@
    "incluido": true,
    "revisado": true,
    "completo": true,
-   "practicas": 208,
+   "practicas": 226,
    "rtl": false
   },
   {
@@ -18,7 +18,7 @@
    "incluido": true,
    "revisado": true,
    "completo": true,
-   "practicas": 208,
+   "practicas": 226,
    "rtl": false
   }
  ]

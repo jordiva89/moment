@@ -195,6 +195,27 @@ async function canalActual(){
   }
   return (alarmChannelOk===true)?'momento_despertador':'momento';
 }
+/* ---- Límite de avisos por hora ----
+   cfg.avisos = {max, prio}: como mucho «max» avisos en cada hora del reloj (0 = sin
+   límite). Si en una hora hay más, se conservan los de los tipos que la persona puso
+   antes en «prio» y, entre los del mismo tipo, los más tempranos. Las prácticas siguen
+   en la Agenda: lo único que se silencia es el aviso. */
+function avisoTipo(s){ return s.ev ? 'propio' : s.dm ? 'dia' : s.az ? 'azar' : 'patron'; }
+function avisosSilenciados(plan){
+  const a=(typeof cfg!=='undefined' && cfg && cfg.avisos) || null, out=new Set();
+  if(!a || !(a.max>0) || !Array.isArray(plan)) return out;
+  const prio=Array.isArray(a.prio) ? a.prio : AV_TIPOS;
+  const rango=tp=>{ const i=prio.indexOf(tp); return i<0 ? 99 : i; };
+  const horas={};
+  plan.forEach((s,i)=>{ if(s && s.pid){ (horas[Math.floor(s.time/60)]=horas[Math.floor(s.time/60)]||[]).push(i); } });
+  Object.keys(horas).forEach(h=>{
+    const ix=horas[h];
+    if(ix.length<=a.max) return;
+    ix.sort((x,y)=> rango(avisoTipo(plan[x]))-rango(avisoTipo(plan[y])) || plan[x].time-plan[y].time || x-y);
+    ix.slice(a.max).forEach(i=>out.add(i));
+  });
+  return out;
+}
 async function nativeReschedule(){
   if(!IS_NATIVE) return;
   try{ await CapLN.createChannel({id:'momento', name:t('canal_std_nombre'), description:t('canal_std_desc'), importance:5, visibility:1, vibration:true}); }catch(e){}
@@ -210,7 +231,9 @@ async function nativeReschedule(){
   for(let d=0; d<DAYS_AHEAD; d++){
     const day=new Date(now.getFullYear(), now.getMonth(), now.getDate()+d);
     const plan=getPlanFor(dateStrOf(day));
+    const silenciados=avisosSilenciados(plan);
     plan.forEach((s,idx)=>{
+      if(silenciados.has(idx)) return;      // el límite de avisos por hora (Ajustes)
       let mins=s.time;
       if(d===0){
         const slot=dayState.plan[idx];
@@ -230,6 +253,11 @@ async function nativeReschedule(){
         extra:{pid:s.pid, d, idx, snoozes:(d===0 && dayState.plan[idx])?dayState.plan[idx].snoozes:0}
       });
     });
+  }
+  // Despertar con música (Materia): un aviso por día a la hora elegida
+  for(let d=0; d<DAYS_AHEAD; d++){
+    const day=new Date(now.getFullYear(), now.getMonth(), now.getDate()+d);
+    try{ despertarAvisos(day, d, canal, now).forEach(n=>list.push(n)); }catch(e){}
   }
   // Android no admite más de unas 500 alarmas por app: con muchos recuerdos de sí se
   // programan primero las más cercanas (el resto, al reprogramar en días siguientes).
@@ -259,6 +287,7 @@ async function nativeScheduleSlot(idx){
   CapLN.cancel({notifications:[{id:1000+idx}]}).catch(()=>{});
   if(!notifOn || nativePerm!=='granted') return;
   const s=dayState.plan[idx]; if(!s || s.done || s.muted) return;
+  if(avisosSilenciados(dayState.plan).has(idx)) return;
   const p=byId(s.pid); if(!p) return;
   const mins=eff(s);
   const now=new Date();
@@ -365,7 +394,9 @@ function tick(){
   if(perdidos.length){
     perdidos.forEach(s=>s.notified=true);
     saveDay();
-    fireNotification(perdidos[perdidos.length-1]); // se avisa de la más reciente, sin acumular
+    const sil=avisosSilenciados(dayState.plan);
+    const avisables=perdidos.filter(s=>!sil.has(dayState.plan.indexOf(s)));
+    if(avisables.length) fireNotification(avisables[avisables.length-1]); // se avisa de la más reciente, sin acumular
     if(tab==='home' && !document.hidden) renderHome();
   }
 }

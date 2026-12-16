@@ -183,7 +183,7 @@ function renderOnboarding(step){
         ${atras}
         <h2>🌅 ${t('ob_mode_dia')}</h2>
         ${diaPresentacionHTML()}
-        <p class="muted">${t('ob_dia_sub')}</p>
+        <p class="muted">${t('dia_cuando')} ${t('dia_sug')} ${t('ob_dia_sub')}</p>
         ${diaAjustesHTML('ob')}
         <div style="margin-top:16px">${seguir()}</div>
       </div>
