@@ -523,7 +523,7 @@ mk(async (w,d)=>{
   })());
   ok('Ajustes: «x por semana» y «Profundizar», los dos en la lista', aj.includes(w.t('pt_const_sem')) && aj.includes('profundizarToggle(this.checked)')
      && aj.includes(w.t('pt_const_deep_txt')) && !aj.includes('class="btn ghost block" style="margin-top:10px" onclick="openEventForm(null,null,{soloConst:true})"'));
-  ok('configuración: migraciones al día', w.eval('CFG_VERSION')===15 && w.eval('cfg.v')===15 && w.eval('cfg.constNo')===undefined && w.eval('cfg.avisos.max')===0 && w.eval('cfg.despertar.on')===false && Array.isArray(w.eval('cfg.constSem.filas')) && w.eval('cfg.azar.sep')===13);
+  ok('configuración: migraciones al día', w.eval('CFG_VERSION')===16 && w.eval('cfg.v')===16 && w.eval('cfg.constNo')===undefined && w.eval('cfg.avisos.max')===0 && w.eval('cfg.despertar.on')===false && Array.isArray(w.eval('cfg.constSem.filas')) && w.eval('cfg.azar.sep')===13);
   // ---------- constelaciones x por semana ----------
   ok('x por semana: entra solo los días elegidos', (function(){
     w.eval("cfg.constNo=false; cfg.constIni=false; cfg.constMed=false; cfg.constFin=false; cfg.constSem={on:true,filas:[{d:1,h:1260,pid:null}]};");
@@ -1270,7 +1270,7 @@ mk(async (w,d)=>{
   })());
   ok('día: la migración lo añade apagado', (function(){
     w.eval("cfg={startH:8,startM:0,freq:2,span:14,v:11}; migrarCfg();");
-    const r=w.eval('cfg.dia.on===false && cfg.dia.mModo==="primera" && cfg.dia.nh===1320 && Array.isArray(cfg.libres.rangos) && cfg.libres.basicas===0 && cfg.v===15 && cfg.momentos===true && cfg.libres.finde===false && cfg.libres.fest.length===0');
+    const r=w.eval('cfg.dia.on===false && cfg.dia.mModo==="primera" && cfg.dia.nh===1320 && Array.isArray(cfg.libres.rangos) && cfg.libres.basicas===0 && cfg.v===16 && cfg.momentos===true && cfg.libres.finde===false && cfg.libres.fest.length===0');
     restaurar(); return r;
   })());
   ok('día: la mañana va a la primera práctica y la sustituye; la noche, a su hora', (function(){
@@ -1738,8 +1738,38 @@ mk(async (w,d)=>{
   })());
   ok('4.10: configuración v14 y v15: sin constNo y con avisos y despertar (con archivos y orden)', (function(){
     w.eval("cfg={startH:8,startM:0,freq:2,span:14,v:13,constNo:true}; migrarCfg();");
-    const r=w.eval('cfg.v')===15 && w.eval('cfg.despertar.orden')==='azar' && w.eval('cfg.despertar.arch.length')===0 && w.eval('cfg.constNo')===undefined && w.eval('cfg.avisos.max')===0 && w.eval('cfg.avisos.prio.join()')==='propio,dia,azar,patron' && w.eval('cfg.despertar.on')===false && w.eval('cfg.despertar.h')===420;
+    const r=w.eval('cfg.v')===w.eval('CFG_VERSION') && w.eval('cfg.despertar.orden')==='azar' && w.eval('cfg.despertar.arch.length')===0 && w.eval('cfg.constNo')===undefined && w.eval('cfg.avisos.max')===0 && w.eval('cfg.avisos.prio.join()')==='propio,dia,azar,patron' && w.eval('cfg.despertar.on')===false && w.eval('cfg.despertar.h')===420;
     restaurar(); return r;
+  })());
+  ok('4.13: Noche sin pantallas: textos en tono de recomendación y modo noche recordado en el último paso', (function(){
+    w.gotoTab('body'); w.matAbrir('noche');
+    const pasos=[...d.querySelectorAll('#main .noc-pasos li')].map(x=>x.textContent);
+    w.gotoTab('home');
+    const p1=/^Dejar el móvil una hora antes de dormir/.test(pasos[0]);
+    const p2=/^Hacer tu práctica de la noche/.test(pasos[1]) && /lo ideal/i.test(pasos[1]);
+    const p3=/^Después, olvidarte de las pantallas un buen rato/.test(pasos[2]) && /modo noche especial/.test(pasos[2]) && !/hasta el día siguiente/i.test(pasos[2]);
+    const es=w.eval('I18N.es'), imperativos=/\b(deja el móvil|haz tu práctica|olvídate|pruébalas|déjalas|consúltalo)\b/i;
+    const sinImp=!['noc_intro','noc_p1','noc_p2','noc_p3','noc_ayudas_txt','noc_gafas_txt','noc_c_ojo'].some(k=>imperativos.test(es[k]));
+    return pasos.length===3 && p1 && p2 && p3 && sinImp;
+  })());
+  ok('4.13: recordatorio de Noche sin pantallas: apagado por defecto, hora elegida por la persona, un aviso por día, saneado y migración', (function(){
+    w.eval("cfg={startH:8,startM:0,freq:2,span:14,v:15}; migrarCfg();");
+    const mig=w.eval('cfg.v')===16 && w.eval('cfg.noche.on')===false && w.eval('cfg.noche.h')===1290;
+    w.gotoTab('body'); w.matAbrir('noche');
+    const sinHora=!d.querySelector('#main button[onclick^="nocheRecHora"]') && d.getElementById('noc_rec') && !d.getElementById('noc_rec').checked;
+    const chk=d.getElementById('noc_rec'); chk.checked=true; chk.dispatchEvent(new w.Event('change'));
+    const conHora=!!d.querySelector('#main button[onclick^="nocheRecHora"]') && w.eval('cfg.noche.on')===true;
+    w.eval("cfg.noche.h=22*60+15");
+    const ahora=new Date(2026,0,10,8,0,0), dia=new Date(2026,0,11);
+    const av=w.nocheAvisos(dia,1,'canal',ahora);
+    const aviso=av.length===1 && av[0].id===81001 && av[0].schedule.at.getHours()===22 && av[0].schedule.at.getMinutes()===15 && !av[0].actionTypeId && av[0].title.includes(w.t('noc_notif_t')) && av[0].body===w.t('noc_notif_b');
+    const pasada=w.nocheAvisos(new Date(2026,0,10),0,'canal',new Date(2026,0,10,23,0,0)).length===0;
+    w.eval("cfg.noche.on=false"); const apagado=w.nocheAvisos(dia,1,'canal',ahora).length===0;
+    const san=w.sanearCfg({noche:{on:1,h:99999}}).noche, san2=w.sanearCfg({noche:{on:false,h:'x'}}).noche;
+    const sanOk=san.on===true && san.h===1290 && san2.on===false && san2.h===1290 && w.sanearCfg({noche:{on:true,h:600}}).noche.h===600;
+    const sinIdChoque=81000+3 < 90000 && 81000 > 80000+3;
+    w.gotoTab('home'); restaurar();
+    return mig && sinHora && conHora && aviso && pasada && apagado && sanOk && sinIdChoque;
   })());
   let sinError=true; try{ w.nativeReschedule(); }catch(e){ sinError=false; }
   ok('nativeReschedule sin error', sinError);

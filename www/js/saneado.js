@@ -146,6 +146,9 @@ function sanearCfg(c){
         .map(f => ({id: f.id, nombre: texto(f.nombre, 120), mime: texto(f.mime, 60), kb: entero(f.kb, 0, 1e7, 0)})),
     };
   }
+  if (c.noche && typeof c.noche === 'object'){
+    o.noche = { on: !!c.noche.on, h: entero(c.noche.h, 0, 1439, 21 * 60 + 30) };
+  }
   if (c.constSem && typeof c.constSem === 'object'){
     const s = c.constSem;
     if (Array.isArray(s.filas)){

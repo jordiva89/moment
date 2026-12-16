@@ -254,10 +254,11 @@ async function nativeReschedule(){
       });
     });
   }
-  // Despertar con música (Materia): un aviso por día a la hora elegida
+  // Despertar con música y recordatorio de «Noche sin pantallas» (Materia): un aviso por día a la hora elegida
   for(let d=0; d<DAYS_AHEAD; d++){
     const day=new Date(now.getFullYear(), now.getMonth(), now.getDate()+d);
     try{ despertarAvisos(day, d, canal, now).forEach(n=>list.push(n)); }catch(e){}
+    try{ nocheAvisos(day, d, canal, now).forEach(n=>list.push(n)); }catch(e){}
   }
   // Android no admite más de unas 500 alarmas por app: con muchos recuerdos de sí se
   // programan primero las más cercanas (el resto, al reprogramar en días siguientes).
