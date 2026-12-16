@@ -42,6 +42,8 @@ const ZONAS_OK = {
   // (con su vocabulario científico: «treatments», «dopamine»): no son una promesa de la app.
   // Igual con los títulos de las canciones de la lista de YouTube: son de sus autores.
   'js/despertar.js': [['const DESP_REFS = [', '\n];'], ['const DESP_CANCIONES = `', '`;']],
+  // Referencias de «Noche sin pantallas»: títulos y revistas de los estudios, copiados tal cual
+  'js/noche.js': [['const NOCHE_REFS = [', '\n];']],
   'i18n.js': [["cp_prompt:'Quiero que me ayudes", '**Constelaciones de Moment que se encuentran'], ["cp_prompt:'I would like you", '**Moment’s constellations, found at']],
 };
 const CLAVE_LEGAL = /^\s*(legal_|acept|cond_|priv_|pr_titular|pr_accept)\w*\s*:/;

@@ -352,7 +352,7 @@ function despertarHTML(){
 }
 
 /* ---- Pantalla Materia ---- */
-let matSub = null;     // null = las funciones; 'cuerpo' | 'despertar' = una de ellas
+let matSub = null;     // null = las funciones; 'cuerpo' | 'despertar' | 'noche' = una de ellas
 function matAbrir(sub){ pushView({type:'tab', tab:'body', sub}); }
 function matVolver(){
   return `<div style="margin:0 0 10px"><button type="button" class="btn small ghost" onclick="atrasApp()">${t('mat_back')}</button></div>`;
@@ -365,6 +365,10 @@ function renderMateria(){
       <div class="card"><h2 style="margin:0 0 12px">${t('nc_social')}</h2>${ncSocialBlock()}</div>`;
     return;
   }
+  if(matSub === 'noche'){
+    M.innerHTML = matVolver() + nocheHTML() + `<div class="card"><h2 style="margin:0 0 12px">${t('nc_social')}</h2>${ncSocialBlock()}</div>`;
+    return;
+  }
   const cuadro = (sub, ic, tit, desc) => `<button type="button" class="matcuadro" onclick="matAbrir('${sub}')">
     <span class="matic" aria-hidden="true">${ic}</span><b>${tit}</b><span class="muted">${desc}</span></button>`;
   M.innerHTML = `<div class="card"><h2 style="margin:0 0 6px">${t('mat_title')}</h2>
@@ -372,6 +376,7 @@ function renderMateria(){
     <div class="matgrid">
       ${cuadro('cuerpo', '💪', t('mat_cuerpo'), t('mat_cuerpo_d'))}
       ${cuadro('despertar', '🎵', t('mat_musica'), t('mat_musica_d'))}
+      ${cuadro('noche', '🌙', t('mat_noche'), t('mat_noche_d'))}
     </div></div>
     <div class="card"><h2 style="margin:0 0 12px">${t('nc_social')}</h2>${ncSocialBlock()}</div>`;
 }

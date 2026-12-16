@@ -404,3 +404,19 @@ button.hpart:focus-visible{ outline:2px solid var(--dorado); outline-offset:1px 
 .avprio li span{ flex:1; font-weight:600; text-align:left }
 .stp.mini{ width:44px; height:34px; font-size:1rem }
 hr.sep{ border:0; border-top:1px solid rgba(0,0,0,.1); margin:16px 0 }
+
+/* Noche sin pantallas (4.12) */
+.noc-pasos{ margin:0; padding-left:22px; line-height:1.55 }
+.noc-pasos li{ margin:0 0 6px }
+.nochesvg{ position:absolute; width:0; height:0; overflow:hidden }
+/* Modo noche de Moment: el filtro SVG invierte la luminosidad (fondo oscuro, texto claro)
+   y la dibuja solo con rojo. Las imágenes se invierten antes para verse al derecho. */
+html.noche{ filter:url(#noche-filtro); --gris:#4C4336 }
+html.noche img{ filter:brightness(.7) invert(1) }
+/* Lo que era oscuro (fondo de carga, pantalla de inicio, barra inferior, avisos) se
+   pinta claro de partida para que el filtro lo deje oscuro, y al revés con su texto */
+html.noche body.loading, html.noche #splash, html.noche nav, html.noche .toast{ background:var(--crema) }
+html.noche .toast{ color:var(--oscuro) }
+html.noche #splash h1, html.noche #splash .sub, html.noche #splash p{ color:#4C4336 }
+html.noche nav button{ color:#6B604F }
+html.noche nav button.active{ color:#2B241C }

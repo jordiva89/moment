@@ -325,11 +325,39 @@ public class AjustesPlugin extends Plugin {
     }
   }
 
+  // Prueba cada accion de ajustes por orden y, si ninguna existe en este movil, abre
+  // la pantalla de respaldo. Los nombres de estas pantallas cambian segun la marca.
+  private void abrirConRespaldo(PluginCall call, String[] acciones, String respaldo) {
+    for (String a : acciones) {
+      try {
+        Intent i = new Intent(a);
+        i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        getActivity().startActivity(i);
+        call.resolve();
+        return;
+      } catch (Exception e) { /* siguiente accion */ }
+    }
+    try {
+      Intent i2 = new Intent(respaldo);
+      i2.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+      getActivity().startActivity(i2);
+      call.resolve();
+    } catch (Exception e2) { call.reject("no disponible"); }
+  }
+
   @PluginMethod
   public void abrirPantalla(PluginCall call) {
     // abre una pantalla concreta de los ajustes del sistema
     String tipo = call.getString("tipo", "app");
     String pkg = getContext().getPackageName();
+    if ("luz_nocturna".equals(tipo)) {
+      abrirConRespaldo(call, new String[]{ "android.settings.NIGHT_DISPLAY_SETTINGS" }, Settings.ACTION_DISPLAY_SETTINGS);
+      return;
+    }
+    if ("atenuacion".equals(tipo)) {
+      abrirConRespaldo(call, new String[]{ "android.settings.REDUCE_BRIGHT_COLORS_SETTINGS", "com.android.settings.action.REDUCE_BRIGHT_COLORS_SETTINGS" }, Settings.ACTION_ACCESSIBILITY_SETTINGS);
+      return;
+    }
     try {
       Intent i;
       if ("bateria_general".equals(tipo)) {

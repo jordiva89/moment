@@ -1,0 +1,91 @@
+/* Moment · Noche sin pantallas (4.12)
+   Apartado de Materia para cuidar el sueño frente a la luz de las pantallas:
+   1. Lo principal: nada de móvil la hora previa a dormir.
+   2. Ayudas: modo noche de Moment (rojo, solo dentro de la app, sin permisos),
+      enlaces a la Luz nocturna y a la Atenuación extra de Android, y gafas.
+   3. Qué dicen los estudios, con referencias.
+   No pide ningún permiso ni sale a Internet. El modo noche se guarda en el propio
+   móvil (clave mpt_noche) y se aplica con la clase «noche» en <html>; el dibujo
+   rojo lo hace el filtro SVG #noche-filtro de index.html. */
+
+/* Referencias comprobadas en PubMed. Los títulos se copian tal cual. */
+const NOCHE_REFS = [
+  {c:'Gooley JJ, Chamberlain K, Smith KA, Khalsa SBS, Rajaratnam SMW, Van Reen E, Zeitzer JM, Czeisler CA, Lockley SW (2011). Exposure to room light before bedtime suppresses melatonin onset and shortens melatonin duration in humans. Journal of Clinical Endocrinology & Metabolism, 96(3), E463-E472.', doi:'10.1210/jc.2010-2098'},
+  {c:'Chang AM, Aeschbach D, Duffy JF, Czeisler CA (2015). Evening use of light-emitting eReaders negatively affects sleep, circadian timing, and next-morning alertness. PNAS, 112(4), 1232-1237.', doi:'10.1073/pnas.1418490112'},
+  {c:'Höhn C, Hahn MA, Gruber G, Pletzer B, Cajochen C, Hoedlmoser K (2024). Effects of evening smartphone use on sleep and declarative memory consolidation in male adolescents and young adults. Brain Communications, 6(3), fcae173.', doi:'10.1093/braincomms/fcae173'},
+  {c:'Exelmans L, Van den Bulck J (2016). Bedtime mobile phone use and sleep in adults. Social Science & Medicine, 148, 93-101.', doi:'10.1016/j.socscimed.2015.11.037'},
+  {c:'Calvo-Sanz JA, Tapia-Ayuga CE (2020). Blue light emission spectra of popular mobile devices: The extent of user protection against melatonin suppression by built-in screen technology and light filtering software systems. Chronobiology International, 37(7), 1016-1022.', doi:'10.1080/07420528.2020.1781149'},
+  {c:'Rabiei M, Masoumi SJ, Haghani M, Nematolahi S, Rabiei R, Mortazavi SMJ (2024). Do blue light filter applications improve sleep outcomes? A study of smartphone users\' sleep quality in an observational setting. Electromagnetic Biology and Medicine, 43(1-2), 107-116.', doi:'10.1080/15368378.2024.2327432'},
+  {c:'Hester L, Dang D, Barker CJ, Heath M, Mesiya S, Tienabeso T, Watson K (2021). Evening wear of blue-blocking glasses for sleep and mood disorders: a systematic review. Chronobiology International, 38(10), 1375-1383.', doi:'10.1080/07420528.2021.1930029'},
+  {c:'Singh S, Keller PR, Busija L, McMillan P, Makrai E, Lawrenson JG, Hull CC, Downie LE (2023). Blue-light filtering spectacle lenses for visual performance, sleep, and macular health in adults. Cochrane Database of Systematic Reviews, 8, CD013244.', doi:'10.1002/14651858.CD013244.pub2'}
+];
+
+/* ---- Modo noche de Moment ---- */
+function nocheActiva(){ return LS.get('mpt_noche', false) === true; }
+function nocheAplicar(on){
+  try{ document.documentElement.classList.toggle('noche', !!on); }catch(e){}
+}
+function nocheToggle(on){
+  LS.set('mpt_noche', !!on);
+  nocheAplicar(!!on);
+}
+
+/* Abre la pantalla de Android (solo en la app; en el navegador no hay forma). */
+function nocheAjuste(tipo){
+  if(IS_NATIVE) abrirPantalla(tipo);
+}
+
+/* ---- Pantalla ---- */
+function nocheAyudaAjuste(titulo, texto, boton, tipo, ruta){
+  return `<div class="subcaja">
+    <p style="margin:0 0 4px"><b>${titulo}</b></p>
+    <p class="muted" style="margin:0 0 8px">${texto}</p>
+    ${IS_NATIVE
+      ? `<p class="cbtn" style="margin:0"><button type="button" class="tbtn" onclick="nocheAjuste('${tipo}')">${boton}</button></p>`
+      : ''}
+    <p class="muted" style="margin:6px 0 0;font-size:.82rem">${ruta}</p>
+  </div>`;
+}
+function nocheCiencia(){
+  return `<details class="subcaja" style="margin-top:12px">
+    <summary style="cursor:pointer;font-weight:700">${t('noc_cien')}</summary>
+    <p class="muted" style="margin:8px 0 0">${t('noc_c1')}</p>
+    <p class="muted" style="margin:8px 0 0">${t('noc_c2')}</p>
+    <p class="muted" style="margin:8px 0 0">${t('noc_c3')}</p>
+    <p class="muted" style="margin:8px 0 0">${t('noc_c4')}</p>
+    <p class="muted" style="margin:8px 0 0">${t('noc_c5')}</p>
+    <div class="infobox" style="margin-top:10px">${t('noc_c_ojo')}</div>
+    <p style="margin:12px 0 4px"><b>${t('mus_refs')}</b></p>
+    <ol class="muted" style="margin:0;padding-left:20px;font-size:.85rem;line-height:1.5">${NOCHE_REFS.map(r=>`<li>${esc(r.c)} <a class="plink" href="https://doi.org/${esc(r.doi)}" target="_blank" rel="noopener noreferrer">doi:${esc(r.doi)}&nbsp;↗</a></li>`).join('')}</ol>
+  </details>`;
+}
+function nocheHTML(){
+  return `<div class="card">
+      <h2 style="margin:0 0 10px">🌙 ${t('noc_title')}</h2>
+      <p style="margin:0 0 8px">${t('noc_intro')}</p>
+      <ol class="noc-pasos">
+        <li>${t('noc_p1')}</li>
+        <li>${t('noc_p2')}</li>
+        <li>${t('noc_p3')}</li>
+      </ol>
+    </div>
+    <div class="card">
+      <h2 style="margin:0 0 6px">${t('noc_ayudas')}</h2>
+      <p class="muted" style="margin:0 0 10px">${t('noc_ayudas_txt')}</p>
+      <div class="subcaja">
+        <p style="margin:0 0 4px"><b>${t('noc_modo_t')}</b></p>
+        <p class="muted" style="margin:0 0 8px">${t('noc_modo_txt')}</p>
+        <label class="chkrow" style="margin:0"><input type="checkbox" id="noc_modo" ${nocheActiva()?'checked':''} onchange="nocheToggle(this.checked)"> <span>${t('noc_modo_chk')}</span></label>
+      </div>
+      ${nocheAyudaAjuste(t('noc_ln_t'), t('noc_ln_txt'), t('noc_ln_btn'), 'luz_nocturna', t('noc_ln_ruta'))}
+      ${nocheAyudaAjuste(t('noc_ad_t'), t('noc_ad_txt'), t('noc_ad_btn'), 'atenuacion', t('noc_ad_ruta'))}
+      <div class="subcaja">
+        <p style="margin:0 0 4px"><b>${t('noc_gafas_t')}</b></p>
+        <p class="muted" style="margin:0">${t('noc_gafas_txt')}</p>
+      </div>
+      ${nocheCiencia()}
+    </div>`;
+}
+
+// El modo noche se aplica nada más cargar, antes de que se vea la primera pantalla
+nocheAplicar(nocheActiva());
