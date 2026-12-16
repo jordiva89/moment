@@ -35,6 +35,40 @@ function nocheAjuste(tipo){
   if(IS_NATIVE) abrirPantalla(tipo);
 }
 
+/* ---- Recordatorio opcional (4.13): una notificación por día, a la hora que elija la persona ---- */
+function nocheCfg(){ if(!cfg) return nochePorDefecto(); if(!cfg.noche) cfg.noche = nochePorDefecto(); return cfg.noche; }
+// Se suma a la lista que arma nativeReschedule (avisos.js); «day» es la fecha y «d» los días desde hoy.
+function nocheAvisos(day, d, canal, now){
+  const c = cfg && cfg.noche;
+  if(!c || !c.on) return [];
+  const at = new Date(day.getFullYear(), day.getMonth(), day.getDate(), Math.floor(c.h/60), c.h%60, 0);
+  if(at <= now) return [];
+  return [{
+    id: 81000 + d, title: '🌙 ' + t('noc_notif_t'), body: t('noc_notif_b'),
+    schedule: {at, allowWhileIdle: true}, channelId: canal
+  }];
+}
+function nocheRefrescar(){
+  LS.set('mpt_cfg', cfg);
+  try{ scheduleNext(); }catch(e){}
+  conservarPos(()=>renderMateria());
+}
+function nocheRecToggle(on){ nocheCfg().on = !!on; nocheRefrescar(); }
+function nocheRecHora(e){ const c = nocheCfg(); abrirReloj(c.h, m=>{ c.h = m; nocheRefrescar(); }, faseDe(e)); }
+function nocheRecordatorioHTML(){
+  const c = nocheCfg();
+  const aviso = IS_NATIVE ? (notifActive() ? '' : `<p class="muted" style="margin:8px 0 0;font-size:.85rem">⚠️ ${t('noc_sin_avisos')}</p>`)
+                          : `<p class="muted" style="margin:8px 0 0;font-size:.85rem">ℹ️ ${t('noc_solo_app')}</p>`;
+  return `<div class="subcaja" style="margin-top:12px">
+      <p style="margin:0 0 4px"><b>${t('noc_rec_t')}</b></p>
+      <p class="muted" style="margin:0 0 8px">${t('noc_rec_txt')}</p>
+      <label class="chkrow" style="margin:0 0 6px"><input type="checkbox" id="noc_rec" ${c.on?'checked':''} onchange="nocheRecToggle(this.checked)"> <span>${t('noc_rec_chk')}</span></label>
+      ${c.on ? `<label class="fld">${t('noc_rec_hora')}</label>
+        <div style="margin:0 0 4px"><button type="button" class="btn ghost" style="margin:0;font-weight:700" onclick="nocheRecHora(event)">🕐 ${horaPartes(c.h)}</button></div>` : ''}
+      ${aviso}
+    </div>`;
+}
+
 /* ---- Pantalla ---- */
 function nocheAyudaAjuste(titulo, texto, boton, tipo, ruta){
   return `<div class="subcaja">
@@ -68,6 +102,7 @@ function nocheHTML(){
         <li>${t('noc_p2')}</li>
         <li>${t('noc_p3')}</li>
       </ol>
+      ${nocheRecordatorioHTML()}
     </div>
     <div class="card">
       <h2 style="margin:0 0 6px">${t('noc_ayudas')}</h2>

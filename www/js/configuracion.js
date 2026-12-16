@@ -66,6 +66,8 @@ function avisosPorDefecto(){ return {max:0, prio:AV_TIPOS.slice()}; }
    caracteres) y YouTube sigue con el resto; 'archivos' hace sonar los audios propios
    de «arch» ({id, nombre, mime, kb}, guardados en IndexedDB), al azar o en el orden de
    la lista según «orden» ('azar' | 'fijo'). */
+// Recordatorio de «Noche sin pantallas» (4.13): apagado; a las 21:30 hasta que la persona elija otra hora
+function nochePorDefecto(){ return {on:false, h:21*60+30}; }
 function despertarPorDefecto(){ return {on:false, h:7*60, modo:'lista', url:'', orden:'azar', arch:[]}; }
 function propuestaAuto(p){ return !!p && !p.fis && !CATS_A_MANO.includes(p.cat); }
 
@@ -153,6 +155,10 @@ const MIGRACIONES = [
       if(!c.despertar) c.despertar = despertarPorDefecto();
       if(!Array.isArray(c.despertar.arch)) c.despertar.arch = [];
       if(c.despertar.orden !== 'fijo') c.despertar.orden = 'azar';
+  } },
+  // v16 (4.13): recordatorio opcional de «Noche sin pantallas» (apagado)
+  { v:16, aplica(c){
+      if(!c.noche) c.noche = nochePorDefecto();
   } },
 ];
 // La versión es siempre la de la última migración: antes era un número fijo y,

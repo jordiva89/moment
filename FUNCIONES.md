@@ -3,7 +3,7 @@
 Inventario completo de funciones, para tenerlo a la vista al escribir sobre la
 app, preparar la ficha de Google Play o explicársela a alguien.
 
-Versión 4.12 · 226 prácticas · español e inglés
+Versión 4.13 · 226 prácticas · español e inglés
 
 ---
 
@@ -181,9 +181,14 @@ Aquí está el control fino: cuando ya conoces las prácticas, montas tu día ex
 
 ## 5 quater. Noche sin pantallas (dentro de Materia)
 
-- **Lo principal, en tres pasos:** una hora antes de dormir, deja el móvil; haz tu
-  práctica de la noche (que sea lo último que hagas con el móvil); después, olvídate
-  de las pantallas un buen rato antes de acostarte.
+- **Lo principal, en tres recomendaciones** (siempre en tono de recomendación): dejar
+  el móvil una hora antes de dormir; hacer tu práctica de la noche (lo ideal es que sea
+  lo último que hagas con el móvil); y, después, olvidarte de las pantallas un buen rato
+  antes de acostarte. Para ese último momento de práctica frente a la pantalla se
+  recuerda que Moment tiene un modo noche especial.
+- **Recordatorio opcional (4.13):** una notificación diaria que propone ir dejando el
+  móvil. Viene apagada; la persona elige la hora (lo ideal, una hora antes de dormir).
+  Tocarla solo abre Moment.
 - **Si aun así usas el móvil de noche** (ayudas, presentadas como apoyo y no como
   sustituto):
   - **Modo noche de Moment:** pantalla oscura con tonos rojos, solo dentro de la app y
