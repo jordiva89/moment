@@ -139,8 +139,11 @@ function sanearCfg(c){
     const d = c.despertar;
     o.despertar = {
       on: !!d.on, h: entero(d.h, 0, 1439, 420),
-      modo: d.modo === 'fija' ? 'fija' : 'lista',
+      modo: ['fija', 'archivos'].includes(d.modo) ? d.modo : 'lista',
       url: typeof d.url === 'string' && /^[A-Za-z0-9_-]{11}$/.test(d.url) ? d.url : '',
+      orden: d.orden === 'fijo' ? 'fijo' : 'azar',
+      arch: (Array.isArray(d.arch) ? d.arch : []).filter(f => f && typeof f === 'object' && esId(f.id)).slice(0, 30)
+        .map(f => ({id: f.id, nombre: texto(f.nombre, 120), mime: texto(f.mime, 60), kb: entero(f.kb, 0, 1e7, 0)})),
     };
   }
   if (c.constSem && typeof c.constSem === 'object'){

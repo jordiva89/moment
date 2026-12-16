@@ -60,10 +60,13 @@ const CATS_A_MANO = ['diario', 'temblor'];
    los tipos de momento cuando hay más avisos de los permitidos en una misma hora. */
 const AV_TIPOS = ['propio','dia','azar','patron'];
 function avisosPorDefecto(){ return {max:0, prio:AV_TIPOS.slice()}; }
-/* Despertador con música: modo 'lista' (el aviso abre la lista de YouTube y ahí decide
-   YouTube) o 'fija' (una canción concreta, de la lista o cualquier otra, hasta que se
-   cambie). «url» guarda solo el identificador del vídeo (11 caracteres). */
-function despertarPorDefecto(){ return {on:false, h:7*60, modo:'lista', url:''}; }
+/* Despertador con música. El aviso lleva un botón «Escuchar» que, según «modo»:
+   'lista' abre en YouTube una canción cualquiera de la lista; 'fija' abre la canción
+   elegida (de la lista o cualquier otra; «url» guarda solo el identificador de 11
+   caracteres) y YouTube sigue con el resto; 'archivos' hace sonar los audios propios
+   de «arch» ({id, nombre, mime, kb}, guardados en IndexedDB), al azar o en el orden de
+   la lista según «orden» ('azar' | 'fijo'). */
+function despertarPorDefecto(){ return {on:false, h:7*60, modo:'lista', url:'', orden:'azar', arch:[]}; }
 function propuestaAuto(p){ return !!p && !p.fis && !CATS_A_MANO.includes(p.cat); }
 
 /* ---- Constelaciones «x por semana» ----
@@ -144,6 +147,12 @@ const MIGRACIONES = [
       delete c.constNo;
       if(!c.avisos) c.avisos = avisosPorDefecto();
       if(!c.despertar) c.despertar = despertarPorDefecto();
+  } },
+  // v15 (4.11): el despertador admite archivos de audio propios (modo 'archivos')
+  { v:15, aplica(c){
+      if(!c.despertar) c.despertar = despertarPorDefecto();
+      if(!Array.isArray(c.despertar.arch)) c.despertar.arch = [];
+      if(c.despertar.orden !== 'fijo') c.despertar.orden = 'azar';
   } },
 ];
 // La versión es siempre la de la última migración: antes era un número fijo y,

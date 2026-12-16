@@ -523,7 +523,7 @@ mk(async (w,d)=>{
   })());
   ok('Ajustes: «x por semana» y «Profundizar», los dos en la lista', aj.includes(w.t('pt_const_sem')) && aj.includes('profundizarToggle(this.checked)')
      && aj.includes(w.t('pt_const_deep_txt')) && !aj.includes('class="btn ghost block" style="margin-top:10px" onclick="openEventForm(null,null,{soloConst:true})"'));
-  ok('configuración: migraciones al día', w.eval('CFG_VERSION')===14 && w.eval('cfg.v')===14 && w.eval('cfg.constNo')===undefined && w.eval('cfg.avisos.max')===0 && w.eval('cfg.despertar.on')===false && Array.isArray(w.eval('cfg.constSem.filas')) && w.eval('cfg.azar.sep')===13);
+  ok('configuración: migraciones al día', w.eval('CFG_VERSION')===15 && w.eval('cfg.v')===15 && w.eval('cfg.constNo')===undefined && w.eval('cfg.avisos.max')===0 && w.eval('cfg.despertar.on')===false && Array.isArray(w.eval('cfg.constSem.filas')) && w.eval('cfg.azar.sep')===13);
   // ---------- constelaciones x por semana ----------
   ok('x por semana: entra solo los días elegidos', (function(){
     w.eval("cfg.constNo=false; cfg.constIni=false; cfg.constMed=false; cfg.constFin=false; cfg.constSem={on:true,filas:[{d:1,h:1260,pid:null}]};");
@@ -1270,7 +1270,7 @@ mk(async (w,d)=>{
   })());
   ok('día: la migración lo añade apagado', (function(){
     w.eval("cfg={startH:8,startM:0,freq:2,span:14,v:11}; migrarCfg();");
-    const r=w.eval('cfg.dia.on===false && cfg.dia.mModo==="primera" && cfg.dia.nh===1320 && Array.isArray(cfg.libres.rangos) && cfg.libres.basicas===0 && cfg.v===14 && cfg.momentos===true && cfg.libres.finde===false && cfg.libres.fest.length===0');
+    const r=w.eval('cfg.dia.on===false && cfg.dia.mModo==="primera" && cfg.dia.nh===1320 && Array.isArray(cfg.libres.rangos) && cfg.libres.basicas===0 && cfg.v===15 && cfg.momentos===true && cfg.libres.finde===false && cfg.libres.fest.length===0');
     restaurar(); return r;
   })());
   ok('día: la mañana va a la primera práctica y la sustituye; la noche, a su hora', (function(){
@@ -1613,14 +1613,14 @@ mk(async (w,d)=>{
     return o.despertar.on===true && o.despertar.h===420 && o.despertar.modo==='lista' && o.despertar.url===''
       && o.avisos.max===12 && o.avisos.prio.join()==='dia,propio,azar,patron' && p.modo==='fija' && p.url==='dQw4w9WgXcQ';
   })());
-  ok('4.10: despertar: un aviso al día a la hora elegida, con la canción fija o con la lista', await (async function(){
+  ok('4.10: despertar: un aviso al día a la hora elegida, con el botón Escuchar (acción MUS), con lista o con canción elegida', await (async function(){
     w.eval("cfg.patron=false; cfg.azar={on:false,ini:540,fin:1260,min:3,max:5,excl:[]}; cfg.dia=diaPorDefecto(); cfg.dia.on=false; userEvents=[]; notifOn=true; nativePerm='granted'; cfg.avisos=avisosPorDefecto(); cfg.despertar={on:true,h:1260,modo:'lista',url:''}; LS.set('mpt_plans',{}); dayState=null; ensureDayPlan();");
     await w.nativeReschedule();
     let n=(programadas[programadas.length-1]||{notifications:[]}).notifications.filter(x=>x.id>=80000 && x.id<90000);
-    const a=n.length===w.eval('DAYS_AHEAD') && n.every(x=>x.extra.mus==='' && x.title.includes('🎵')) && n[0].schedule.at.getHours()===21 && n[0].schedule.at.getMinutes()===0;
+    const a=n.length===w.eval('DAYS_AHEAD') && n.every(x=>x.extra.mus===1 && x.actionTypeId==='MUS' && x.title.includes('🎵')) && n[0].schedule.at.getHours()===21 && n[0].schedule.at.getMinutes()===0;
     w.eval("cfg.despertar={on:true,h:1260,modo:'fija',url:'dQw4w9WgXcQ'}"); await w.nativeReschedule();
     n=(programadas[programadas.length-1]||{notifications:[]}).notifications.filter(x=>x.id>=80000 && x.id<90000);
-    const b=n.length>0 && n.every(x=>x.extra.mus==='dQw4w9WgXcQ');
+    const b=n.length>0 && n.every(x=>x.extra.mus===1 && x.actionTypeId==='MUS');
     w.eval("cfg.despertar.on=false; cfg.patron=true; cfg.freq=1; cfg.span=12; cfg.startH=22; LS.set('mpt_plans',{}); dayState=null; ensureDayPlan();"); await w.nativeReschedule();
     n=(programadas[programadas.length-1]||{notifications:[]}).notifications.filter(x=>x.id>=80000 && x.id<90000);
     const todas=(programadas[programadas.length-1]||{notifications:[]}).notifications.length;
@@ -1646,22 +1646,60 @@ mk(async (w,d)=>{
     w.gotoTab('home');
     return nav==='Materia' && w.t('tab_body')==='Materia' && w.t('mat_title')==='Materia' && cuad===2 && sinCuerpo && dentro && vuelta===2;
   })());
-  ok('4.10: despertar: el reproductor va dentro de la app, solo al pedirlo, con lista aleatoria o la canción fija', (function(){
-    const antes=!d.getElementById('musov');
-    w.eval("cfg.despertar={on:true,h:420,modo:'lista',url:''}"); w.despReproducir();
-    const f1=d.getElementById('musfr').getAttribute('src');
-    w.despReproducir('dQw4w9WgXcQ'); const f2=d.getElementById('musfr').getAttribute('src');
-    const rp=d.getElementById('musfr').getAttribute('referrerpolicy');
-    w.despCerrarReproductor(); const cerrado=!d.getElementById('musov');
-    const urlLista=w.eval('despUrl()'); w.eval("cfg.despertar={on:true,h:420,modo:'fija',url:'dQw4w9WgXcQ'}"); const urlFija=w.eval('despUrl()');
-    restaurar();
-    return antes && /^https:\/\/www\.youtube-nocookie\.com\/embed\/videoseries\?list=PL0UyPY2z18p3nOmkatQTeC0huTOrwgZhh&autoplay=1/.test(f1)
-      && /^https:\/\/www\.youtube-nocookie\.com\/embed\/dQw4w9WgXcQ\?autoplay=1/.test(f2) && rp==='strict-origin-when-cross-origin' && cerrado
-      && urlLista.includes('playlist?list=PL0Uy') && urlFija==='https://www.youtube.com/watch?v=dQw4w9WgXcQ';
+  ok('4.11: despertar con YouTube: sin reproductor ni marcos; el botón abre el enlace fuera de la app', await (async function(){
+    const sinMarco=!d.querySelector('iframe') && !/youtube-nocookie/.test(d.documentElement.outerHTML) && !/youtube-nocookie|\.despReproducir\b/.test(w.eval('despEscuchar.toString()+despTocado.toString()'));
+    const lista=w.eval('DESP_LISTAIDS'); const ids=lista.every(x=>/^[A-Za-z0-9_-]{11}$/.test(x.id) && x.t) && new Set(lista.map(x=>x.id)).size===lista.length && lista.length>=90;
+    const uLista=w.eval("despUrlDe(DESP_LISTAIDS[3].id)"), uOtra=w.eval("despUrlDe('dQw4w9WgXcQ')");
+    const lis=uLista.startsWith('https://www.youtube.com/watch?v=') && uLista.endsWith('&list=PL0UyPY2z18p3nOmkatQTeC0huTOrwgZhh') && uOtra==='https://www.youtube.com/watch?v=dQw4w9WgXcQ';
+    w.eval("cfg.despertar={on:true,h:420,modo:'lista',url:'',orden:'azar',arch:[]}");
+    const azar=new Set(); for(let k=0;k<60;k++) azar.add(w.eval('despElegirId()')); const varias=azar.size>5 && [...azar].every(x=>lista.some(y=>y.id===x));
+    w.eval("cfg.despertar.modo='fija'; cfg.despertar.url=DESP_LISTAIDS[7].id"); const fija=w.eval('despElegirId()')===lista[7].id && w.eval('despUrl()').includes('list=PL0Uy');
+    w.eval("window.__abierta=[]; despAbrirUrl=function(u){ window.__abierta.push(u); }"); w.eval('despEscuchar()');
+    const abre=w.eval('window.__abierta.length')===1 && /^https:\/\/www\.youtube\.com\/watch\?v=/.test(w.eval('window.__abierta[0]'));
+    const sinOverlay=!d.getElementById('musov');
+    restaurar(); return sinMarco && ids && lis && varias && fija && abre && sinOverlay;
   })());
-  ok('4.10: configuración v14: sin constNo y con avisos y despertar', (function(){
+  ok('4.11: despertar con archivos propios: cola al azar o en orden, y el panel solo con audio local', await (async function(){
+    w.eval("cfg.despertar={on:true,h:420,modo:'archivos',url:'',orden:'fijo',arch:[{id:'d1',nombre:'a.mp3',mime:'audio/mpeg',kb:10},{id:'d2',nombre:'b.mp3',mime:'audio/mpeg',kb:10},{id:'d3',nombre:'c.mp3',mime:'audio/mpeg',kb:10}]}");
+    const fijo=w.eval('despCola(cfg.despertar)').join()==='0,1,2';
+    w.eval("cfg.despertar.orden='azar'"); const vistas=new Set(); let completa=true;
+    for(let k=0;k<40;k++){ const c=w.eval('despCola(cfg.despertar)'); vistas.add(c.join()); if([...c].sort().join()!=='0,1,2') completa=false; }
+    const azar=completa && vistas.size>1;
+    w.eval("ADJ.leer=function(){ return Promise.resolve(null); }; URL.createObjectURL=function(){ return 'blob:x'; }");
+    w.despReproducirArchivos(); const ov=d.getElementById('musov');
+    const panel=!!ov && !!ov.querySelector('audio') && !ov.querySelector('iframe') && ov.innerHTML.includes('despSiguiente(1)');
+    w.despCerrarReproductor(); const cerrado=!d.getElementById('musov');
+    w.eval("cfg.despertar.arch=[]"); w.despReproducirArchivos(); const sinArch=!d.getElementById('musov');
+    restaurar(); return fijo && azar && panel && cerrado && sinArch;
+  })());
+  ok('4.11: despertar: añadir, mover y quitar audios (solo audio, con tope)', await (async function(){
+    const guardados=[]; w.eval("window.__g=[]; ADJ.guardar=function(id,b){ window.__g.push(id); return Promise.resolve(); }; ADJ.borrar=function(){ return Promise.resolve(); };");
+    w.eval("cfg.despertar=despertarPorDefecto(); cfg.despertar.on=true");
+    const mk=(n,t,size)=>({name:n,type:t,size:size||1000});
+    await w.despAnadir({files:[mk('uno.mp3','audio/mpeg'),mk('foto.png','image/png'),mk('dos.ogg','audio/ogg')], value:''});
+    const a=w.eval('cfg.despertar.arch.map(f=>f.nombre).join()')==='uno.mp3,dos.ogg' && w.eval('cfg.despertar.modo')==='archivos' && w.eval('window.__g.length')===2;
+    w.despMover(0,1); const m=w.eval('cfg.despertar.arch.map(f=>f.nombre).join()')==='dos.ogg,uno.mp3';
+    w.despMover(0,-1); const lim=w.eval('cfg.despertar.arch.map(f=>f.nombre).join()')==='dos.ogg,uno.mp3';
+    w.despQuitar(0); const q=w.eval('cfg.despertar.arch.map(f=>f.nombre).join()')==='uno.mp3';
+    w.eval("cfg.despertar.arch=[]; for(let i=0;i<30;i++) cfg.despertar.arch.push({id:'x'+i,nombre:'n'+i,mime:'audio/mpeg',kb:1})");
+    await w.despAnadir({files:[mk('otro.mp3','audio/mpeg')], value:''}); const tope=w.eval('cfg.despertar.arch.length')===30;
+    const san=w.eval("sanearCfg({despertar:{on:true,h:420,modo:'archivos',orden:'fijo',arch:[{id:'ok1',nombre:'a',mime:'audio/mpeg',kb:5},{id:'mal id',nombre:'b'},null,{nombre:'c'}]}})").despertar;
+    const sanea=san.modo==='archivos' && san.orden==='fijo' && san.arch.length===1 && san.arch[0].id==='ok1';
+    w.eval("cfg.despertar=despertarPorDefecto(); cfg.despertar.on=true; cfg.despertar.modo='archivos'"); w.renderSet();
+    const ui=d.getElementById('main').innerHTML.includes('despAnadir(this)') && d.getElementById('main').innerHTML.includes('despOrden(');
+    restaurar(); return a && m && lim && q && tope && sanea && ui;
+  })());
+  ok('4.11: despertar: con YouTube se elige la primera canción de la lista o se pega otro enlace', (function(){
+    w.eval("cfg.despertar=despertarPorDefecto(); cfg.despertar.on=true; cfg.despertar.modo='fija'"); w.renderSet();
+    const h=d.getElementById('main').innerHTML;
+    const sel=h.includes('despCancion(this.value)') && (h.match(/<option value="[A-Za-z0-9_-]{11}"/g)||[]).length===w.eval('DESP_LISTAIDS.length');
+    w.eval("LS.set=function(){}"); w.despCancion('GTWnvIad1x4'); const ok1=w.eval('cfg.despertar.url')==='GTWnvIad1x4' && w.eval('cfg.despertar.modo')==='fija';
+    w.despEnlace('https://youtu.be/dQw4w9WgXcQ'); const ok2=w.eval('cfg.despertar.url')==='dQw4w9WgXcQ';
+    restaurar(); return sel && ok1 && ok2;
+  })());
+  ok('4.10: configuración v14 y v15: sin constNo y con avisos y despertar (con archivos y orden)', (function(){
     w.eval("cfg={startH:8,startM:0,freq:2,span:14,v:13,constNo:true}; migrarCfg();");
-    const r=w.eval('cfg.v')===14 && w.eval('cfg.constNo')===undefined && w.eval('cfg.avisos.max')===0 && w.eval('cfg.avisos.prio.join()')==='propio,dia,azar,patron' && w.eval('cfg.despertar.on')===false && w.eval('cfg.despertar.h')===420;
+    const r=w.eval('cfg.v')===15 && w.eval('cfg.despertar.orden')==='azar' && w.eval('cfg.despertar.arch.length')===0 && w.eval('cfg.constNo')===undefined && w.eval('cfg.avisos.max')===0 && w.eval('cfg.avisos.prio.join()')==='propio,dia,azar,patron' && w.eval('cfg.despertar.on')===false && w.eval('cfg.despertar.h')===420;
     restaurar(); return r;
   })());
   let sinError=true; try{ w.nativeReschedule(); }catch(e){ sinError=false; }

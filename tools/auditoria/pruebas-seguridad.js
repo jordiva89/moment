@@ -138,8 +138,8 @@ function limpio(w){
   const csp = (idx.match(/http-equiv="Content-Security-Policy" content="([^"]+)"/) || [])[1] || '';
   ok('la app declara su política de contenido', /connect-src 'self'/.test(csp) && /object-src 'none'/.test(csp) && /base-uri 'none'/.test(csp) && /default-src 'self'/.test(csp));
   ok('sin «unsafe-eval»', !/unsafe-eval/.test(csp));
-  // 4.10: el único marco permitido es el reproductor de YouTube del despertador con música
-  ok('marcos: solo youtube-nocookie.com, y la conexión de la app sigue cerrada', /frame-src https:\/\/www\.youtube-nocookie\.com(;|$)/.test(csp) && /connect-src 'self'/.test(csp) && !/frame-src[^;]*(\*|http:)/.test(csp));
+  // sin marcos y sin conexiones: la app no carga nada de fuera (el aviso de música abre YouTube en su app)
+  ok('marcos: ninguno, y la conexión de la app sigue cerrada', /frame-src 'none'/.test(csp) && /connect-src 'self'/.test(csp));
   const toml = fs.readFileSync(path.join(entorno.RAIZ, 'netlify.toml'), 'utf8');
   ok('Netlify: misma política y sin marcos ajenos', toml.includes(csp.replace(/;?\s*$/, '')) && /frame-ancestors 'none'/.test(toml) && /X-Content-Type-Options = "nosniff"/.test(toml));
   ok('Netlify: publica la carpeta www', /publish = "www"/.test(toml));
