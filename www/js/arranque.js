@@ -28,13 +28,15 @@ if(IS_NATIVE){
     {id:'done', title:t('notif_act_done')},
     {id:'snooze', title:t('notif_act_snooze')},
     {id:'open', title:t('notif_act_open'), foreground:true}
+  ]}, {id:'MUS', actions:[
+    {id:'listen', title:t('mus_btn'), foreground:true}
   ]}]}).catch(()=>{});
   CapLN.addListener('localNotificationActionPerformed', ev=>{
     setTimeout(checkRecharge, 1500); // cualquier interacción con una notificación recarga si toca
     const ex=(ev.notification && ev.notification.extra)||{};
     if(ev.actionId==='done'){ if(cfg){ nativeDoneFromNotif(ex); } }
     else if(ev.actionId==='snooze'){ if(cfg){ nativeSnoozeFromNotif(ex); } }
-    else if(ex.mus!==undefined){ despTocado(ex.mus); }
+    else if(ex.mus!==undefined){ if(ev.actionId==='listen') despTocado(); }   // tocar el aviso solo abre Moment; la música es el botón
     else if(ex.pid){
       // app abierta: abrir la práctica directamente; si aún hay splash, se encola
       // (tryOpenPending espera al splash y sabe abrir los bloques de «Abrir y cerrar el día»)

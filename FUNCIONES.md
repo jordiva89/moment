@@ -3,7 +3,7 @@
 Inventario completo de funciones, para tenerlo a la vista al escribir sobre la
 app, preparar la ficha de Google Play o explicársela a alguien.
 
-Versión 4.10 · 226 prácticas · español e inglés
+Versión 4.11 · 226 prácticas · español e inglés
 
 ---
 
@@ -166,13 +166,18 @@ Aquí está el control fino: cuando ya conoces las prácticas, montas tu día ex
   nos rodea, con un cuadrado por función: **Cuerpo físico** (sección 5 bis) y
   **Despertar con música**.
 - **Despertar con música:** una notificación a la hora que elijas (se pregunta a
-  qué hora despiertas) te trae una canción para empezar el día. Al tocarla suena
-  dentro de la app, con el reproductor de YouTube (youtube-nocookie.com), solo en
-  ese momento. Dos modos: una canción al azar de la lista «Canciones entre la
-  quinta y décima dimensión», o siempre la misma, pegando el enlace de la que
-  quieras (de la lista o no). Con los estudios que lo respaldan y su DOI, y con
-  una nota honesta: no hay prueba de que la primera canción decida el día.
-  También está al final de Notificaciones, en Ajustes.
+  qué hora despiertas) con un botón **«Escuchar»**; tocar el aviso solo abre Moment.
+  Tres fuentes, a tu elección:
+  - **Una canción al azar de la lista** «Canciones entre la quinta y décima
+    dimensión»: «Escuchar» abre YouTube (su app) con una canción cualquiera y después
+    siguen las demás como decida YouTube.
+  - **Elijo yo la primera canción:** la escoges de las 94 de la lista, o pegas el
+    enlace de otra de YouTube; se mantiene hasta que la cambies.
+  - **Mis propios archivos de audio:** uno o varios, guardados solo en tu móvil, que
+    suenan dentro de la app sin internet, al azar o en el orden de tu lista.
+  Moment no se conecta a internet para esto: con YouTube, solo abre el enlace en la app
+  de YouTube. Incluye los estudios con su DOI y una nota honesta: no hay prueba de que
+  la primera canción decida el día. También está al final de Notificaciones, en Ajustes.
 
 ## 5 bis. Cuerpo físico: ejercicios para fortalecer cada zona (dentro de Materia)
 

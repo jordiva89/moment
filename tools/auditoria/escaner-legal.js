@@ -40,7 +40,8 @@ const ZONAS_OK = {
   // diagnostica ni trata nada», «busca ayuda profesional»): también es protector.
   // Los títulos de los estudios citados en el despertar con música se copian tal cual
   // (con su vocabulario científico: «treatments», «dopamine»): no son una promesa de la app.
-  'js/despertar.js': [['const DESP_REFS = [', '\n];']],
+  // Igual con los títulos de las canciones de la lista de YouTube: son de sus autores.
+  'js/despertar.js': [['const DESP_REFS = [', '\n];'], ['const DESP_CANCIONES = `', '`;']],
   'i18n.js': [["cp_prompt:'Quiero que me ayudes", '**Constelaciones de Moment que se encuentran'], ["cp_prompt:'I would like you", '**Moment’s constellations, found at']],
 };
 const CLAVE_LEGAL = /^\s*(legal_|acept|cond_|priv_|pr_titular|pr_accept)\w*\s*:/;
