@@ -1644,7 +1644,7 @@ mk(async (w,d)=>{
     const dentro=c.includes('czona') && c.includes(w.t('mat_back'));
     w.atrasApp(); const vuelta=d.querySelectorAll('#main .matcuadro').length;
     w.gotoTab('home');
-    return nav==='Materia' && w.t('tab_body')==='Materia' && w.t('mat_title')==='Materia' && cuad===3 && sinCuerpo && dentro && vuelta===3;
+    return nav==='Materia' && w.t('tab_body')==='Materia' && w.t('mat_title')==='Materia' && cuad===4 && sinCuerpo && dentro && vuelta===4;
   })());
   ok('4.11: despertar con YouTube: sin reproductor ni marcos; el botón abre el enlace fuera de la app', await (async function(){
     const sinMarco=!d.querySelector('iframe') && !/youtube-nocookie/.test(d.documentElement.outerHTML) && !/youtube-nocookie|\.despReproducir\b/.test(w.eval('despEscuchar.toString()+despTocado.toString()'));
@@ -1697,7 +1697,7 @@ mk(async (w,d)=>{
     w.despEnlace('https://youtu.be/dQw4w9WgXcQ'); const ok2=w.eval('cfg.despertar.url')==='dQw4w9WgXcQ';
     w.eval("LS.set=globalThis.__lsSet"); restaurar(); return sel && ok1 && ok2;
   })());
-  ok('4.12: Noche sin pantallas: tres pasos, ayudas, estudios con DOI y los tres cuadrados de Materia', (function(){
+  ok('4.12: Noche sin pantallas: tres pasos, ayudas, estudios con DOI y los cuadrados de Materia', (function(){
     w.gotoTab('body'); const hub=d.querySelectorAll('#main .matcuadro').length;
     w.matAbrir('noche'); const h=d.getElementById('main').innerHTML;
     const pasos=d.querySelectorAll('#main .noc-pasos li').length;
@@ -1706,7 +1706,7 @@ mk(async (w,d)=>{
     const doisOk=w.eval('NOCHE_REFS').every(r=>/^10\.\d{4,9}\/\S+$/.test(r.doi) && r.c.length>40) && w.eval('NOCHE_REFS').length===8;
     const sinRed=!/youtube|iframe/i.test(h.split(w.t('nc_social'))[0]);
     w.atrasApp(); const vuelta=d.querySelectorAll('#main .matcuadro').length; w.gotoTab('home');
-    return hub===3 && pasos===3 && refs===8 && tit && doisOk && sinRed && vuelta===3;
+    return hub===4 && pasos===3 && refs===8 && tit && doisOk && sinRed && vuelta===4;
   })());
   ok('4.12: modo noche: se enciende y apaga solo dentro de la app, se recuerda y el filtro no deja azul ni verde', (function(){
     const fs=require('fs'), path=require('path');
@@ -1770,6 +1770,17 @@ mk(async (w,d)=>{
     const sinIdChoque=81000+3 < 90000 && 81000 > 80000+3;
     w.gotoTab('home'); restaurar();
     return mig && sinHora && conHora && aviso && pasada && apagado && sanOk && sinIdChoque;
+  })());
+  ok('4.14: Hábitos digitales: cuarto cuadrado de Materia con el lanzador minimalista como recomendación y enlaces oficiales', (function(){
+    w.gotoTab('body'); const hub=d.querySelectorAll('#main .matcuadro').length;
+    w.matAbrir('habitos'); const m=d.getElementById('main'); const h=m.innerHTML;
+    const hrefs=[...m.querySelectorAll('a.plink')].map(a=>a.getAttribute('href')), rels=[...m.querySelectorAll('a.plink')].every(a=>/noopener/.test(a.rel) && a.target==='_blank');
+    const enlaces=hrefs.join()==='https://f-droid.org/packages/app.olauncher/,https://play.google.com/store/apps/details?id=app.olauncher,https://github.com/tanujnotes/Olauncher' && rels;
+    const txt=h.includes(w.t('hab_title')) && h.includes(w.t('hab_lanz_rec')) && h.includes(w.t('hab_nota')) && /Olauncher/.test(h);
+    const es=w.eval('I18N.es'), sinImp=!['hab_intro','hab_lanz_que','hab_lanz_rec','hab_lanz_func','hab_lanz_perm','hab_lanz_vuelta'].some(k=>/\b(instálalo|instálala|usa|prueba|mira|decide|descárgalo)\b/i.test(es[k]));
+    const sinRed=!/<iframe|<script/i.test(h);
+    w.atrasApp(); const vuelta=d.querySelectorAll('#main .matcuadro').length; w.gotoTab('home');
+    return hub===4 && enlaces && txt && sinImp && sinRed && vuelta===4;
   })());
   let sinError=true; try{ w.nativeReschedule(); }catch(e){ sinError=false; }
   ok('nativeReschedule sin error', sinError);
