@@ -96,9 +96,11 @@ function azarVoraz(libres, n, sep){
 }
 function azarPracticas(n, usados, a){
   const ex=new Set(a.excl||[]);
-  const pool=ALL().filter(p=>propuestaAuto(p) && !usados.has(p.id) && !paused.includes(p.id) && !ex.has(p.cat)).map(p=>p.id);
-  shuffle(pool);
-  return pool.slice(0, n);
+  const todas=ALL().filter(p=>propuestaAuto(p) && !usados.has(p.id) && !paused.includes(p.id) && !ex.has(p.cat)).map(p=>p.id);
+  // rotación 4:1: se prefieren las que no están pausadas; las pausadas solo si no hay otra
+  const libres=todas.filter(id=>!rotPausadasAhora.has(id)), pausadas=todas.filter(id=>rotPausadasAhora.has(id));
+  shuffle(libres); shuffle(pausadas);
+  return rotConRelleno(libres, pausadas, n).slice(0, n);
 }
 /* Las prácticas al azar de un día. «entradas» son las que ya tiene (patrón y
    momentos propios): sus horas no se pisan y sus prácticas no se repiten. */

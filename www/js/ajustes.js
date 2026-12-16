@@ -14,7 +14,7 @@ const DIAS_LARGOS=['wd_sun','wd_mon','wd_tue','wd_wed','wd_thu','wd_fri','wd_sat
 function nombreDia(d){ const s=t(DIAS_LARGOS[d]||'wd_mon'); return s.charAt(0).toUpperCase()+s.slice(1); }
 function constSemToggle(on){
   const c=constSemCfg(); c.on=!!on;
-  if(on){ cfg.constNo=false; if(!c.filas.length) c.filas=[{d:1, h:cfg.startH*60+cfg.startM, pid:null}]; }
+  if(on){ if(!c.filas.length) c.filas=[{d:1, h:cfg.startH*60+cfg.startM, pid:null}]; }
   applyCfg();
 }
 // Una más (el día siguiente a la última, a la misma hora) o una menos (la última)
@@ -172,6 +172,36 @@ function resumenModosHTML(){
     + (azarActivo() ? `<p class="muted"><b>${t('st_az')}</b> ${esc(azarResumen(cfg.azar))}</p>` : '')
     + (diaActivo() ? `<p class="muted"><b>${t('st_dia')}</b> ${t('st_dia_on')}</p>` : '');
 }
+/* ---- Límite de avisos por hora (cfg.avisos) ---- */
+function avisosCfg(){
+  if(!cfg.avisos) cfg.avisos=avisosPorDefecto();
+  const T=AV_TIPOS, pr=Array.isArray(cfg.avisos.prio)?cfg.avisos.prio.filter(x=>T.includes(x)):[];
+  cfg.avisos.prio=[...new Set(pr)].concat(T.filter(x=>!pr.includes(x)));
+  cfg.avisos.max=Math.max(0, Math.min(30, parseInt(cfg.avisos.max,10)||0));
+  return cfg.avisos;
+}
+function avisosMax(delta){ const a=avisosCfg(); a.max=Math.max(0, Math.min(30, a.max+delta)); conservarPos(applyCfg); }
+function avisosMover(tipo, dir){
+  const a=avisosCfg(), i=a.prio.indexOf(tipo), j=i+dir;
+  if(i<0 || j<0 || j>=a.prio.length) return;
+  [a.prio[i], a.prio[j]]=[a.prio[j], a.prio[i]];
+  conservarPos(applyCfg);
+}
+function avisosLimiteHTML(){
+  const a=avisosCfg();
+  return `<label class="fld" style="margin-top:0">${t('av_title')}</label>
+    <p class="muted">${t('av_txt')}</p>
+    <div class="contador" style="margin:4px 0 6px">
+      <span>${t('av_max')}</span>
+      <button type="button" class="stp" ${a.max<=0?'disabled':''} onclick="avisosMax(-1)" aria-label="−">−</button>
+      <b style="min-width:3.2em;text-align:center">${a.max?a.max:t('av_sin')}</b>
+      <button type="button" class="stp" ${a.max>=30?'disabled':''} onclick="avisosMax(1)" aria-label="+">+</button>
+    </div>
+    ${a.max?`<p class="muted" style="margin:6px 0">${t('av_prio_t')}</p>
+    <ol class="avprio">${a.prio.map((tp,i)=>`<li><span>${i+1}. ${t('av_t_'+tp)}</span>
+      <button type="button" class="stp mini" ${i===0?'disabled':''} onclick="avisosMover('${tp}',-1)" aria-label="${t('av_sube')}">▲</button>
+      <button type="button" class="stp mini" ${i===a.prio.length-1?'disabled':''} onclick="avisosMover('${tp}',1)" aria-label="${t('av_baja')}">▼</button></li>`).join('')}</ol>`:''}`;
+}
 function renderSet(){
   ensureDayPlan();
   refreshExactPerm();
@@ -186,7 +216,7 @@ function renderSet(){
     <div style="display:flex;justify-content:flex-end;margin-bottom:8px">
       <button class="btn small ghost" onclick="toggleAllSet()">${todoPlegado?t('set_expand_all'):t('set_collapse_all')}</button>
     </div>
-    ${secAjustes('notif', IS_NATIVE?t('set_notif'):t('set_cal'), IS_NATIVE?`
+    ${secAjustes('notif', IS_NATIVE?t('set_notif'):t('set_cal'), avisosLimiteHTML()+'<hr class="sep">'+(IS_NATIVE?`
       <p class="muted"><b>${t('nt_next')}</b> ${prox?(t('nt_next_today')+' '+fmtT(prox.t)):t('nt_next_none')}.</p>
       <p class="muted">${IS_NATIVE?t('nt_native').replace('{n}',DAYS_AHEAD):t('nt_web')}</p>
       <button class="btn ${notifActive()?'gold':'ghost'} block" onclick="toggleNotif(renderSet)">${notifActive()?t('nt_on'):t('nt_off')}</button>
@@ -211,7 +241,7 @@ function renderSet(){
       <p class="muted" style="white-space:pre-line">${t('cal_android_txt')}</p>
       <label class="fld" style="margin-top:18px">${t('cal_know')}</label>
       <p class="muted" style="white-space:pre-line">${t('cal_know_txt')}</p>
-    `)}
+    `)+'<hr class="sep"><h3 class="modotit">🎵 '+t('mus_title')+'</h3>'+despertarHTML())}
     ${secAjustes('patron', t('set_pattern'), `
       <p class="muted" style="margin:0 0 8px">${t('pt_modes_txt')}</p>
       ${nadaQueProponer()?`<div class="infobox" style="margin:0 0 10px">⚠️ ${t('pt_nothing')}</div>`:''}
@@ -255,16 +285,13 @@ function renderSet(){
           <label class="fld">${t('pt_const_label')}</label>
           <p class="muted" style="margin:0 0 8px">${t('pt_const_txt')}</p>
           <label class="chkrow">
-            <input type="checkbox" ${cfg.constNo?'checked':''} onchange="cfg.constNo=this.checked;if(this.checked){cfg.constIni=false;cfg.constMed=false;cfg.constFin=false;if(cfg.constSem)cfg.constSem.on=false;}applyCfg()"> ${t('pt_const_no')}
+            <input type="checkbox" ${cfg.constIni?'checked':''} onchange="cfg.constIni=this.checked;applyCfg()"> ${t('pt_const_ini')}
           </label>
           <label class="chkrow">
-            <input type="checkbox" ${cfg.constIni?'checked':''} onchange="cfg.constIni=this.checked;if(this.checked)cfg.constNo=false;applyCfg()"> ${t('pt_const_ini')}
+            <input type="checkbox" ${cfg.constMed?'checked':''} onchange="cfg.constMed=this.checked;applyCfg()"> ${t('pt_const_med')}
           </label>
           <label class="chkrow">
-            <input type="checkbox" ${cfg.constMed?'checked':''} onchange="cfg.constMed=this.checked;if(this.checked)cfg.constNo=false;applyCfg()"> ${t('pt_const_med')}
-          </label>
-          <label class="chkrow">
-            <input type="checkbox" ${cfg.constFin?'checked':''} onchange="cfg.constFin=this.checked;if(this.checked)cfg.constNo=false;applyCfg()"> ${t('pt_const_fin')}
+            <input type="checkbox" ${cfg.constFin?'checked':''} onchange="cfg.constFin=this.checked;applyCfg()"> ${t('pt_const_fin')}
           </label>
           <label class="chkrow">
             <input type="checkbox" ${cfg.constSem&&cfg.constSem.on?'checked':''} onchange="constSemToggle(this.checked)"> ${t('pt_const_sem')}
@@ -278,10 +305,6 @@ function renderSet(){
           <button type="button" class="btn ghost block" style="margin-top:10px" onclick="abrirConstelacionIA()">${t('lib_ai_const')}</button>
         </div>
       `:`<p class="muted" style="margin:0 0 8px;font-size:.85rem">${t('pt_pat_off')}</p>`}
-      <label class="fld">${t('pt_esp_label')}</label>
-      <p class="muted" style="margin:0 0 8px">${t('pt_esp_txt')}</p>
-      ${especialesLista().map(p=>`<button class="btn ghost block" style="text-align:left" onclick="crearMomentoDe('${p.id}')">⏰ ${esc(p.title)}</button>`).join('')}
-
       <h3 class="modotit">✍️ ${t('pt_moments_label')}</h3>
       <p class="muted" style="margin:0 0 8px">${t('pt_moments_txt')}</p>
       <label class="chkrow" style="margin:0 0 6px">

@@ -56,6 +56,14 @@ function libresPorDefecto(){ return {rangos:[], basicas:0, finde:false, fest:[]}
    previo. No entran en lo que la app elige sola (patrón, azar, sustituciones), pero
    sí como favoritas, categoría preferida o momento propio. */
 const CATS_A_MANO = ['diario', 'temblor'];
+/* Límite de avisos por hora: max 0 = sin límite. «prio» es el orden en que se conservan
+   los tipos de momento cuando hay más avisos de los permitidos en una misma hora. */
+const AV_TIPOS = ['propio','dia','azar','patron'];
+function avisosPorDefecto(){ return {max:0, prio:AV_TIPOS.slice()}; }
+/* Despertador con música: modo 'lista' (el aviso abre la lista de YouTube y ahí decide
+   YouTube) o 'fija' (una canción concreta, de la lista o cualquier otra, hasta que se
+   cambie). «url» guarda solo el identificador del vídeo (11 caracteres). */
+function despertarPorDefecto(){ return {on:false, h:7*60, modo:'lista', url:''}; }
 function propuestaAuto(p){ return !!p && !p.fis && !CATS_A_MANO.includes(p.cat); }
 
 /* ---- Constelaciones «x por semana» ----
@@ -129,6 +137,13 @@ const MIGRACIONES = [
   { v:13, aplica(c){
       if(c.momentos===undefined) c.momentos = true;
       if(c.libres){ if(c.libres.finde===undefined) c.libres.finde = false; if(!Array.isArray(c.libres.fest)) c.libres.fest = []; }
+  } },
+  // v14: desaparece «no proponer constelaciones»; límite de avisos por hora (sin límite)
+  // con sus prioridades, y el despertador con música (apagado)
+  { v:14, aplica(c){
+      delete c.constNo;
+      if(!c.avisos) c.avisos = avisosPorDefecto();
+      if(!c.despertar) c.despertar = despertarPorDefecto();
   } },
 ];
 // La versión es siempre la de la última migración: antes era un número fijo y,
@@ -218,14 +233,6 @@ function setCatPref(cat, on){
   if(!cfg.catsPref) cfg.catsPref={};
   if(on) cfg.catsPref[cat]=true; else delete cfg.catsPref[cat];
   applyCfg();
-}
-// Prácticas "especiales": pensadas para una hora fija del día. La lista vive en
-// practices.js (ESPECIALES) para que siga siendo válida si cambia la numeración.
-function especialesLista(){
-  try{
-    if(typeof ESPECIALES==='undefined') return [];
-    return ESPECIALES.map(id=>byId(id)).filter(Boolean);
-  }catch(e){ return []; }
 }
 function catCanonOf(pid){
   const i=PRACTICES_ES.findIndex(p=>p.id===pid);

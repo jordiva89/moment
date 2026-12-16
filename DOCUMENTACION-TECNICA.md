@@ -97,10 +97,10 @@ global y `index.html` los carga en este orden:
 | `idioma.js` | textos, idiomas importados y traducir desde la app |
 | `configuracion.js` | el patrón, las migraciones y las categorías |
 | `adjuntos.js` | audios, imágenes y vídeos de las prácticas propias |
-| `plan.js` | qué se propone cada día y a qué hora |
+| `plan.js` | qué se propone cada día y a qué hora; rotación 4:1 (`rotCuentas`, `rotPausadasDe`, `rotRegistrar`: se rehace desde el historial `mpt_rot` {fecha: [pid]}, así reconstruir un día no lo cuenta dos veces) y `sinRepetidasDelDia` |
 | `azar.js` | el modo al azar: el sorteo diario y sus controles (bienvenida y Ajustes) |
 | `dia.js` | «Abrir y cerrar el día» (`diaEntradas`: mañana, recuerdo de sí y noche; bloques `DIA_BLOQUES`; preguntas que rotan por fecha; respuestas de la mañana en `mpt_diario`), días libres (`esDiaLibre`, `horasBasicas`), la caja «Resto de la semana» de la Agenda y el aviso previo de «Cuerpo y temblor» (`avisoPractica`) |
-| `avisos.js` | notificaciones, posponer, puntualidad y sonido |
+| `avisos.js` | notificaciones, posponer, puntualidad y sonido; límite de avisos por hora (`avisosSilenciados`, `cfg.avisos` {max, prio}: lo usan `nativeReschedule`, `nativeScheduleSlot`, `tick` y el calendario) |
 | `reloj.js` | el reloj táctil |
 | `bienvenida.js` | primer arranque y aceptación |
 | `momentos.js` | «Momento para ti» |
@@ -109,7 +109,8 @@ global y `index.html` los carga en este orden:
 | `archivos.js` | importar y exportar |
 | `compartir.js` | invitar, textos legales y suscripción |
 | `noveno.js` | la pestaña de El Noveno Camino |
-| `cuerpo.js` | la pestaña Físico: maniquí propio (SVG, cada forma por media silueta reflejada y suavizada con Catmull-Rom), zonas, calentamientos, enlaces a MuscleWiki y DAREBEE, plan semanal (`planCuerpo`: cada zona dos días distintos) o programa de DAREBEE, y su paso a la Agenda (`czSincronizar`: prácticas propias y momentos semanales marcados con `fis`, que no entran en el patrón ni en el azar). Apartados plegables (`czCollapsed`, `czPlegar`, `toggleAllCZ`, `secCuerpo`: mismo patrón que `secAjustes`); cada edición se repinta con `conservarPos`. El calentamiento general enlaza a DAREBEE (`DB_CALENTAR`): el blog de ACSM que se citaba ya no existe en su web (comprobado en 2026-12) y sus páginas solo están en inglés. Al final de la pestaña va la caja «Seguir el Noveno Camino» (`ncSocialBlock`), como en las demás pestañas. Estado en `mpt_cuerpo`, saneado con `sanearCuerpo`. Solo enlaza: no copia ni guarda ejercicios |
+| `despertar.js` | Materia: `renderMateria` (cuadrados por función, `matSub`: null / `cuerpo` / `despertar`, con `pushView({tab:'body', sub})`) y el despertar con música: `cfg.despertar` {on, h, modo `lista`/`fija`, url = id de vídeo}, `despIdDe` (enlace → id), `despertarAvisos` (un aviso por día, `id` 80000+d, `extra.mus`), reproductor `despReproducir` (iframe a `youtube-nocookie.com`, `enablejsapi`; con la lista manda `setShuffle` y `playVideoAt` por `postMessage`), `despTocado` (al tocar el aviso) y `DESP_REFS` (estudios con DOI, comprobados). Es la **única conexión a internet** de la app y solo ocurre al pedir escuchar: la CSP permite `frame-src https://www.youtube-nocookie.com` y nada más |
+| `cuerpo.js` | el cuerpo físico, ahora un subapartado de Materia (antes la pestaña Físico): maniquí propio (SVG, cada forma por media silueta reflejada y suavizada con Catmull-Rom), zonas, calentamientos, enlaces a MuscleWiki y DAREBEE, plan semanal (`planCuerpo`: cada zona dos días distintos) o programa de DAREBEE, y su paso a la Agenda (`czSincronizar`: prácticas propias y momentos semanales marcados con `fis`, que no entran en el patrón ni en el azar). Apartados plegables (`czCollapsed`, `czPlegar`, `toggleAllCZ`, `secCuerpo`: mismo patrón que `secAjustes`); cada edición se repinta con `conservarPos`. El calentamiento general enlaza a DAREBEE (`DB_CALENTAR`): el blog de ACSM que se citaba ya no existe en su web (comprobado en 2026-12) y sus páginas solo están en inglés. Al final de la pestaña va la caja «Seguir el Noveno Camino» (`ncSocialBlock`), como en las demás pestañas. Estado en `mpt_cuerpo`, saneado con `sanearCuerpo`. Solo enlaza: no copia ni guarda ejercicios |
 | `ajustes.js` | la pantalla de Ajustes |
 | `calendario.js` | el calendario descargable (solo web) |
 | `arranque.js` | lo que se ejecuta al abrir; va siempre el último |
@@ -620,7 +621,7 @@ Al añadir un `try/catch` nuevo, **anotar en él** en vez de dejarlo vacío.
 orden y solo las que falten. **No añadir comprobaciones sueltas** del tipo
 `if(cfg.x===undefined)`.
 
-La última es la **v13** (4.06): `momentos: true` y, en `libres`, `finde: false` y
+La última es la **v14** (4.10): borra `constNo` (ya no existe «No proponer constelaciones») y añade `avisos` ({max: 0, prio: propio, dia, azar, patron}, `avisosPorDefecto`) y `despertar` ({on: false, h: 420, modo: 'lista', url: ''}, `despertarPorDefecto`). La **v13** (4.06): `momentos: true` y, en `libres`, `finde: false` y
 `fest: []`. La **v12** (4.01): `dia` (apagado, `diaPorDefecto`) y `libres`
 (ninguno, `libresPorDefecto`). La anterior, **v11** (3.89): `constSem` pasa de días
 × horas a filas (`constSemFilasDe`, hasta 7) y el azar recibe `sep: 13`. Las migraciones se

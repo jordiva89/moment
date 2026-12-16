@@ -3,7 +3,7 @@
 Inventario completo de funciones, para tenerlo a la vista al escribir sobre la
 app, preparar la ficha de Google Play o explicársela a alguien.
 
-Versión 4.09 · 226 prácticas · español e inglés
+Versión 4.10 · 226 prácticas · español e inglés
 
 ---
 
@@ -68,14 +68,18 @@ Ajustes → Prácticas propuestas, se activan las que se quieran:
 
 ## 2. Cómo elige qué proponerte
 
-- **Sin repetir** dentro del mismo día.
+- **Sin repetir** dentro del mismo día: ninguna práctica sale dos veces el mismo día, y si ya
+  está en un momento propio de ese día, ni el patrón estándar ni el azar la proponen.
+- **Rotación 4:1** (patrón estándar y azar): una práctica propuesta 4 veces se
+  pausa por dentro hasta que todas las demás hayan salido al menos una vez; entonces
+  el recuento vuelve a empezar. Lo que eliges tú a mano no rota.
 - **Favoritas.** Decides cuántas de las propuestas del día salen de las que
   marcaste con ★.
 - **Categorías preferidas.** Al menos una práctica al día de cada categoría que
   elijas.
 - **Constelaciones** (dentro de Categorías preferidas). Eliges en qué momentos
-  del día quieres una: al principio, a mediodía, al final, en varios o en
-  ninguno. O **x por semana**: cuántas a la semana (de 1 a 7) y, para cada una,
+  del día quieres una: al principio, a mediodía, al final o en varios (ya no
+  existe «No proponer constelaciones»). O **x por semana**: cuántas a la semana (de 1 a 7) y, para cada una,
   el día, la hora y cuál, una concreta (aunque esté en pausa) o al azar.
 - **Profundizar en una constelación**, una opción más de la misma lista: la misma
   constelación una y otra vez (7, 13, 21 o 28 veces), a la hora y los días que
@@ -156,7 +160,21 @@ Aquí está el control fino: cuando ya conoces las prácticas, montas tu día ex
 - **Preparada para archivos:** cualquier práctica de la biblioteca puede llevar
   audio, imagen o vídeo dentro de la app, cada uno con su idioma.
 
-## 5 bis. Físico: ejercicios para fortalecer cada zona
+## 5 ter. Materia y despertar con música
+
+- **Materia** (antes «Físico») es la pestaña de las funciones del cuerpo y de lo que
+  nos rodea, con un cuadrado por función: **Cuerpo físico** (sección 5 bis) y
+  **Despertar con música**.
+- **Despertar con música:** una notificación a la hora que elijas (se pregunta a
+  qué hora despiertas) te trae una canción para empezar el día. Al tocarla suena
+  dentro de la app, con el reproductor de YouTube (youtube-nocookie.com), solo en
+  ese momento. Dos modos: una canción al azar de la lista «Canciones entre la
+  quinta y décima dimensión», o siempre la misma, pegando el enlace de la que
+  quieras (de la lista o no). Con los estudios que lo respaldan y su DOI, y con
+  una nota honesta: no hay prueba de que la primera canción decida el día.
+  También está al final de Notificaciones, en Ajustes.
+
+## 5 bis. Cuerpo físico: ejercicios para fortalecer cada zona (dentro de Materia)
 
 - **Pestaña propia** con un **maniquí** (delante y detrás) dibujado para Moment:
   tocas los músculos que quieres fortalecer, o «Todo el cuerpo». 15 zonas: cuello,
@@ -188,6 +206,10 @@ Aquí está el control fino: cuando ya conoces las prácticas, montas tu día ex
 
 ## 6. Seguimiento
 
+- **Límite de avisos por hora** (al principio de Notificaciones): como mucho N en
+  cada hora del reloj (sin límite de partida) y, cuando hay más, se conservan por
+  el orden que elijas entre propios, abrir y cerrar el día, azar y patrón estándar.
+  Las prácticas siguen en la Agenda; solo se silencia el aviso.
 - **Marcar hecha**, desde la app o desde el aviso.
 - **Práctica extra**: hacer una fuera de hora también cuenta.
 - **Días pasados**: puedes marcar lo que hiciste ayer.

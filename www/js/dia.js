@@ -296,6 +296,7 @@ function recuerdosLinea(plan, conHechos){
 function diaBloqueAjustes(){
   return `<div class="subcaja">
     ${diaPresentacionHTML()}
+    <p class="muted">${t('dia_cuando')} ${t('dia_sug')}</p>
     ${diaAjustesHTML('cfg')}
     ${diaResumenHoy()}
   </div>`;

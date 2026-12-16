@@ -227,7 +227,7 @@ mk(async (w,d)=>{
   }) && w.planCuerpo(['pecho'],3).flat().length===2);
   ok('físico: la pestaña enlaza ejercicios, movilidad y DAREBEE, con el aviso y sin la OMS', (function(){
     const antes=w.eval('JSON.stringify(cuerpo)');
-    w.eval("cuerpo=sanearCuerpo({sel:['pecho','gemelos'],dias:3})"); w.gotoTab('body');
+    w.eval("cuerpo=sanearCuerpo({sel:['pecho','gemelos'],dias:3})"); w.gotoTab('body'); w.matAbrir('cuerpo');
     const h=d.getElementById('main').innerHTML;
     const r=h.includes('musclewiki.com/es-es/exercises/chest/bodyweight"') && h.includes('/exercises/chest/stretches')
       && h.includes('darebee.com/collections/calves-workouts.html') && h.includes(w.t('legal_cuerpo')) && h.includes(w.t('cz_pecho_w'))
@@ -514,15 +514,16 @@ mk(async (w,d)=>{
   ok('Ajustes: resumen bajo las horas', aj.includes('id="pt_sum"'));
   ok('Ajustes: la primera hora se toca por partes', /onclick="abrirReloj\(cfg\.startH\*60\+cfg\.startM[^"]*faseDe\(event\)\)">🕐 <span class="hpart" data-f="h">/.test(aj));
   ok('Ajustes: las horas empiezan en 0 h', /onclick="cfg\.span=0;applyCfg\(\)">0 h</.test(aj));
-  ok('Ajustes: constelaciones como un apartado más del patrón, sin marco, y luego Especiales', (function(){
+  ok('Ajustes: constelaciones como un apartado más del patrón, sin marco, sin Especiales ni «No proponer»', (function(){
     const iCat=aj.indexOf(w.t('pt_vis_label')), iCaja=aj.indexOf('class="constsec"'), iConst=aj.indexOf(w.t('pt_const_label'));
-    const iEsp=aj.indexOf('>'+w.t('pt_esp_label')+'<'), iMom=aj.indexOf(w.t('pt_moments_label')), iHint=aj.indexOf(w.t('ob_hint_title'));
+    const iMom=aj.indexOf(w.t('pt_moments_label')), iHint=aj.indexOf(w.t('ob_hint_title'));
+    // 4.10: ya no hay «Especiales» ni «No proponer constelaciones»
     return iCat>0 && iCaja>iCat && iConst>iCaja && aj.indexOf(w.t('pt_const_label'))===aj.lastIndexOf(w.t('pt_const_label'))
-      && iEsp>iConst && iMom>iEsp && iHint>iMom;
+      && iMom>iConst && iHint>iMom && !aj.includes('pt_esp_label') && !aj.includes(w.t('pt_esp_label')) && !aj.includes('cfg.constNo');
   })());
   ok('Ajustes: «x por semana» y «Profundizar», los dos en la lista', aj.includes(w.t('pt_const_sem')) && aj.includes('profundizarToggle(this.checked)')
      && aj.includes(w.t('pt_const_deep_txt')) && !aj.includes('class="btn ghost block" style="margin-top:10px" onclick="openEventForm(null,null,{soloConst:true})"'));
-  ok('configuración: migraciones al día', w.eval('CFG_VERSION')===13 && w.eval('cfg.v')===13 && Array.isArray(w.eval('cfg.constSem.filas')) && w.eval('cfg.azar.sep')===13);
+  ok('configuración: migraciones al día', w.eval('CFG_VERSION')===14 && w.eval('cfg.v')===14 && w.eval('cfg.constNo')===undefined && w.eval('cfg.avisos.max')===0 && w.eval('cfg.despertar.on')===false && Array.isArray(w.eval('cfg.constSem.filas')) && w.eval('cfg.azar.sep')===13);
   // ---------- constelaciones x por semana ----------
   ok('x por semana: entra solo los días elegidos', (function(){
     w.eval("cfg.constNo=false; cfg.constIni=false; cfg.constMed=false; cfg.constFin=false; cfg.constSem={on:true,filas:[{d:1,h:1260,pid:null}]};");
@@ -593,7 +594,7 @@ mk(async (w,d)=>{
     return c.on && JSON.stringify(c.filas)==='[{"d":1,"h":600,"pid":null},{"d":1,"h":1260,"pid":null},{"d":3,"h":600,"pid":null},{"d":3,"h":1260,"pid":null},{"d":0,"h":600,"pid":null},{"d":0,"h":1260,"pid":null}]'
       && muchas.filas.length===7 && w.constSemFilasDe({on:true,dias:[],horas:[600]}).on===false;
   })());
-  ok('«No proponer» apaga también las semanales', /cfg\.constNo=this\.checked;if\(this\.checked\)\{[^}]*cfg\.constSem\.on=false/.test(html));
+  ok('constelaciones: ya no existe «No proponer»', !aj.includes('constNo') && !aj.includes(w.t('pt_const_no')));
   w.eval("cfg.constSem={on:false,filas:[]}; LS.set('mpt_cfg',cfg); LS.set('mpt_plans',{});");
   ok('Profundizar: solo constelaciones, sin «ejercicio nuevo»', (function(){
     w.openEventForm(null,null,{soloConst:true});
@@ -1022,7 +1023,7 @@ mk(async (w,d)=>{
       && c.azar.excl.join()==='psicomagia' && c.v===w.eval('CFG_VERSION') && JSON.parse(w.localStorage.getItem('mpt_cfg')).azar.on===true;
     const n=w.eval('dayState.plan.filter(s=>!s.ev).length');
     // la configuración nueva tiene todos los valores por defecto, como una migrada
-    const completa=c.langBiblio==='es' && c.constNo===false && c.soloEventos===undefined && !!c.constSem && c.visDia===false;
+    const completa=c.langBiblio==='es' && c.constNo===undefined && c.soloEventos===undefined && !!c.constSem && c.visDia===false;
     restaurar(); return r && n>=2 && n<=4 && completa;
   })());
   ok('bienvenida: personalizado abre el primer momento en Ajustes', (function(){
@@ -1040,7 +1041,7 @@ mk(async (w,d)=>{
     const iMom=aj2.indexOf(w.t('pt_moments_label')), iCrear=aj2.indexOf("openEventForm()\">"), iAz=aj2.indexOf(w.t('pt_az_label'));
     const finSec=aj2.indexOf('data-card="share"');
     // el único contador con el azar apagado es el de los días libres
-    return iMom>0 && iCrear>iMom && iAz>iCrear && (finSec<0 || iAz<finSec) && aj2.includes('azToggle(this.checked)') && d.querySelectorAll('#main .contador').length===1;
+    return iMom>0 && iCrear>iMom && iAz>iCrear && (finSec<0 || iAz<finSec) && aj2.includes('azToggle(this.checked)') && d.querySelectorAll('#main .contador').length===2;
   })());
   ok('Ajustes: ya no existe «solo mis momentos»', !aj2.includes('soloEventos') && w.t('pt_only_own')==='pt_only_own');
   ok('Ajustes: «Prácticas propuestas», con sus títulos: Patrón estándar, Momentos propios, Al azar, Abrir y cerrar el día y Días libres', (function(){
@@ -1048,12 +1049,12 @@ mk(async (w,d)=>{
     const h=d.getElementById('main').innerHTML;
     const tit=[...d.querySelectorAll('#main h3.modotit')].map(x=>x.textContent.trim());
     return w.t('set_pattern')==='Prácticas propuestas' && h.includes('>'+w.t('set_pattern')+' <')
-      && JSON.stringify(tit)===JSON.stringify(['🕐 Patrón estándar','✍️ Momentos propios','🎲 Al azar','🌅 Abrir y cerrar el día','🏖️ Días libres'])
+      && JSON.stringify(tit)===JSON.stringify(['🎵 Despertar con música','🕐 Patrón estándar','✍️ Momentos propios','🎲 Al azar','🌅 Abrir y cerrar el día','🏖️ Días libres'])
       && h.includes('Prácticas de la biblioteca o creadas por ti');
   })());
   ok('Ajustes: con el azar activo aparecen franja, cantidad y categorías', (function(){
     w.azToggle(true); aj2=d.getElementById('main').innerHTML;
-    const r=w.eval('cfg.azar.on')===true && aj2.includes("azHora('cfg','ini'") && d.querySelectorAll('#main .contador').length===4
+    const r=w.eval('cfg.azar.on')===true && aj2.includes("azHora('cfg','ini'") && d.querySelectorAll('#main .contador').length===5
       && aj2.includes("azSepFijar('cfg', this.value)")
       && aj2.includes('id="az_sum_cfg"') && aj2.includes(w.t('st_az'));
     restaurar(); return r;
@@ -1269,7 +1270,7 @@ mk(async (w,d)=>{
   })());
   ok('día: la migración lo añade apagado', (function(){
     w.eval("cfg={startH:8,startM:0,freq:2,span:14,v:11}; migrarCfg();");
-    const r=w.eval('cfg.dia.on===false && cfg.dia.mModo==="primera" && cfg.dia.nh===1320 && Array.isArray(cfg.libres.rangos) && cfg.libres.basicas===0 && cfg.v===13 && cfg.momentos===true && cfg.libres.finde===false && cfg.libres.fest.length===0');
+    const r=w.eval('cfg.dia.on===false && cfg.dia.mModo==="primera" && cfg.dia.nh===1320 && Array.isArray(cfg.libres.rangos) && cfg.libres.basicas===0 && cfg.v===14 && cfg.momentos===true && cfg.libres.finde===false && cfg.libres.fest.length===0');
     restaurar(); return r;
   })());
   ok('día: la mañana va a la primera práctica y la sustituye; la noche, a su hora', (function(){
@@ -1453,7 +1454,7 @@ mk(async (w,d)=>{
   })());
   ok('Físico: «Todo el cuerpo» solo resaltado con todo marcado; texto del peso corporal', (function(){
     const antes=w.eval('JSON.stringify(cuerpo)');
-    w.eval("cuerpo=sanearCuerpo({sel:['pecho']})"); w.gotoTab('body');
+    w.eval("cuerpo=sanearCuerpo({sel:['pecho']})"); w.gotoTab('body'); w.matAbrir('cuerpo');
     const b1=[...d.querySelectorAll('#main button')].find(b=>b.textContent===w.t('cz_all'));
     w.czTodo(true);
     const b2=[...d.querySelectorAll('#main button')].find(b=>b.textContent===w.t('cz_all'));
@@ -1462,7 +1463,7 @@ mk(async (w,d)=>{
   })());
   ok('Físico: apartados plegables como en el resto de la app (▲/▼, «Plegar todo», «Plegar»)', (function(){
     const antes=w.eval('JSON.stringify(cuerpo)');
-    w.eval("cuerpo=sanearCuerpo({sel:['pecho']}); czCollapsed={}"); w.gotoTab('body');
+    w.eval("cuerpo=sanearCuerpo({sel:['pecho']}); czCollapsed={}"); w.gotoTab('body'); w.matAbrir('cuerpo');
     const ids=[...d.querySelectorAll('#main [data-cz]')].map(e=>e.dataset.cz).join();
     const plegarTodo=[...d.querySelectorAll('#main button')].some(b=>b.textContent===w.t('set_collapse_all'));
     w.czPlegar('plan');
@@ -1476,7 +1477,7 @@ mk(async (w,d)=>{
   ok('Físico: editar (día, hora, programa, modo) repinta sin saltar a otra parte', (function(){
     const antes=w.eval('JSON.stringify(cuerpo)');
     w.eval("cuerpo=sanearCuerpo({sel:['pecho','gluteos'],dias:2}); window.__vc=0; window.__vcOrig=verCaja; verCaja=function(){ window.__vc++; };");
-    w.gotoTab('body');
+    w.gotoTab('body'); w.matAbrir('cuerpo');
     w.czSesDia(0,3); w.czSesHora(0,'19:30'); w.czDias(3); w.czModo('prog'); w.czProg('foundation'); w.czPDia(2); w.czPHora('18:00'); w.czModo('zonas');
     const saltos=w.eval('window.__vc');
     w.eval("verCaja=window.__vcOrig; cuerpo=sanearCuerpo("+antes+")"); w.gotoTab('home');
@@ -1492,7 +1493,7 @@ mk(async (w,d)=>{
   })());
   ok('Físico: ya no enlaza al blog de ACSM (retirado de su web, solo en inglés); el calentamiento va a DAREBEE', (function(){
     const antes=w.eval('JSON.stringify(cuerpo)');
-    w.eval("cuerpo=sanearCuerpo({sel:['pecho']})"); w.gotoTab('body');
+    w.eval("cuerpo=sanearCuerpo({sel:['pecho']})"); w.gotoTab('body'); w.matAbrir('cuerpo');
     const h=d.getElementById('main').innerHTML;
     const r=!/acsm/i.test(h) && h.includes('darebee.com/workouts/strength-warmup-workout.html') && w.eval("typeof ACSM_CALENTAR")==='undefined';
     const a=w.eval("enlaceExt('https://x.org','Texto largo de prueba')");
@@ -1500,7 +1501,7 @@ mk(async (w,d)=>{
     return r && a.includes('Texto largo de prueba&nbsp;↗');
   })());
   ok('Físico: lleva «Seguir el Noveno Camino» como Agenda, Biblioteca, Noveno y Ajustes', (function(){
-    w.gotoTab('body'); const h=d.getElementById('main').innerHTML;
+    w.gotoTab('body'); w.matAbrir('cuerpo'); const h=d.getElementById('main').innerHTML;
     const r=h.includes(w.t('nc_social')) && h.includes('youtube.com/@elnovenocamino') && h.includes('t.me/elnovenocamino');
     w.gotoTab('home'); return r;
   })());
@@ -1508,6 +1509,160 @@ mk(async (w,d)=>{
     const css=fs.readFileSync(require('path').join(__dirname,'../../www/estilos.css'),'utf8');
     const regla=(css.match(/\.plink\{[^}]*\}/)||[''])[0];
     return regla && !/break-all/.test(regla) && /overflow-wrap:\s*break-word/.test(regla);
+  })());
+  // ================= 4.10 =================
+  ok('4.10: «Al menos cuatro tradiciones…» en la bienvenida y en Ajustes, en español y en inglés', (function(){
+    const es=w.eval('DIA_ES.presentacion'), en=w.eval('DIA_EN.presentacion');
+    w.eval("ob.modo='patron'; ob.dia=true"); w.renderOnboarding('dia'); const hb=d.getElementById('main').innerHTML;
+    w.eval("ob.dia=false"); w.renderOnboarding('modo');
+    w.eval("cfg.dia=diaPorDefecto(); cfg.dia.on=true;"); w.eval('setCollapsed={}'); w.renderSet(); const ha=d.getElementById('main').innerHTML;
+    const r=es.startsWith('Al menos cuatro tradiciones sin contacto entre sí prescriben la misma operación: al final del día,') && en.startsWith('At least four traditions')
+      && hb.includes(w.esc(es)) && ha.includes(w.esc(es));
+    restaurar(); return r;
+  })());
+  ok('4.10: «Elige cuándo te llega cada momento» propone antes de despertarse y antes de dormir, en la bienvenida y en Ajustes', (function(){
+    w.eval("ob.modo='patron'; ob.dia=true"); w.renderOnboarding('dia'); const hb=d.getElementById('main').innerHTML;
+    w.eval("ob.dia=false"); w.renderOnboarding('modo');
+    w.eval("cfg.dia=diaPorDefecto(); cfg.dia.on=true;"); w.eval('setCollapsed={}'); w.renderSet(); const ha=d.getElementById('main').innerHTML;
+    const f=w.t('dia_cuando')+' '+w.t('dia_sug');
+    const r=hb.includes(f) && ha.includes(f) && /antes de despertarte y antes de irte a dormir/.test(f);
+    restaurar(); return r;
+  })());
+  ok('4.10: el patrón y el azar no repiten práctica en un día ni proponen la de un momento propio', (function(){
+    w.eval("cfg.patron=true; cfg.freq=1; cfg.span=12; cfg.startH=9; cfg.startM=0; cfg.constIni=false; cfg.constMed=false; cfg.constFin=false; cfg.constSem={on:false,filas:[]}; cfg.azar={on:true,ini:540,fin:1260,min:5,max:8,excl:[]}; cfg.dia=diaPorDefecto(); cfg.dia.on=false; userEvents=[{id:'eR',title:'R',time:600,pid:'p001',rep:'daily',n:2,startY:2026,startM:1,startD:1}]; LS.set('mpt_rot',{}); LS.set('mpt_plans',{});");
+    let bien=true, n=0;
+    for(let k=0;k<25;k++){
+      const f='2026-09-'+String(10+k%20).padStart(2,'0')+(k>=20?'':'');
+      const e=plan(f).filter(x=>!x.dm); n+=e.length;
+      const pids=e.map(x=>x.pid);
+      if(new Set(pids).size!==pids.length) bien=false;
+      if(e.filter(x=>x.pid==='p001').length!==1 || !e.find(x=>x.pid==='p001').ev) bien=false;
+    }
+    restaurar(); w.eval("LS.set('mpt_rot',{})"); return bien && n>200;
+  })());
+  ok('4.10: rotación 4:1: la práctica propuesta 4 veces se pausa hasta que todas salgan una vez, y entonces se reinicia', (function(){
+    const uni=w.eval('rotUniverso()');
+    w.eval("LS.set('mpt_rot',{'2026-09-01':['p010'],'2026-09-02':['p010'],'2026-09-03':['p010'],'2026-09-04':['p010']})");
+    const pausa=w.eval("rotPausadasDe('2026-09-05')").has('p010') && !w.eval("rotPausadasDe('2026-09-04')").has('p010');
+    // en un día en que se la pausa, ni el patrón ni el azar la eligen
+    w.eval("rotPausadasAhora=rotPausadasDe('2026-09-05')");
+    let sale=false; for(let k=0;k<40 && !sale;k++){ if(w.eval('pickPractices(60,[])').includes('p010')) sale=true; if(w.eval("azarPracticas(60,new Set(),{excl:[]})").includes('p010')) sale=true; }
+    // si todas han salido al menos una vez, el recuento empieza de cero
+    w.eval("LS.set('mpt_rot',{'2026-09-01':"+JSON.stringify(uni)+",'2026-09-02':['p010']})");
+    const c=w.eval("rotCuentas('2026-09-03')"); const reinicio=c.p010===1 && Object.keys(c).length===1;
+    w.eval("LS.set('mpt_rot',{'2026-09-01':"+JSON.stringify(uni)+",'2026-09-02':['p010'],'2026-09-03':['p010'],'2026-09-04':['p010'],'2026-09-05':['p010']})");
+    const pausada2=w.eval("rotPausadasDe('2026-09-06')").has('p010');
+    w.eval("LS.set('mpt_rot',{}); rotPausadasAhora=new Set()");
+    return uni.length>100 && pausa && !sale && reinicio && pausada2;
+  })());
+  ok('4.10: reconstruir un día no lo cuenta dos veces en la rotación', (function(){
+    w.eval("cfg.patron=true; cfg.freq=1; cfg.span=12; cfg.startH=9; cfg.azar={on:false,ini:540,fin:1260,min:3,max:5,excl:[]}; userEvents=[]; LS.set('mpt_rot',{})");
+    plan('2026-09-15'); plan('2026-09-15'); plan('2026-09-15');
+    const h=JSON.parse(w.localStorage.getItem('mpt_rot'));
+    const r=Object.keys(h).join()==='2026-09-15' && h['2026-09-15'].length===new Set(h['2026-09-15']).size && h['2026-09-15'].length>=10;
+    restaurar(); w.eval("LS.set('mpt_rot',{})"); return r;
+  })());
+  ok('4.10: constelaciones: sin «No proponer» ni «Especiales»; sigue la de la IA', (function(){
+    w.eval('setCollapsed={}'); w.renderSet(); const h=d.getElementById('main').innerHTML;
+    return !h.includes('constNo') && !h.includes('Especiales') && !h.includes('No proponer constelaciones') && h.includes('abrirConstelacionIA()');
+  })());
+  ok('4.10: avisos: el límite por hora conserva los de más prioridad', (function(){
+    const P=[{time:600,pid:'a',ev:'e1'},{time:605,pid:'b',dm:'n'},{time:610,pid:'c',az:true},{time:615,pid:'d'},{time:700,pid:'e'}];
+    w.eval("cfg.avisos={max:2,prio:['propio','dia','azar','patron']}");
+    const a=[...w.eval('avisosSilenciados('+JSON.stringify(P)+')')].sort().join();
+    w.eval("cfg.avisos={max:2,prio:['patron','propio','dia','azar']}");
+    const b=[...w.eval('avisosSilenciados('+JSON.stringify(P)+')')].sort().join();
+    w.eval("cfg.avisos={max:0,prio:['propio','dia','azar','patron']}");
+    const c=w.eval('avisosSilenciados('+JSON.stringify(P)+')').size;
+    w.eval("cfg.avisos={max:1,prio:['propio','dia','azar','patron']}");
+    const e=[...w.eval('avisosSilenciados('+JSON.stringify(P)+')')].sort().join();
+    restaurar(); return a==='2,3' && b==='1,2' && c===0 && e==='1,2,3';
+  })());
+  ok('4.10: avisos: el límite se muestra al principio de Notificaciones y se ordena con ▲▼', (function(){
+    w.eval("cfg.avisos=avisosPorDefecto()"); w.eval('setCollapsed={}'); w.renderSet();
+    let h=d.getElementById('main').innerHTML;
+    const sinMax=h.indexOf(w.t('av_title'))>0 && h.indexOf(w.t('av_title'))<h.indexOf(w.t('nt_next')) && !h.includes('class="avprio"');
+    w.avisosMax(2); h=d.getElementById('main').innerHTML;
+    const conMax=w.eval('cfg.avisos.max')===2 && h.includes('class="avprio"') && d.querySelectorAll('#main .avprio li').length===4;
+    w.avisosMover('azar',-1);
+    const orden=w.eval('cfg.avisos.prio.join()')==='propio,azar,dia,patron';
+    w.avisosMover('propio',-1);   // ya es el primero: no cambia
+    const tope=w.eval('cfg.avisos.prio[0]')==='propio';
+    restaurar(); return sinMax && conMax && orden && tope;
+  })());
+  ok('4.10: avisos: nativeReschedule no programa los silenciados', await (async function(){
+    w.eval("cfg.patron=true; cfg.freq=1; cfg.span=12; cfg.startH=9; cfg.startM=0; cfg.azar={on:false,ini:540,fin:1260,min:3,max:5,excl:[]}; cfg.dia=diaPorDefecto(); cfg.dia.on=false; cfg.despertar=despertarPorDefecto(); userEvents=[]; cfg.avisos={max:0,prio:['propio','dia','azar','patron']}; notifOn=true; nativePerm='granted'; LS.set('mpt_plans',{}); dayState=null; ensureDayPlan();");
+    const antes=programadas.length; await w.nativeReschedule();
+    const sin=(programadas[programadas.length-1]||{notifications:[]}).notifications.length;
+    const suma=programadas.length>antes;
+    w.eval("cfg.avisos={max:1,prio:['propio','dia','azar','patron']}; LS.set('mpt_plans',{}); dayState=null; ensureDayPlan();");
+    await w.nativeReschedule();
+    const con=(programadas[programadas.length-1]||{notifications:[]}).notifications.length;
+    restaurar(); return suma && sin>0 && con>0 && con<=sin;
+  })());
+  ok('4.10: despertar: enlaces de YouTube admitidos y rechazados', (function(){
+    const f=x=>w.eval('despIdDe('+JSON.stringify(x)+')');
+    return f('https://youtu.be/dQw4w9WgXcQ?si=abc')==='dQw4w9WgXcQ' && f('https://www.youtube.com/watch?v=dQw4w9WgXcQ&list=PLxx')==='dQw4w9WgXcQ'
+      && f('https://music.youtube.com/watch?v=dQw4w9WgXcQ')==='dQw4w9WgXcQ' && f('https://www.youtube.com/shorts/dQw4w9WgXcQ')==='dQw4w9WgXcQ'
+      && f('dQw4w9WgXcQ')==='dQw4w9WgXcQ' && f('youtu.be/dQw4w9WgXcQ')==='dQw4w9WgXcQ'
+      && f('https://evil.com/watch?v=dQw4w9WgXcQ')===null && f('javascript:alert(1)')===null && f('')===null && f('https://www.youtube.com/playlist?list=PLxx')===null;
+  })());
+  ok('4.10: despertar: el saneado de la copia deja solo valores válidos', (function(){
+    const o=w.eval("sanearCfg({despertar:{on:1,h:99999,modo:'x',url:'javascript:x'},avisos:{max:12,prio:['dia','zz']}})");
+    const p=w.eval("sanearCfg({despertar:{on:true,h:420,modo:'fija',url:'dQw4w9WgXcQ'}})").despertar;
+    return o.despertar.on===true && o.despertar.h===420 && o.despertar.modo==='lista' && o.despertar.url===''
+      && o.avisos.max===12 && o.avisos.prio.join()==='dia,propio,azar,patron' && p.modo==='fija' && p.url==='dQw4w9WgXcQ';
+  })());
+  ok('4.10: despertar: un aviso al día a la hora elegida, con la canción fija o con la lista', await (async function(){
+    w.eval("cfg.patron=false; cfg.azar={on:false,ini:540,fin:1260,min:3,max:5,excl:[]}; cfg.dia=diaPorDefecto(); cfg.dia.on=false; userEvents=[]; notifOn=true; nativePerm='granted'; cfg.avisos=avisosPorDefecto(); cfg.despertar={on:true,h:1260,modo:'lista',url:''}; LS.set('mpt_plans',{}); dayState=null; ensureDayPlan();");
+    await w.nativeReschedule();
+    let n=(programadas[programadas.length-1]||{notifications:[]}).notifications.filter(x=>x.id>=80000 && x.id<90000);
+    const a=n.length===w.eval('DAYS_AHEAD') && n.every(x=>x.extra.mus==='' && x.title.includes('🎵')) && n[0].schedule.at.getHours()===21 && n[0].schedule.at.getMinutes()===0;
+    w.eval("cfg.despertar={on:true,h:1260,modo:'fija',url:'dQw4w9WgXcQ'}"); await w.nativeReschedule();
+    n=(programadas[programadas.length-1]||{notifications:[]}).notifications.filter(x=>x.id>=80000 && x.id<90000);
+    const b=n.length>0 && n.every(x=>x.extra.mus==='dQw4w9WgXcQ');
+    w.eval("cfg.despertar.on=false; cfg.patron=true; cfg.freq=1; cfg.span=12; cfg.startH=22; LS.set('mpt_plans',{}); dayState=null; ensureDayPlan();"); await w.nativeReschedule();
+    n=(programadas[programadas.length-1]||{notifications:[]}).notifications.filter(x=>x.id>=80000 && x.id<90000);
+    const todas=(programadas[programadas.length-1]||{notifications:[]}).notifications.length;
+    restaurar(); return a && b && n.length===0 && todas>0;
+  })());
+  ok('4.10: despertar: al final de Notificaciones y en Materia, con estudios y su DOI', (function(){
+    w.eval("cfg.despertar=despertarPorDefecto(); cfg.despertar.on=true"); w.eval('setCollapsed={}'); w.renderSet();
+    const h=d.getElementById('main').innerHTML, i=h.indexOf(w.t('mus_on')), fin=h.indexOf(w.t('set_pattern'));
+    const enNotif=i>h.indexOf("testNotif()") && i<fin;
+    const refs=w.eval('DESP_REFS'); const doi=refs.length>=6 && refs.every(r=>/^10\.\d{4,}\//.test(r.doi)) && h.includes('https://doi.org/10.1126/science.1202775') && h.includes(w.t('mus_c_ojo'));
+    w.gotoTab('body'); w.matAbrir('despertar'); const m=d.getElementById('main').innerHTML;
+    const enMateria=m.includes(w.t('mus_on')) && m.includes(w.t('mat_back')) && m.includes('despHora(event)');
+    w.gotoTab('home'); restaurar(); return enNotif && doi && enMateria;
+  })());
+  ok('4.10: Materia: «Físico» pasa a Materia, con un cuadrado por función y el cuerpo físico dentro', (function(){
+    w.gotoTab('body'); const h=d.getElementById('main').innerHTML;
+    const nav=d.querySelector('nav [data-tab="body"] .lbl').textContent;
+    const cuad=d.querySelectorAll('#main .matcuadro').length;
+    const sinCuerpo=!h.includes('czona');
+    w.matAbrir('cuerpo'); const c=d.getElementById('main').innerHTML;
+    const dentro=c.includes('czona') && c.includes(w.t('mat_back'));
+    w.atrasApp(); const vuelta=d.querySelectorAll('#main .matcuadro').length;
+    w.gotoTab('home');
+    return nav==='Materia' && w.t('tab_body')==='Materia' && w.t('mat_title')==='Materia' && cuad===2 && sinCuerpo && dentro && vuelta===2;
+  })());
+  ok('4.10: despertar: el reproductor va dentro de la app, solo al pedirlo, con lista aleatoria o la canción fija', (function(){
+    const antes=!d.getElementById('musov');
+    w.eval("cfg.despertar={on:true,h:420,modo:'lista',url:''}"); w.despReproducir();
+    const f1=d.getElementById('musfr').getAttribute('src');
+    w.despReproducir('dQw4w9WgXcQ'); const f2=d.getElementById('musfr').getAttribute('src');
+    const rp=d.getElementById('musfr').getAttribute('referrerpolicy');
+    w.despCerrarReproductor(); const cerrado=!d.getElementById('musov');
+    const urlLista=w.eval('despUrl()'); w.eval("cfg.despertar={on:true,h:420,modo:'fija',url:'dQw4w9WgXcQ'}"); const urlFija=w.eval('despUrl()');
+    restaurar();
+    return antes && /^https:\/\/www\.youtube-nocookie\.com\/embed\/videoseries\?list=PL0UyPY2z18p3nOmkatQTeC0huTOrwgZhh&autoplay=1/.test(f1)
+      && /^https:\/\/www\.youtube-nocookie\.com\/embed\/dQw4w9WgXcQ\?autoplay=1/.test(f2) && rp==='strict-origin-when-cross-origin' && cerrado
+      && urlLista.includes('playlist?list=PL0Uy') && urlFija==='https://www.youtube.com/watch?v=dQw4w9WgXcQ';
+  })());
+  ok('4.10: configuración v14: sin constNo y con avisos y despertar', (function(){
+    w.eval("cfg={startH:8,startM:0,freq:2,span:14,v:13,constNo:true}; migrarCfg();");
+    const r=w.eval('cfg.v')===14 && w.eval('cfg.constNo')===undefined && w.eval('cfg.avisos.max')===0 && w.eval('cfg.avisos.prio.join()')==='propio,dia,azar,patron' && w.eval('cfg.despertar.on')===false && w.eval('cfg.despertar.h')===420;
+    restaurar(); return r;
   })());
   let sinError=true; try{ w.nativeReschedule(); }catch(e){ sinError=false; }
   ok('nativeReschedule sin error', sinError);

@@ -390,3 +390,17 @@ button.hpart:focus-visible{ outline:2px solid var(--dorado); outline-offset:1px 
 .semfila{ display:flex; gap:10px; align-items:flex-start; padding:6px 0; border-bottom:1px solid rgba(138,127,110,.18); text-align:left }
 .semfila:last-child{ border-bottom:none }
 .semfila .hora{ flex:0 0 50px; white-space:nowrap; font-weight:700 }
+
+/* Materia: un cuadrado por función */
+.matgrid{ display:grid; grid-template-columns:repeat(2,1fr); gap:12px }
+.matcuadro{ display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; min-height:140px; padding:14px 10px;
+  border:1px solid var(--borde, rgba(0,0,0,.12)); border-radius:14px; background:var(--card, #fff); color:inherit; font:inherit; text-align:center; cursor:pointer }
+.matcuadro:active{ transform:scale(.98) }
+.matcuadro .matic{ font-size:2rem; line-height:1 }
+.matcuadro .muted{ font-size:.82rem; line-height:1.35; text-align:center }
+/* Límite de avisos: orden de prioridad */
+.avprio{ list-style:none; margin:0 0 6px; padding:0 }
+.avprio li{ display:flex; align-items:center; gap:8px; margin:0 0 6px }
+.avprio li span{ flex:1; font-weight:600; text-align:left }
+.stp.mini{ width:44px; height:34px; font-size:1rem }
+hr.sep{ border:0; border-top:1px solid rgba(0,0,0,.1); margin:16px 0 }

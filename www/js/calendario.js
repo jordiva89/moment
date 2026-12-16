@@ -84,7 +84,9 @@ function generarICS(){
   let primeraHora=null;
   for(let d=0; d<total; d++){
     const dstr=icsDia(d);
-    (getPlanFor(dstr)||[]).forEach(sl=>{
+    const planDia=getPlanFor(dstr)||[], silenciados=avisosSilenciados(planDia);
+    planDia.forEach((sl,i)=>{
+      if(silenciados.has(i)) return;       // límite de avisos por hora
       if(sl.dm==='d') return;   // el recuerdo de sí no se apunta: pilla desprevenido
       const p=byId(sl.pid); if(!p) return;
       if(primeraHora===null) primeraHora=sl.time;

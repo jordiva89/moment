@@ -5,6 +5,47 @@
    index.html carga en orden (ver la tabla en DOCUMENTACION-TECNICA.md). El orden
    solo importa para lo que se ejecuta al cargar; las funciones se llaman después. */
 
+/* ---- Rotación 4:1 del patrón estándar y del azar ----
+   Una práctica propuesta 4 veces se pausa por dentro hasta que todas las demás se hayan
+   propuesto al menos una vez; entonces el recuento vuelve a empezar. El recuento no es
+   un contador suelto: se rehace repasando el historial de lo propuesto cada día
+   (mpt_rot = {fecha: [pid…]}), así reconstruir un día no lo cuenta dos veces. */
+const ROT_TOPE=4, ROT_DIAS=90;
+let rotPausadasAhora=new Set();
+function rotHist(){ const h=LS.get('mpt_rot', {}); return (h && typeof h==='object' && !Array.isArray(h)) ? h : {}; }
+// Las que pueden salir solas: sin las de Físico ni las «a mano», sin las pausadas y, si la
+// persona reparte las constelaciones por franjas o por semana, sin ellas (van aparte)
+function rotUniverso(){
+  const sinConst=!!(cfg && anyConstFlag());
+  return ALL().filter(p=>propuestaAuto(p) && !paused.includes(p.id) && !(sinConst && esCatConst(p.cat))).map(p=>p.id);
+}
+function rotCuentas(dstr){
+  const h=rotHist(), uni=rotUniverso(); let cnt={};
+  Object.keys(h).filter(d=>d<dstr).sort().forEach(d=>{
+    (h[d]||[]).forEach(id=>{ cnt[id]=(cnt[id]||0)+1; });
+    if(uni.length && uni.every(id=>cnt[id]>=1)) cnt={};
+  });
+  return cnt;
+}
+function rotPausadasDe(dstr){
+  const c=rotCuentas(dstr);
+  return new Set(Object.keys(c).filter(id=>c[id]>=ROT_TOPE));
+}
+// Lo que se propuso de verdad ese día (sin los momentos propios, que no rotan, ni las
+// constelaciones «x por semana», que la persona fijó)
+function rotRegistrar(dstr, entries){
+  const h=rotHist();
+  h[dstr]=[...new Set(entries.filter(e=>e.pid && !e.ev && !e.dm && !e.fija).map(e=>e.pid))];
+  const c0=new Date(); c0.setDate(c0.getDate()-ROT_DIAS);
+  const corte=c0.getFullYear()+'-'+pad(c0.getMonth()+1)+'-'+pad(c0.getDate());
+  Object.keys(h).forEach(d=>{ if(d<corte) delete h[d]; });
+  LS.set('mpt_rot', h);
+}
+// Completa con las pausadas solo si no queda otra (p. ej. si casi todas están pausadas)
+function rotConRelleno(libres, pausadas, n){
+  return libres.length>=n ? libres : libres.concat(pausadas.slice(0, n-libres.length));
+}
+
 function pickPractices(n, exclude){
   // favoritas al día: las que el usuario definió con la barra (0..máximo de momentos).
   // Si pide más de las que tiene, los huecos se completan con propuestas aleatorias;
@@ -12,7 +53,7 @@ function pickPractices(n, exclude){
   const excl=new Set(exclude||[]);
   const favPool=favs.filter(id=>{
     if(!byId(id) || byId(id).fis || excl.has(id) || paused.includes(id)) return false;
-    if((cfg.constNo || anyConstFlag()) && esCatConst((byId(id)||{}).cat)) return false;
+    if(anyConstFlag() && esCatConst((byId(id)||{}).cat)) return false;
     return true;
   });
   const objetivo=Math.min(n, Math.max(0, (cfg && cfg.favPerDay!==undefined)?cfg.favPerDay:1));
@@ -25,11 +66,14 @@ function pickPractices(n, exclude){
     // las sesiones de Físico solo salen en sus días; «Inicio y cierre del día» y
     // «Cuerpo y temblor», solo cuando se eligen (ver CATS_A_MANO)
     if(!propuestaAuto(byId(id))) return false;
-    if((cfg.constNo || anyConstFlag()) && esCatConst((byId(id)||{}).cat)) return false;
+    if(anyConstFlag() && esCatConst((byId(id)||{}).cat)) return false;
     return true;
   });
   shuffle(rest);
-  while(chosen.length<n && rest.length) { const id=rest.pop(); chosen.push(id); excl.add(id); }
+  // rotación 4:1: las pausadas quedan al principio de la pila, que se vacía por el final
+  const enRota=rest.filter(id=>!rotPausadasAhora.has(id)), pausadas=rest.filter(id=>rotPausadasAhora.has(id));
+  const pila=pausadas.concat(enRota);   // se coge por el final: primero las que no están pausadas
+  while(chosen.length<n && pila.length) { const id=pila.pop(); chosen.push(id); excl.add(id); }
   shuffle(chosen);
   return placeVisualization(placeCategoryPrefs(placeConstellations(chosen)));
 }
@@ -92,7 +136,7 @@ function constSemActiva(){
 // Constelaciones de la semana que tocan en una fecha (AAAA-MM-DD): [{h, pid}] por hora.
 // pid null = al azar.
 function constSemanaDe(dstr){
-  if(!constSemActiva() || cfg.constNo) return [];
+  if(!constSemActiva()) return [];
   const [y,m,d]=dstr.split('-').map(Number), dia=new Date(y,m-1,d).getDay();
   return cfg.constSem.filas.filter(f=>f.d===dia).map(f=>({h:f.h, pid:f.pid||null})).sort((a,b)=>a.h-b.h);
 }
@@ -202,6 +246,7 @@ function horasExclusivas(dstr){
 // y las prácticas al azar. Con el patrón y el azar apagados, el día son solo los
 // momentos propios; si ese día no hay ninguno, queda vacío: es lo que se ha pedido.
 function buildDayEntries(dstr){
+  rotPausadasAhora=rotPausadasDe(dstr);
   const occ=eventOccurrences(dstr);
   const entries=[];
   // las horas donde un momento propio pidió quedarse solo pierden la propuesta del patrón
@@ -241,15 +286,36 @@ function buildDayEntries(dstr){
   }
   // Prácticas al azar: a horas que no pisan las anteriores y sin repetir ninguna
   if(!libre) azarEntradas(entries).forEach(e=>entries.push(e));
+  sinRepetidasDelDia(entries);
   // «Abrir y cerrar el día»: mañana, noche y, si se quiere, el recuerdo de sí. Lo ha
   // activado la persona, así que sale también los días libres (ver dia.js).
   diaEntradas(entries);
   entries.sort((a,b)=>a.time-b.time);
+  rotRegistrar(dstr, entries);
   return entries;
+}
+// Una misma práctica no sale dos veces en un día. Manda lo que la persona fijó (momentos
+// propios, constelación «x por semana»); de lo demás, la primera hora se queda y la
+// repetida se cambia por otra que no esté ya ese día, o se quita si no hay otra.
+function sinRepetidasDelDia(entries){
+  entries.sort((a,b)=>a.time-b.time);
+  const vistos=new Set();
+  entries.forEach(e=>{ if(e.pid && (e.ev || e.fija || e.dm)) vistos.add(e.pid); });
+  for(let k=0;k<entries.length;k++){
+    const e=entries[k];
+    if(!e.pid || e.ev || e.fija || e.dm) continue;
+    if(!vistos.has(e.pid)){ vistos.add(e.pid); continue; }
+    const libres=ALL().map(p=>p.id).filter(id=>!vistos.has(id) && !paused.includes(id) && propuestaAuto(byId(id)) && !(anyConstFlag() && esCatConst(byId(id).cat)));
+    const bien=libres.filter(id=>!rotPausadasAhora.has(id));
+    const pool=bien.length?bien:libres;
+    if(!pool.length){ entries.splice(k,1); k--; continue; }
+    e.pid=pool[Math.floor(Math.random()*pool.length)];
+    vistos.add(e.pid);
+  }
 }
 // Coloca una constelación al principio, al mediodía y/o al final del día según lo elegido
 function placeConstellations(ids){
-  if(cfg.constNo || !anyConstFlag() || !ids.length) return ids;
+  if(!anyConstFlag() || !ids.length) return ids;
   const n=ids.length, pos=new Set();
   if(cfg.constIni) pos.add(0);
   if(cfg.constMed) pos.add(Math.floor((n-1)/2));
@@ -278,7 +344,6 @@ function pickRandom(exclude){
   const pool=ALL().map(p=>p.id).filter(id=>{
     if(excl.has(id) || paused.includes(id)) return false;
     if(!propuestaAuto(byId(id))) return false;
-    if(cfg && cfg.constNo && esCatConst((byId(id)||{}).cat)) return false;
     return true;
   });
   return pool.length? pool[Math.floor(Math.random()*pool.length)] : null;

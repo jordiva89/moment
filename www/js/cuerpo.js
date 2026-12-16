@@ -128,7 +128,7 @@ function czSincronizar(){
   userEvents = userEvents.filter(e => !e.fis && !viejas.has(e.pid));
   favs = favs.filter(f => !viejas.has(f)); paused = paused.filter(f => !viejas.has(f));
   if (cuerpo.agenda) {
-    const base = Date.now(), cat = t('tab_body'), hoy = new Date();
+    const base = Date.now(), cat = t('cat_fisico'), hoy = new Date();
     const momento = (pid, k, wd, h) => {
       const e = sanearEvento({id: 'e' + base + 'f' + k, pid, time: h, rep: 'wdays', wd,
         startY: hoy.getFullYear(), startM: hoy.getMonth() + 1, startD: hoy.getDate()});
@@ -309,6 +309,7 @@ function renderCuerpo(){
   const sel = CUERPO_IDS.filter(id => cuerpo.sel.includes(id));
   const ids = sel.length ? ['mapa', 'zonas', 'plan'] : ['mapa', 'plan'];
   M.innerHTML = `
+    ${matVolver()}
     ${botonPlegarTodo('toggleAllCZ()', ids.every(id => czCollapsed[id]))}
     ${secCuerpo('mapa', t('cz_title'), `
       <p class="muted" style="margin:0 0 12px;line-height:1.55">${t('cz_intro')}</p>
