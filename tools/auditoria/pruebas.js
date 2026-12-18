@@ -1527,12 +1527,12 @@ mk(async (w,d)=>{
       && hb.includes(w.esc(es)) && ha.includes(w.esc(es));
     restaurar(); return r;
   })());
-  ok('4.10: «Elige cuándo te llega cada momento» propone antes de despertarse y antes de dormir, en la bienvenida y en Ajustes', (function(){
+  ok('4.16: «Elige cuándo te llega cada momento» propone antes de despertarse, un buen rato antes de dormir o justo antes de aparcar el móvil, en la bienvenida y en Ajustes; sin «una hora antes de dormir» en «Por la noche»', (function(){
     w.eval("ob.modo='patron'; ob.dia=true"); w.renderOnboarding('dia'); const hb=d.getElementById('main').innerHTML;
     w.eval("ob.dia=false"); w.renderOnboarding('modo');
     w.eval("cfg.dia=diaPorDefecto(); cfg.dia.on=true;"); w.eval('setCollapsed={}'); w.renderSet(); const ha=d.getElementById('main').innerHTML;
     const f=w.t('dia_cuando')+' '+w.t('dia_sug');
-    const r=hb.includes(f) && ha.includes(f) && /antes de despertarte y antes de irte a dormir/.test(f);
+    const r=hb.includes(f) && ha.includes(f) && /antes de despertarse y un buen rato antes de ir a dormir, o justo antes de aparcar el móvil hasta el día siguiente/.test(f) && !/una hora antes de dormir/.test(w.t('dia_n_hora'));
     restaurar(); return r;
   })());
   ok('4.10: el patrón y el azar no repiten práctica en un día ni proponen la de un momento propio', (function(){
