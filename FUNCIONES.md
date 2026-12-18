@@ -3,7 +3,7 @@
 Inventario completo de funciones, para tenerlo a la vista al escribir sobre la
 app, preparar la ficha de Google Play o explicársela a alguien.
 
-Versión 4.16 · 226 prácticas · español e inglés
+Versión 4.17 · 226 prácticas · español e inglés
 
 ---
 
@@ -235,16 +235,17 @@ Aquí está el control fino: cuando ya conoces las prácticas, montas tu día ex
   guarda nada: solo enlaza, y las páginas se abren fuera de la app.
 - **Plan semanal**, con la recomendación de Moment: fuerza al menos 2 días a la
   semana, con un buen calentamiento. Dos sistemas, que se pueden **elegir uno o los
-  dos a la vez** (para probar los dos unos días y luego quedarse con uno o con los dos):
-  - **Músculo a músculo:** de 2 a 4 días; cada zona sale dos días distintos.
+  dos a la vez** (para probar los dos unos días y luego quedarse con uno o con los dos).
+  Si se eligen los dos, **cada día lleva los dos**: no hay que decidir cuándo hacer cada uno.
+  - **Músculo a músculo:** cada zona sale dos días distintos.
   - **Programa de DAREBEE:** First 7 Days, Primer, Primer Plus, Foundation, Total
     Body o Primal Strength. Según las zonas
     elegidas, recomienda los retos de 30 días de DAREBEE para esa parte del cuerpo
     y, si son varias, los programas para todo el cuerpo.
-  - **Mismo horario en los dos:** se eligen los días de la semana en fichas y la hora,
-    **la misma todos los días** o **una para cada día**.
-- **Añadir a la agenda:** cada sesión se convierte en una práctica propia de la
-  categoría «Físico» y en un momento propio semanal. Cada cambio en la pestaña
+  - **Un solo horario para todo el plan:** de 2 a 4 días de la semana en fichas y la
+    hora, **la misma todos los días** o **una para cada día**.
+- **Añadir a la agenda:** cada sesión (cada día elegido) se convierte en una práctica
+  propia de la categoría «Físico» y en un momento propio semanal. Cada cambio en la pestaña
   actualiza la agenda. Esas prácticas no entran en el patrón ni en el azar.
 - **Apartados plegables**, como en Ajustes y El Noveno Camino: «Fortalece tu cuerpo»,
   «Tus zonas» y «Plan semanal» se pliegan y despliegan (▲/▼), con «Plegar todo» arriba
