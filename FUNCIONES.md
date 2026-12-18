@@ -3,7 +3,7 @@
 Inventario completo de funciones, para tenerlo a la vista al escribir sobre la
 app, preparar la ficha de Google Play o explicársela a alguien.
 
-Versión 4.17 · 226 prácticas · español e inglés
+Versión 4.18 · 226 prácticas · español e inglés
 
 ---
 
@@ -242,7 +242,7 @@ Aquí está el control fino: cuando ya conoces las prácticas, montas tu día ex
     Body o Primal Strength. Según las zonas
     elegidas, recomienda los retos de 30 días de DAREBEE para esa parte del cuerpo
     y, si son varias, los programas para todo el cuerpo.
-  - **Un solo horario para todo el plan:** de 2 a 4 días de la semana en fichas y la
+  - **Un solo horario para todo el plan:** de 1 a 7 días de la semana (también todos los días) en fichas y la
     hora, **la misma todos los días** o **una para cada día**.
 - **Añadir a la agenda:** cada sesión (cada día elegido) se convierte en una práctica
   propia de la categoría «Físico» y en un momento propio semanal. Cada cambio en la pestaña
