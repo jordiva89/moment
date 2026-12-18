@@ -52,11 +52,11 @@ const DB_RETO = {arriba:'upper+body', centro:'abs', abajo:'lower+body'};
 
 /* Estado (4.17, simplificado): zonas elegidas; qué entra en cada sesión (músculo a
    músculo con MuscleWiki, programa de DAREBEE, o los dos a la vez); el programa
-   elegido; y UN solo horario para todo el plan: de 2 a 4 días de la semana y la hora
+   elegido; y UN solo horario para todo el plan: de 1 a 7 días de la semana y la hora
    (la misma todos los días o una por día). Cada día elegido es una sesión que lleva
    todo lo elegido. Días: 0 = domingo … 6 = sábado (como en los momentos propios). */
 const WD_DEF = {2:[1,4], 3:[1,3,5], 4:[1,2,4,5]};
-const DIAS_MIN = 2, DIAS_MAX = 4;
+const DIAS_MIN = 1, DIAS_MAX = 7;   // de 1 día a todos los días: lo decide la persona
 const ordenSemana = ds => ds.slice().sort((a, b) => ((a + 6) % 7) - ((b + 6) % 7));   // lunes primero
 function sanearHorario(x){
   const o = (x && typeof x === 'object') ? x : {};
@@ -123,10 +123,9 @@ const czMin = v => { const m = /^(\d{1,2}):(\d{2})$/.exec(v || ''); return m ? (
 function czHDia(d){
   const hz = cuerpo.hor, i = hz.dias.indexOf(d);
   if (i >= 0) {
-    if (hz.dias.length <= DIAS_MIN) { toast(t('cz_dias_rango')); return; }
+    if (hz.dias.length <= DIAS_MIN) return;       // siempre queda al menos un día
     hz.dias.splice(i, 1);
   } else {
-    if (hz.dias.length >= DIAS_MAX) { toast(t('cz_dias_rango')); return; }
     hz.dias.push(d); hz.horas[d] = hz.h;
   }
   hz.dias = ordenSemana(hz.dias); czCambio();
@@ -148,7 +147,7 @@ function czAgenda(on){
 
 /* Plan músculo a músculo: cada zona elegida sale DOS días por semana, en días
    distintos, intercalando las regiones (arriba, abajo, centro) para que cada
-   sesión quede equilibrada. */
+   sesión quede equilibrada. Ningún día queda sin zonas. */
 function planCuerpo(sel, dias){
   const orden = [];
   const porReg = ['arriba', 'abajo', 'centro'].map(r => CUERPO_IDS.filter(id => sel.includes(id) && zonaDe(id).reg === r));
@@ -159,6 +158,11 @@ function planCuerpo(sel, dias){
     const d1 = k % dias, d2 = (k + salto) % dias;
     plan[d1].push(id);
     if (d2 !== d1) plan[d2].push(id);
+  });
+  // Con muchos días y pocas zonas, el día que quedaría vacío recibe la zona que menos ha salido
+  const usos = id => plan.filter(d => d.includes(id)).length;
+  if (orden.length) plan.forEach(d => {
+    if (!d.length) d.push(orden.slice().sort((a, b) => usos(a) - usos(b))[0]);
   });
   return plan.map(d => CUERPO_IDS.filter(id => d.includes(id)));
 }

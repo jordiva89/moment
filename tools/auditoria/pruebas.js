@@ -216,12 +216,12 @@ mk(async (w,d)=>{
     return sinCaja && iFav>=0 && iBib>=0 && iFav<iBib;
   })());
   // Pestaña Cuerpo (3.99): zonas, enlaces, plan y saneado
-  ok('físico: el saneado solo deja zonas conocidas, sistemas y un horario válido (2–4 días)', (function(){
+  ok('físico: el saneado solo deja zonas conocidas, sistemas y un horario válido (de 1 a 7 días)', (function(){
     const o=w.sanearCuerpo({sel:['pecho','inventada','pecho','<img>'], usa:{mw:false,db:false}, prog:'nada', hor:{dias:[9,9,1,3,5,6,0],h:-3,misma:'x'}, agenda:'sí'});
     const u=w.sanearCuerpo({hor:{dias:[2]}});
     return JSON.stringify(o.sel)==='["pecho"]' && o.usa.mw===true && o.usa.db===false && o.prog==='primer-program'
-      && o.hor.dias.length===4 && o.hor.dias.join()==='1,3,5,6' && o.hor.h===1080 && o.hor.misma===true && o.agenda===false
-      && u.hor.dias.join()==='1,3,5';
+      && o.hor.dias.join()==='1,3,5,6,0' && o.hor.h===1080 && o.hor.misma===true && o.agenda===false
+      && u.hor.dias.join()==='2' && w.sanearCuerpo({hor:{dias:[]}}).hor.dias.join()==='1,3,5';
   })());
   ok('físico: los guardados de la 4.14 y de la 4.15 se convierten al horario único', (function(){
     const z=w.sanearCuerpo({sel:['pecho'],modo:'zonas',dias:2,ses:[{wd:1,h:1080},{wd:4,h:1110}],prog:'total-body',pwd:[2,4],ph:600});
@@ -234,7 +234,9 @@ mk(async (w,d)=>{
   ok('físico: el plan pone cada zona dos días distintos', [2,3,4].every(d=>{
     const ids=w.eval('CUERPO_IDS'), plan=w.planCuerpo(ids, d);
     return plan.length===d && ids.every(id=>plan.filter(dia=>dia.includes(id)).length===2);
-  }) && w.planCuerpo(['pecho'],3).flat().length===2);
+  }) && w.planCuerpo(['pecho'],3).flat().length===3);
+  ok('físico: con cualquier número de días (1 a 7) ningún día queda sin zonas y cada zona sale al menos una vez', [1,2,3,4,5,6,7].every(n=>
+    [['pecho'],['pecho','gluteos'],['pecho','gluteos','abdominales']].every(z=>{ const pl=w.planCuerpo(z,n); return pl.length===n && pl.every(d=>d.length>0) && z.every(id=>pl.some(d=>d.includes(id))); })));
   ok('físico: la pestaña enlaza ejercicios, movilidad y DAREBEE, con el aviso y sin la OMS', (function(){
     const antes=w.eval('JSON.stringify(cuerpo)');
     w.eval("cuerpo=sanearCuerpo({sel:['pecho','gemelos']})"); w.gotoTab('body'); w.matAbrir('cuerpo');
@@ -1844,10 +1846,10 @@ mk(async (w,d)=>{
       && main().querySelectorAll('.czdia').length===3 && [...main().querySelectorAll('.czdia')].every(x=>x.querySelector('ul') && /DAREBEE/.test(x.textContent))
       && main().innerHTML.includes(w.t('cz_usa_help'));
     w.czUsa('mw'); w.czUsa('db'); const siempreUno=usa()==='{"mw":false,"db":true}'; w.czUsa('mw');
-    // un solo horario: de 2 a 4 días, misma hora o una por día
-    w.czHDia(2); const cuatro=w.eval('cuerpo.hor.dias').join()==='1,2,3,5';
-    w.czHDia(4); const tope=w.eval('cuerpo.hor.dias.length')===4;
-    w.czHDia(3); w.czHDia(5); w.czHDia(2); const min2=w.eval('cuerpo.hor.dias').join()==='1,2';
+    // un solo horario: de 1 a 7 días, misma hora o una por día
+    [2,4,6,0].forEach(x=>w.czHDia(x)); const todos=w.eval('cuerpo.hor.dias').join()==='1,2,3,4,5,6,0' || w.eval('cuerpo.hor.dias.length')===7;
+    [2,3,4,5,6,0,1].forEach(x=>w.czHDia(x)); const min1=w.eval('cuerpo.hor.dias').join()==='1';
+    w.czHDia(2); const dosDias=w.eval('cuerpo.hor.dias').join()==='1,2';
     w.czHHora('07:30'); const misma=w.eval('cuerpo.hor.misma')===true && w.eval('cuerpo.hor.h')===450;
     w.czHMisma(false); w.czHHoraDia(2,'19:00'); const porDia=w.eval('cuerpo.hor.horas[1]')===450 && w.eval('cuerpo.hor.horas[2]')===1140;
     w.czAgenda(true);
@@ -1857,7 +1859,7 @@ mk(async (w,d)=>{
     w.czAgenda(false);
     const limpio=!w.eval('userLib.some(p=>p.fis)') && !w.eval('userEvents.some(e=>e.fis)');
     w.eval('cuerpo=sanearCuerpo('+antes+'); guardarCuerpo()'); w.gotoTab('home');
-    return solo && dos && siempreUno && cuatro && tope && min2 && misma && porDia && agenda && limpio;
+    return solo && dos && siempreUno && todos && min1 && dosDias && misma && porDia && agenda && limpio;
   })());
   let sinError=true; try{ w.nativeReschedule(); }catch(e){ sinError=false; }
   ok('nativeReschedule sin error', sinError);
