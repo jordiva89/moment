@@ -50,23 +50,44 @@ const DB_PROG_IDS = DB_PROGRAMAS.map(p => p.id);
 // Retos de 30 días de DAREBEE por objetivo (zona del cuerpo)
 const DB_RETO = {arriba:'upper+body', centro:'abs', abajo:'lower+body'};
 
-/* Estado: zonas elegidas, modo del plan, sesiones (día de la semana y hora) del
-   plan músculo a músculo, programa elegido con sus días y hora, y si está en la
-   Agenda. Días: 0 = domingo … 6 = sábado (como en los momentos propios). */
+/* Estado: zonas elegidas, qué sistemas entran en el plan (músculo a músculo con
+   MuscleWiki, programa de DAREBEE, o los dos a la vez) y, para cada sistema, su
+   horario: los días de la semana y la hora (la misma todos los días o una por
+   día). El horario funciona igual en los dos. Días: 0 = domingo … 6 = sábado
+   (como en los momentos propios). Si el plan está en la Agenda, se guarda en agenda. */
 const WD_DEF = {2:[1,4], 3:[1,3,5], 4:[1,2,4,5]};
+const MW_DIAS = [2, 4];     // músculo a músculo: de 2 a 4 días por semana
+const DB_DIAS = [1, 7];     // programa de DAREBEE: de 1 a 7
+const ordenSemana = ds => ds.slice().sort((a, b) => ((a + 6) % 7) - ((b + 6) % 7));   // lunes primero
+function sanearHorario(x, def, min, max){
+  const o = (x && typeof x === 'object') ? x : {};
+  const hora = h => (Number.isInteger(h) && h >= 0 && h < 1440) ? h : null;
+  let dias = [...new Set((Array.isArray(o.dias) ? o.dias : []).filter(d => Number.isInteger(d) && d >= 0 && d <= 6))];
+  if (dias.length < min) dias = def.slice();
+  dias = ordenSemana(dias).slice(0, max);
+  const h = hora(o.h) === null ? 18 * 60 : o.h;
+  const horas = {};
+  dias.forEach(d => { const v = hora(o.horas && o.horas[d]); horas[d] = v === null ? h : v; });
+  return { dias, misma: o.misma !== false, h, horas };
+}
 function sanearCuerpo(x){
   const o = (x && typeof x === 'object') ? x : {};
   const sel = Array.isArray(o.sel) ? o.sel.filter((id, i, a) => CUERPO_IDS.includes(id) && a.indexOf(id) === i) : [];
-  const dias = [2, 3, 4].includes(o.dias) ? o.dias : 3;
-  const hora = h => (Number.isInteger(h) && h >= 0 && h < 1440) ? h : 18 * 60;
-  const ses = WD_DEF[dias].map((wd, i) => {
-    const s = Array.isArray(o.ses) ? o.ses[i] : null;
-    return { wd: (s && Number.isInteger(s.wd) && s.wd >= 0 && s.wd <= 6) ? s.wd : wd, h: hora(s && s.h) };
-  });
-  const pwd = Array.isArray(o.pwd) ? [...new Set(o.pwd.filter(d => Number.isInteger(d) && d >= 0 && d <= 6))].sort() : [1, 3, 5];
-  return { sel, dias, ses, modo: o.modo === 'prog' ? 'prog' : 'zonas',
-           prog: DB_PROG_IDS.includes(o.prog) ? o.prog : 'primer-program',
-           pwd: pwd.length ? pwd : [1, 3, 5], ph: hora(o.ph), agenda: o.agenda === true };
+  // Formato de la 4.14 y anteriores: modo, n.º de días, sesiones {wd,h}, pwd, ph y prog
+  let mw = o.mw, db = o.db;
+  if (!mw) {
+    const ses = Array.isArray(o.ses) ? o.ses.filter(v => v && Number.isInteger(v.wd)) : [];
+    mw = ses.length
+      ? { dias: ses.map(v => v.wd), horas: Object.fromEntries(ses.map(v => [v.wd, v.h])), h: ses[0].h, misma: new Set(ses.map(v => v.h)).size <= 1 }
+      : { dias: WD_DEF[[2, 3, 4].includes(o.dias) ? o.dias : 3] };
+  }
+  if (!db) db = { dias: o.pwd, h: o.ph, misma: true, prog: o.prog };
+  const u = (o.usa && typeof o.usa === 'object') ? o.usa : { mw: o.modo !== 'prog', db: o.modo === 'prog' };
+  const usa = { mw: u.mw === true, db: u.db === true };
+  if (!usa.mw && !usa.db) usa.mw = true;
+  const dbH = sanearHorario(db, [1, 3, 5], DB_DIAS[0], DB_DIAS[1]);
+  dbH.prog = DB_PROG_IDS.includes(db && db.prog) ? db.prog : 'primer-program';
+  return { sel, usa, mw: sanearHorario(mw, [1, 3, 5], MW_DIAS[0], MW_DIAS[1]), db: dbH, agenda: o.agenda === true };
 }
 let cuerpo = sanearCuerpo(LS.get('mpt_cuerpo', null));
 function guardarCuerpo(){ LS.set('mpt_cuerpo', cuerpo); }
@@ -89,13 +110,36 @@ function czToggle(id){
   czCambio();
 }
 function czTodo(on){ cuerpo.sel = on ? CUERPO_IDS.slice() : []; czCambio(); }
-function czDias(n){ cuerpo.dias = n; cuerpo.ses = []; cuerpo = sanearCuerpo(cuerpo); czCambio(); }
-function czModo(m){ cuerpo.modo = m === 'prog' ? 'prog' : 'zonas'; czCambio(); }
-function czSesDia(i, wd){ if (cuerpo.ses[i]) cuerpo.ses[i].wd = +wd; czCambio(); }
-function czSesHora(i, v){ const m = /^(\d{1,2}):(\d{2})$/.exec(v || ''); if (m && cuerpo.ses[i]) { cuerpo.ses[i].h = (+m[1]) * 60 + (+m[2]); czCambio(); } }
-function czProg(id){ if (DB_PROG_IDS.includes(id)) { cuerpo.prog = id; czCambio(); } }
-function czPDia(d){ const i = cuerpo.pwd.indexOf(d); if (i >= 0) { if (cuerpo.pwd.length > 1) cuerpo.pwd.splice(i, 1); } else cuerpo.pwd.push(d); cuerpo.pwd.sort(); czCambio(); }
-function czPHora(v){ const m = /^(\d{1,2}):(\d{2})$/.exec(v || ''); if (m) { cuerpo.ph = (+m[1]) * 60 + (+m[2]); czCambio(); } }
+// Qué sistemas entran en el plan: uno o los dos (siempre queda al menos uno)
+function czUsa(sis){
+  const u = Object.assign({}, cuerpo.usa); u[sis] = !u[sis];
+  if (!u.mw && !u.db) return;
+  cuerpo.usa = u; czCambio();
+}
+function czProg(id){ if (DB_PROG_IDS.includes(id)) { cuerpo.db.prog = id; czCambio(); } }
+// Horario de cada sistema (sis = 'mw' | 'db'): mismos manejadores para los dos
+const czHor = sis => sis === 'db' ? cuerpo.db : cuerpo.mw;
+const czRango = sis => sis === 'db' ? DB_DIAS : MW_DIAS;
+const czMin = v => { const m = /^(\d{1,2}):(\d{2})$/.exec(v || ''); return m ? (+m[1]) * 60 + (+m[2]) : null; };
+function czHDia(sis, d){
+  const hz = czHor(sis), [min, max] = czRango(sis), i = hz.dias.indexOf(d);
+  if (i >= 0) {
+    if (hz.dias.length <= min) { if (min > 1) toast(t('cz_mw_rango')); return; }
+    hz.dias.splice(i, 1);
+  } else {
+    if (hz.dias.length >= max) { toast(t('cz_mw_rango')); return; }
+    hz.dias.push(d); hz.horas[d] = hz.h;
+  }
+  hz.dias = ordenSemana(hz.dias); czCambio();
+}
+function czHMisma(sis, on){
+  const hz = czHor(sis);
+  if (on) hz.h = hz.horas[hz.dias[0]]; else hz.dias.forEach(d => { hz.horas[d] = hz.h; });
+  hz.misma = !!on; czCambio();
+}
+function czHHora(sis, v){ const m = czMin(v); if (m !== null) { czHor(sis).h = m; czCambio(); } }
+function czHHoraDia(sis, d, v){ const m = czMin(v), hz = czHor(sis); if (m !== null && hz.dias.includes(d)) { hz.horas[d] = m; czCambio(); } }
+const czHoraDe = (hz, d) => hz.misma ? hz.h : hz.horas[d];
 function czAgenda(on){
   cuerpo.agenda = !!on; guardarCuerpo(); czSincronizar(); conservarPos(renderCuerpo);
   toast(t(on ? 'cz_ag_added' : 'cz_ag_removed'));
@@ -135,17 +179,24 @@ function czSincronizar(){
       if (e) e.fis = true;
       return e;
     };
-    if (cuerpo.modo === 'prog') {
-      const pr = DB_PROGRAMAS.find(p => p.id === cuerpo.prog);
-      const p = {id: 'u' + base + 'f0', cat, fis: true, title: t('cz_ses_prog').replace('{p}', t(pr.k)),
+    // Programa de DAREBEE: una práctica con su enlace; un momento con todos los días
+    // (misma hora) o uno por día (cada día a su hora)
+    if (cuerpo.usa.db) {
+      const hz = cuerpo.db, pr = DB_PROGRAMAS.find(x => x.id === hz.prog);
+      const p = {id: 'u' + base + 'fp', cat, fis: true, title: t('cz_ses_prog').replace('{p}', t(pr.k)),
         text: t('cz_ses_prog_txt'), link: urlPrograma(pr.id)};
-      userLib.push(p); userEvents.push(momento(p.id, 0, cuerpo.pwd.slice(), cuerpo.ph));
-    } else if (cuerpo.sel.length) {
-      planCuerpo(cuerpo.sel, cuerpo.dias).forEach((zonas, i) => {
-        const s = cuerpo.ses[i];
+      userLib.push(p);
+      if (hz.misma) userEvents.push(momento(p.id, 'p', hz.dias.slice(), hz.h));
+      else hz.dias.forEach((d, i) => userEvents.push(momento(p.id, 'p' + i, [d], hz.horas[d])));
+    }
+    // Músculo a músculo: una sesión por día elegido, con las zonas repartidas
+    if (cuerpo.usa.mw && cuerpo.sel.length) {
+      const hz = cuerpo.mw;
+      planCuerpo(cuerpo.sel, hz.dias.length).forEach((zonas, i) => {
+        const d = hz.dias[i];
         const p = {id: 'u' + base + 'f' + i, cat, fis: true, title: t('cz_ses_title').replace('{n}', i + 1),
           text: t('cz_ses_txt').replace('{z}', zonas.map(id => t('cz_' + id)).join(', ')), link: urlDarebee(DB_CALENTAR)};
-        userLib.push(p); userEvents.push(momento(p.id, i, [s.wd], s.h));
+        userLib.push(p); userEvents.push(momento(p.id, i, [d], czHoraDe(hz, d)));
       });
     }
     userEvents = userEvents.filter(Boolean);
@@ -232,9 +283,6 @@ function fichaZona(id){
   </div>`;
 }
 const fmtHora = m => pad(Math.floor(m / 60)) + ':' + pad(m % 60);
-function selDia(val, onchange){
-  return `<select onchange="${onchange}">${[1, 2, 3, 4, 5, 6, 0].map(d => `<option value="${d}" ${d === val ? 'selected' : ''}>${esc(nombreDia(d))}</option>`).join('')}</select>`;
-}
 function botonesAgenda(puede){
   if (!puede) return '';
   return cuerpo.agenda
@@ -244,23 +292,35 @@ function botonesAgenda(puede){
 // Regiones de las zonas elegidas, para recomendar retos y programas
 function regionesSel(){ return ['arriba', 'centro', 'abajo'].filter(r => cuerpo.sel.some(id => zonaDe(id).reg === r)); }
 
+// Horario de un sistema: días en fichas y hora (la misma todos los días o una por día).
+// Es el mismo para músculo a músculo y para el programa de DAREBEE.
+function horarioHTML(sis){
+  const hz = czHor(sis);
+  const fichas = [1, 2, 3, 4, 5, 6, 0].map(d => `<button type="button" class="czchip${hz.dias.includes(d) ? ' on' : ''}"
+    aria-pressed="${hz.dias.includes(d)}" onclick="czHDia('${sis}',${d})">${esc(nombreDia(d).slice(0, 3))}</button>`).join('');
+  const una = hz.dias.length > 1;
+  const horas = (hz.misma || !una)
+    ? `<label class="fld" style="margin-top:10px">${t('cz_time')}</label>
+       <input type="time" value="${fmtHora(hz.misma ? hz.h : hz.horas[hz.dias[0]])}" onchange="czHHora('${sis}',this.value)" style="margin-bottom:8px">`
+    : hz.dias.map(d => `<div class="czdia-h"><h3>${esc(nombreDia(d))}</h3>
+        <input type="time" value="${fmtHora(hz.horas[d])}" aria-label="${esc(nombreDia(d) + ' · ' + t('cz_time'))}" onchange="czHHoraDia('${sis}',${d},this.value)"></div>`).join('');
+  return `<p class="muted" style="margin:12px 0 6px">${t('cz_prog_days')}</p>
+    <div class="czwd">${fichas}</div>
+    ${una ? `<label class="chkrow" style="margin:10px 0 0"><input type="checkbox" ${hz.misma ? 'checked' : ''} onchange="czHMisma('${sis}',this.checked)"> <span>${t('cz_misma')}</span></label>` : ''}
+    ${horas}`;
+}
 function planZonasHTML(sel){
   if (!sel.length) return `<p class="muted">${t('cz_plan_nozones')}</p>`;
-  const plan = planCuerpo(sel, cuerpo.dias);
-  return `<div class="row" role="group" aria-label="${esc(t('cz_days'))}" style="margin-bottom:12px">
-      ${[2, 3, 4].map(n => `<button class="btn ${cuerpo.dias === n ? 'primary' : 'ghost'}" style="flex:1"
-        aria-pressed="${cuerpo.dias === n}" onclick="czDias(${n})">${t('cz_days_n').replace('{n}', n)}</button>`).join('')}
-    </div>
-    ${plan.map((d, i) => `<div class="czdia">
+  const hz = cuerpo.mw, plan = planCuerpo(sel, hz.dias.length);
+  return `${horarioHTML('mw')}
+    <div style="margin-top:12px">${plan.map((d, i) => `<div class="czdia">
       <div class="czdia-h"><h3>${t('cz_day').replace('{n}', i + 1)}</h3>
-        ${selDia(cuerpo.ses[i].wd, `czSesDia(${i},this.value)`)}
-        <input type="time" value="${fmtHora(cuerpo.ses[i].h)}" aria-label="${esc(t('cz_time'))}" onchange="czSesHora(${i},this.value)"></div>
+        <span class="muted">${esc(nombreDia(hz.dias[i]))} · ${fmtHora(czHoraDe(hz, hz.dias[i]))}</span></div>
       <p class="czdia-l">${enlaceExt(urlDarebee(DB_CALENTAR), t('cz_warm'))}</p>
       <ul>${d.map(id => `<li>${esc(t('cz_' + id))} · ${enlaceExt(urlMuscleWiki(zonaDe(id)), t('cz_mw_short'))}</li>`).join('')}</ul>
       <p class="czdia-l">${enlaceExt(urlDarebee(DB_CALMA), t('cz_cool'))}</p>
-    </div>`).join('')}
-    <p class="muted" style="margin:6px 0 12px;font-size:.86rem">${t('cz_plan_rest')}</p>
-    ${botonesAgenda(true)}`;
+    </div>`).join('')}</div>
+    <p class="muted" style="margin:6px 0 0;font-size:.86rem">${t('cz_plan_rest')}</p>`;
 }
 function planProgHTML(){
   const regs = regionesSel();
@@ -271,16 +331,12 @@ function planProgHTML(){
       </ul>` : ''}
     <p class="muted" style="margin:10px 0 6px">${t('cz_prog_pick')}</p>
     <div class="czprogs" role="radiogroup">
-      ${DB_PROGRAMAS.map(p => `<div class="czprogfila${cuerpo.prog === p.id ? ' on' : ''}">
-        <button type="button" role="radio" aria-checked="${cuerpo.prog === p.id}" class="czradio" onclick="czProg('${p.id}')">${cuerpo.prog === p.id ? '◉' : '○'} ${esc(t(p.k))}</button>
+      ${DB_PROGRAMAS.map(p => `<div class="czprogfila${cuerpo.db.prog === p.id ? ' on' : ''}">
+        <button type="button" role="radio" aria-checked="${cuerpo.db.prog === p.id}" class="czradio" onclick="czProg('${p.id}')">${cuerpo.db.prog === p.id ? '◉' : '○'} ${esc(t(p.k))}</button>
         ${enlaceExt(urlPrograma(p.id), t('cz_see'))}
       </div>`).join('')}
     </div>
-    <p class="muted" style="margin:12px 0 6px">${t('cz_prog_days')}</p>
-    <div class="czwd">${[1, 2, 3, 4, 5, 6, 0].map(d => `<button type="button" class="czchip${cuerpo.pwd.includes(d) ? ' on' : ''}" aria-pressed="${cuerpo.pwd.includes(d)}" onclick="czPDia(${d})">${esc(nombreDia(d).slice(0, 3))}</button>`).join('')}</div>
-    <label class="fld" style="margin-top:10px">${t('cz_time')}</label>
-    <input type="time" value="${fmtHora(cuerpo.ph)}" onchange="czPHora(this.value)" style="margin-bottom:12px">
-    ${botonesAgenda(true)}`;
+    ${horarioHTML('db')}`;
 }
 
 // Apartados plegables de Físico: mismo patrón que Ajustes y El Noveno Camino
@@ -309,8 +365,7 @@ function renderCuerpo(){
   const sel = CUERPO_IDS.filter(id => cuerpo.sel.includes(id));
   const ids = sel.length ? ['mapa', 'zonas', 'plan'] : ['mapa', 'plan'];
   M.innerHTML = `
-    ${matVolver()}
-    ${botonPlegarTodo('toggleAllCZ()', ids.every(id => czCollapsed[id]))}
+    ${matCabecera('toggleAllCZ()', ids.every(id => czCollapsed[id]))}
     ${secCuerpo('mapa', t('cz_title'), `
       <p class="muted" style="margin:0 0 12px;line-height:1.55">${t('cz_intro')}</p>
       <div class="czmapa">${mapaCuerpoSVG('cz_front', CUERPO_DELANTE)}${mapaCuerpoSVG('cz_back', CUERPO_DETRAS)}</div>
@@ -325,11 +380,14 @@ function renderCuerpo(){
       ${sel.map(fichaZona).join('')}`) : ''}
     ${secCuerpo('plan', t('cz_plan'), `
       <p class="muted" style="margin:0 0 10px;line-height:1.55">${t('cz_plan_help')}</p>
+      <p class="muted" style="margin:0 0 10px;line-height:1.55">${t('cz_usa_help')}</p>
       <div class="row" role="group" style="margin-bottom:12px">
-        <button class="btn ${cuerpo.modo === 'zonas' ? 'primary' : 'ghost'}" style="flex:1" aria-pressed="${cuerpo.modo === 'zonas'}" onclick="czModo('zonas')">${t('cz_mode_z')}</button>
-        <button class="btn ${cuerpo.modo === 'prog' ? 'primary' : 'ghost'}" style="flex:1" aria-pressed="${cuerpo.modo === 'prog'}" onclick="czModo('prog')">${t('cz_mode_p')}</button>
+        <button class="btn ${cuerpo.usa.mw ? 'primary' : 'ghost'}" style="flex:1" aria-pressed="${cuerpo.usa.mw}" onclick="czUsa('mw')">${t('cz_mode_z')}</button>
+        <button class="btn ${cuerpo.usa.db ? 'primary' : 'ghost'}" style="flex:1" aria-pressed="${cuerpo.usa.db}" onclick="czUsa('db')">${t('cz_mode_p')}</button>
       </div>
-      ${cuerpo.modo === 'prog' ? planProgHTML() : planZonasHTML(sel)}`)}
+      ${cuerpo.usa.mw ? `<div class="czsis"><h3>${t('cz_mode_z')}</h3>${planZonasHTML(sel)}</div>` : ''}
+      ${cuerpo.usa.db ? `<div class="czsis"><h3>${t('cz_mode_p')}</h3>${planProgHTML()}</div>` : ''}
+      ${botonesAgenda(cuerpo.usa.db || (cuerpo.usa.mw && sel.length > 0))}`)}
     <div class="card">
       <p style="margin:0 0 10px;line-height:1.55"><b>${t('legal_cuerpo_t')}</b> ${t('legal_cuerpo')}</p>
       <p class="muted" style="margin:0;font-size:.86rem;line-height:1.5">${t('cz_credits')}</p>

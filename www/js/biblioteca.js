@@ -92,8 +92,8 @@ function ditem(p, setName, rerender, o={}){
       ${hechaAhoraBtn(p.id,after,true)}
       <button class="btn small ghost block" onclick="crearMomentoDe('${p.id}')">${t('mk_moment_btn')}</button>
       ${esUserPractice(p.id)?`<div class="row" style="margin-top:8px">
-        <button class="btn small ghost" style="flex:1" onclick="openAddForm(null,'${p.id}')">${t('lib_edit_own')}</button>
-        <button class="btn small terra" style="flex:1" onclick="delUser('${p.id}')">${t('lib_del_own')}</button>
+        <button class="btn small ghost" style="flex:1" onclick="openAddForm(null,'${p.id}')"><span aria-hidden="true">✏️</span> ${t('lib_edit_own')}</button>
+        <button class="btn small terra" style="flex:1" onclick="delUser('${p.id}')"><span aria-hidden="true">🗑️</span> ${t('lib_del_own')}</button>
       </div>`:''}
       ${o.extra||''}
     </div>`:''}
@@ -302,7 +302,7 @@ function openAddForm(selCat, editId){
       <button class="btn primary" style="flex:1" onclick="saveUserPractice()">${t(ed?'na_save_edit':'na_save')}</button>
       <button class="btn ghost" style="flex:1" onclick="closeModal()">${t('na_cancel')}</button>
     </div>
-    ${ed?'':`<p class="muted" style="margin-top:6px">${t('na_email_note').replace('{e}',METRICS_EMAIL)}</p>`}`;
+    ${ed?'':`<p class="muted" style="margin-top:6px">${t('na_email_note')}</p>`}`;
   openModal(true);
   if(_evAdj.actual) evAdjPintar();
 }
@@ -347,10 +347,31 @@ function saveUserPractice(enviar){
   if(l) p.link=enlaceSeguro(l);
   evAdjAplicar(p);
   userLib.push(p); LS.set('mpt_userlib', userLib); libCacheDirty();
-  closeModal(); renderLib(); toast(t('ts_added_sent'));
+  closeModal(); renderLib(); toast(t('ts_added'));
+  // Antes de abrir el correo se pregunta: compartir es una decisión de la persona
+  _pendienteCompartir={titulo, c, x, l};
+  preguntarCompartir();
+}
+/* Pregunta tras crear una práctica nueva: ¿compartirla con la comunidad? Cerrar
+   la ventana (o «Ahora no») deja la práctica guardada, sin enviar nada. */
+let _pendienteCompartir=null;
+function preguntarCompartir(){
+  if(!_pendienteCompartir) return;
+  document.getElementById('modalContent').innerHTML=`
+    <h2>🤝 ${t('na_share_t')}</h2>
+    <p style="line-height:1.55">${esc(t('na_share_q').replace('{e}',METRICS_EMAIL))}</p>
+    <div class="row" style="margin-top:16px">
+      <button class="btn primary" style="flex:1" onclick="compartirPracticaCreada()">${t('na_share_yes')}</button>
+      <button class="btn ghost" style="flex:1" onclick="_pendienteCompartir=null;closeModal()">${t('na_share_no')}</button>
+    </div>`;
+  openModal(false);
+}
+function compartirPracticaCreada(){
+  const d=_pendienteCompartir; _pendienteCompartir=null; closeModal();
+  if(!d) return;
   const body=t('sh_prop_intro')+'\n\n'
-    +t('fmt_title')+titulo+'\n'+t('fmt_cat')+c+'\n\n'+t('fmt_text')+'\n'+(x||'—')+'\n\n'+t('fmt_link')+(l||'—');
-  location.href='mailto:'+METRICS_EMAIL+'?subject='+encodeURIComponent(t('sh_prop_subject')+titulo)+'&body='+encodeURIComponent(body);
+    +t('fmt_title')+d.titulo+'\n'+t('fmt_cat')+d.c+'\n\n'+t('fmt_text')+'\n'+(d.x||'—')+'\n\n'+t('fmt_link')+(d.l||'—');
+  location.href='mailto:'+METRICS_EMAIL+'?subject='+encodeURIComponent(t('sh_prop_subject')+d.titulo)+'&body='+encodeURIComponent(body);
 }
 function delUser(id){
   const borrada=userLib.find(p=>p.id===id);

@@ -93,19 +93,37 @@ function nocheCiencia(){
     <ol class="muted" style="margin:0;padding-left:20px;font-size:.85rem;line-height:1.5">${NOCHE_REFS.map(r=>`<li>${esc(r.c)} <a class="plink" href="https://doi.org/${esc(r.doi)}" target="_blank" rel="noopener noreferrer">doi:${esc(r.doi)}&nbsp;↗</a></li>`).join('')}</ol>
   </details>`;
 }
+/* Apartados plegables, igual que en Cuerpo físico: cabecera con ▲/▼, «Plegar todo» arriba
+   y «▲ Plegar» al final de cada apartado. El estado vive solo mientras la app está abierta. */
+let nocCollapsed={};
+const NOC_IDS=['pasos','ayudas'];
+function nocPlegar(id){ nocCollapsed[id]=!nocCollapsed[id]; renderMateria(); verCaja("[data-noc='"+id+"']"); }
+function nocTodoPlegado(){ return NOC_IDS.every(id=>nocCollapsed[id]); }
+function toggleAllNoc(){
+  const todo=nocTodoPlegado();
+  NOC_IDS.forEach(id=>nocCollapsed[id]=!todo);
+  renderMateria();
+}
+function secNoche(id,titulo,cuerpoHTML){
+  const abierta=!nocCollapsed[id];
+  return `<div class="card" data-noc="${id}">
+    <h2 role="button" tabindex="0" aria-expanded="${abierta}" onclick="nocPlegar('${id}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();nocPlegar('${id}')}" style="cursor:pointer;margin:0">${titulo} <span class="muted" aria-hidden="true">${abierta?'▲':'▼'}</span></h2>
+    <div class="nocbody" style="${abierta?'margin-top:10px':'display:none'}">
+      ${cuerpoHTML}
+      <p class="center cbtn" style="margin-top:10px"><button type="button" class="tbtn suave" onclick="nocPlegar('${id}')">${t('set_collapse')}</button></p>
+    </div>
+  </div>`;
+}
 function nocheHTML(){
-  return `<div class="card">
-      <h2 style="margin:0 0 10px">🌙 ${t('noc_title')}</h2>
+  return secNoche('pasos', `🌙 ${t('noc_title')}`, `
       <p style="margin:0 0 8px">${t('noc_intro')}</p>
       <ol class="noc-pasos">
         <li>${t('noc_p1')}</li>
         <li>${t('noc_p2')}</li>
         <li>${t('noc_p3')}</li>
       </ol>
-      ${nocheRecordatorioHTML()}
-    </div>
-    <div class="card">
-      <h2 style="margin:0 0 6px">${t('noc_ayudas')}</h2>
+      ${nocheRecordatorioHTML()}`)
+    + secNoche('ayudas', t('noc_ayudas'), `
       <p class="muted" style="margin:0 0 10px">${t('noc_ayudas_txt')}</p>
       <div class="subcaja">
         <p style="margin:0 0 4px"><b>${t('noc_modo_t')}</b></p>
@@ -118,8 +136,7 @@ function nocheHTML(){
         <p style="margin:0 0 4px"><b>${t('noc_gafas_t')}</b></p>
         <p class="muted" style="margin:0">${t('noc_gafas_txt')}</p>
       </div>
-      ${nocheCiencia()}
-    </div>`;
+      ${nocheCiencia()}`);
 }
 
 // El modo noche se aplica nada más cargar, antes de que se vea la primera pantalla
