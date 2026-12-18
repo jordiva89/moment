@@ -3,7 +3,7 @@
 Inventario completo de funciones, para tenerlo a la vista al escribir sobre la
 app, preparar la ficha de Google Play o explicársela a alguien.
 
-Versión 4.14 · 226 prácticas · español e inglés
+Versión 4.15 · 226 prácticas · español e inglés
 
 ---
 
@@ -125,7 +125,12 @@ Aquí está el control fino: cuando ya conoces las prácticas, montas tu día ex
   biblioteca. Antes de guardar, la app enseña qué va con qué y qué no encaja.
 - **Editar y Eliminar tus prácticas:** al desplegar una práctica tuya, los dos
   botones van juntos. «Editar» abre el mismo formulario con sus datos (título,
-  categoría, texto, enlace y archivo).
+  categoría, texto, enlace y archivo). Cada botón lleva su
+  símbolo (✏️ lápiz, 🗑️ papelera).
+- **Compartir una práctica nueva:** al guardar una práctica nueva, Moment pregunta
+  («Compartir es servir, servir es crecer y crear») si se quiere compartir con la
+  comunidad. Con «Compartir» se abre el correo con la práctica escrita; con
+  «Ahora no» queda guardada sin enviar nada.
 - **Tus propias categorías**, que entran en el reparto como las demás.
 - **Impórtalas en bloque** desde un documento Word o un archivo de texto, con una
   plantilla descargable. El lector entiende las etiquetas en cualquier idioma
@@ -229,19 +234,22 @@ Aquí está el control fino: cuando ya conoces las prácticas, montas tu día ex
   estiramientos** en MuscleWiki y colecciones de **DAREBEE**. Moment no copia ni
   guarda nada: solo enlaza, y las páginas se abren fuera de la app.
 - **Plan semanal**, con la recomendación de Moment: fuerza al menos 2 días a la
-  semana, con un buen calentamiento. Dos maneras:
-  - **Músculo a músculo:** 2, 3 o 4 días; cada zona sale dos días distintos.
-    Para cada día eliges el día de la semana y la hora.
+  semana, con un buen calentamiento. Dos sistemas, que se pueden **elegir uno o los
+  dos a la vez** (para probar los dos unos días y luego quedarse con uno o con los dos):
+  - **Músculo a músculo:** de 2 a 4 días; cada zona sale dos días distintos.
   - **Programa de DAREBEE:** First 7 Days, Primer, Primer Plus, Foundation, Total
-    Body o Primal Strength, con los días de la semana y la hora. Según las zonas
+    Body o Primal Strength. Según las zonas
     elegidas, recomienda los retos de 30 días de DAREBEE para esa parte del cuerpo
     y, si son varias, los programas para todo el cuerpo.
+  - **Mismo horario en los dos:** se eligen los días de la semana en fichas y la hora,
+    **la misma todos los días** o **una para cada día**.
 - **Añadir a la agenda:** cada sesión se convierte en una práctica propia de la
   categoría «Físico» y en un momento propio semanal. Cada cambio en la pestaña
   actualiza la agenda. Esas prácticas no entran en el patrón ni en el azar.
 - **Apartados plegables**, como en Ajustes y El Noveno Camino: «Fortalece tu cuerpo»,
   «Tus zonas» y «Plan semanal» se pliegan y despliegan (▲/▼), con «Plegar todo» arriba
-  y «▲ Plegar» al final de cada uno.
+  y «▲ Plegar» al final de cada uno. «Volver» (a la izquierda) y «Plegar todo» (a la
+  derecha) van en la misma fila.
 - **La pantalla no se mueve al editar:** cambiar un día, una hora, el programa o el
   modo repinta la pestaña sin saltar al inicio del apartado.
 - **Aviso**: sirve para fortalecer, no diagnostica, previene ni trata; con dolor

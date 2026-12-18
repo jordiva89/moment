@@ -357,6 +357,12 @@ function matAbrir(sub){ pushView({type:'tab', tab:'body', sub}); }
 function matVolver(){
   return `<div style="margin:0 0 10px"><button type="button" class="btn small ghost" onclick="atrasApp()">${t('mat_back')}</button></div>`;
 }
+// Cabecera de las pantallas de Materia con apartados plegables: «Volver» a un lado y
+// «Plegar todo / Desplegar todo» al otro, en la misma fila.
+function matCabecera(fnPlegar, todoPlegado){
+  return `<div class="matcab"><button type="button" class="btn small ghost" onclick="atrasApp()">${t('mat_back')}</button>
+    <button type="button" class="btn small ghost" onclick="${fnPlegar}">${todoPlegado?t('set_expand_all'):t('set_collapse_all')}</button></div>`;
+}
 function renderMateria(){
   const M = document.getElementById('main');
   if(matSub === 'cuerpo'){ renderCuerpo(); return; }
@@ -370,7 +376,7 @@ function renderMateria(){
     return;
   }
   if(matSub === 'noche'){
-    M.innerHTML = matVolver() + nocheHTML() + `<div class="card"><h2 style="margin:0 0 12px">${t('nc_social')}</h2>${ncSocialBlock()}</div>`;
+    M.innerHTML = matCabecera('toggleAllNoc()', nocTodoPlegado()) + nocheHTML() + `<div class="card"><h2 style="margin:0 0 12px">${t('nc_social')}</h2>${ncSocialBlock()}</div>`;
     return;
   }
   const cuadro = (sub, ic, tit, desc) => `<button type="button" class="matcuadro" onclick="matAbrir('${sub}')">

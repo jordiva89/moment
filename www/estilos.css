@@ -365,6 +365,8 @@ button.hpart:focus-visible{ outline:2px solid var(--dorado); outline-offset:1px 
 .czbase{fill:#F3EADB;stroke:#C9B998;stroke-width:1.4}
 .czona path,.czona rect{stroke-linejoin:round}
 .czcal{margin:0 0 6px;font-size:.88rem;line-height:1.45}
+.czsis{margin-top:14px;padding-top:12px;border-top:1px solid #E4D9C2}
+.czsis h3{margin:0 0 8px;font-size:1.02rem}
 .czdia-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px}
 .czdia-h h3{margin:0;flex:1 0 auto}
 .czdia-h select,.czdia-h input{width:auto;margin:0;padding:6px 8px}
@@ -392,6 +394,8 @@ button.hpart:focus-visible{ outline:2px solid var(--dorado); outline-offset:1px 
 .semfila .hora{ flex:0 0 50px; white-space:nowrap; font-weight:700 }
 
 /* Materia: un cuadrado por función */
+.matcab{ display:flex; justify-content:space-between; align-items:center; gap:8px; margin:0 2px 10px }
+.matcab .btn{ margin:0 }
 .matgrid{ display:grid; grid-template-columns:repeat(2,1fr); gap:12px }
 .matcuadro{ display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; min-height:140px; padding:14px 10px;
   border:1px solid var(--borde, rgba(0,0,0,.12)); border-radius:14px; background:var(--card, #fff); color:inherit; font:inherit; text-align:center; cursor:pointer }

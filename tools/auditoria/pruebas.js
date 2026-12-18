@@ -216,10 +216,17 @@ mk(async (w,d)=>{
     return sinCaja && iFav>=0 && iBib>=0 && iFav<iBib;
   })());
   // Pestaña Cuerpo (3.99): zonas, enlaces, plan y saneado
-  ok('físico: el saneado solo deja zonas conocidas y sesiones válidas', (function(){
-    const o=w.sanearCuerpo({sel:['pecho','inventada','pecho','<img>'], dias:9, ses:[{wd:9,h:-3}], modo:'x', prog:'nada', pwd:[8], agenda:'sí'});
-    return JSON.stringify(o.sel)==='["pecho"]' && o.dias===3 && o.ses.length===3 && o.ses[0].wd===1 && o.ses[0].h===1080
-      && o.modo==='zonas' && o.prog==='primer-program' && o.pwd.join()==='1,3,5' && o.agenda===false;
+  ok('físico: el saneado solo deja zonas conocidas, sistemas y horarios válidos', (function(){
+    const o=w.sanearCuerpo({sel:['pecho','inventada','pecho','<img>'], usa:{mw:false,db:false}, mw:{dias:[9,9,1,3,5,6,0],h:-3,misma:'x'}, db:{prog:'nada',dias:[8]}, agenda:'sí'});
+    return JSON.stringify(o.sel)==='["pecho"]' && o.usa.mw===true && o.usa.db===false
+      && o.mw.dias.length===4 && o.mw.dias.join()==='1,3,5,6' && o.mw.h===1080 && o.mw.misma===true
+      && o.db.prog==='primer-program' && o.db.dias.join()==='1,3,5' && o.agenda===false;
+  })());
+  ok('físico: los guardados de la 4.14 (modo, ses, pwd, ph) se convierten al formato nuevo', (function(){
+    const z=w.sanearCuerpo({sel:['pecho'],modo:'zonas',dias:2,ses:[{wd:1,h:1080},{wd:4,h:1110}],prog:'total-body',pwd:[2,4],ph:600});
+    const p=w.sanearCuerpo({modo:'prog',prog:'total-body',pwd:[2,4],ph:600});
+    return z.usa.mw && !z.usa.db && z.mw.dias.join()==='1,4' && z.mw.misma===false && z.mw.horas[4]===1110 && z.mw.horas[1]===1080
+      && !p.usa.mw && p.usa.db && p.db.prog==='total-body' && p.db.dias.join()==='2,4' && p.db.h===600 && p.db.misma===true;
   })());
   ok('físico: el plan pone cada zona dos días distintos', [2,3,4].every(d=>{
     const ids=w.eval('CUERPO_IDS'), plan=w.planCuerpo(ids, d);
@@ -227,28 +234,28 @@ mk(async (w,d)=>{
   }) && w.planCuerpo(['pecho'],3).flat().length===2);
   ok('físico: la pestaña enlaza ejercicios, movilidad y DAREBEE, con el aviso y sin la OMS', (function(){
     const antes=w.eval('JSON.stringify(cuerpo)');
-    w.eval("cuerpo=sanearCuerpo({sel:['pecho','gemelos'],dias:3})"); w.gotoTab('body'); w.matAbrir('cuerpo');
+    w.eval("cuerpo=sanearCuerpo({sel:['pecho','gemelos']})"); w.gotoTab('body'); w.matAbrir('cuerpo');
     const h=d.getElementById('main').innerHTML;
     const r=h.includes('musclewiki.com/es-es/exercises/chest/bodyweight"') && h.includes('/exercises/chest/stretches')
       && h.includes('darebee.com/collections/calves-workouts.html') && h.includes(w.t('legal_cuerpo')) && h.includes(w.t('cz_pecho_w'))
       && !/OMS|WHO/.test(h) && !h.includes('model=') && d.querySelectorAll('.czona').length>=18 && !!d.querySelector('nav [data-tab="body"]')
-      && d.querySelectorAll('.czdia input[type="time"]').length===3;
+      && d.querySelectorAll('.czdia').length===3;
     w.czToggle('pecho');
     const r2=!w.eval('cuerpo.sel').includes('pecho') && JSON.parse(w.localStorage.getItem('mpt_cuerpo')).sel.join()==='gemelos';
     w.eval('cuerpo=sanearCuerpo('+antes+')'); w.gotoTab('home'); return r && r2;
   })());
   ok('físico: el plan se añade a la agenda y no entra en el patrón ni en el azar', (function(){
     const antes=w.eval('JSON.stringify(cuerpo)');
-    w.eval("cuerpo=sanearCuerpo({sel:['pecho','gluteos','abdominales'],dias:2,ses:[{wd:1,h:1080},{wd:4,h:1110}]})");
+    w.eval("cuerpo=sanearCuerpo({sel:['pecho','gluteos','abdominales'],usa:{mw:true,db:false},mw:{dias:[1,4],misma:false,h:1080,horas:{1:1080,4:1110}}})");
     w.czAgenda(true);
     const ps=w.eval('userLib.filter(p=>p.fis)'), evs=w.eval('userEvents.filter(e=>e.fis)');
     const r1=ps.length===2 && evs.length===2 && evs.some(e=>e.wd.join()==='4' && e.time===1110 && e.rep==='wdays')
       && JSON.parse(w.localStorage.getItem('mpt_userlib')).filter(p=>p.fis).length===2;
     const pool=w.eval("(function(){ const ids=[]; for(let i=0;i<40;i++){ const x=pickRandom([]); if(x) ids.push(x); } return ids; })()");
     const r2=!pool.some(id=>ps.some(p=>p.id===id));
-    w.czModo('prog'); w.czProg('total-body');
-    const ps2=w.eval('userLib.filter(p=>p.fis)');
-    const r3=ps2.length===1 && ps2[0].link.includes('programs/total-body.html') && w.eval('userEvents.filter(e=>e.fis)')[0].wd.join()==='1,3,5';
+    w.czUsa('db'); w.czUsa('mw'); w.czProg('total-body');
+    const ps2=w.eval('userLib.filter(p=>p.fis)'), ev2=w.eval('userEvents.filter(e=>e.fis)');
+    const r3=ps2.length===1 && ps2[0].link.includes('programs/total-body.html') && ev2.length===1 && ev2[0].wd.join()==='1,3,5';
     w.czAgenda(false);
     const r4=!w.eval('userLib.some(p=>p.fis)') && !w.eval('userEvents.some(e=>e.fis)');
     w.eval('cuerpo=sanearCuerpo('+antes+'); guardarCuerpo()'); w.gotoTab('home');
@@ -256,7 +263,7 @@ mk(async (w,d)=>{
   })());
   ok('físico: la copia de seguridad conserva las zonas, saneadas', (function(){
     const c=w.sanearCopia({mpt_cuerpo:JSON.stringify({sel:['lumbares','x'],dias:4,modelo:'f'})});
-    return c && c.mpt_cuerpo.sel.join()==='lumbares' && c.mpt_cuerpo.dias===4;
+    return c && c.mpt_cuerpo.sel.join()==='lumbares' && c.mpt_cuerpo.mw.dias.join()==='1,2,4,5';
   })());
   // Citas del Noveno Camino: atribuciones revisadas (3.98) y mismas entradas en ES y EN
   ok('citas: ES y EN con las mismas entradas y frases', (function(){
@@ -1476,9 +1483,9 @@ mk(async (w,d)=>{
   })());
   ok('Físico: editar (día, hora, programa, modo) repinta sin saltar a otra parte', (function(){
     const antes=w.eval('JSON.stringify(cuerpo)');
-    w.eval("cuerpo=sanearCuerpo({sel:['pecho','gluteos'],dias:2}); window.__vc=0; window.__vcOrig=verCaja; verCaja=function(){ window.__vc++; };");
+    w.eval("cuerpo=sanearCuerpo({sel:['pecho','gluteos']}); window.__vc=0; window.__vcOrig=verCaja; verCaja=function(){ window.__vc++; };");
     w.gotoTab('body'); w.matAbrir('cuerpo');
-    w.czSesDia(0,3); w.czSesHora(0,'19:30'); w.czDias(3); w.czModo('prog'); w.czProg('foundation'); w.czPDia(2); w.czPHora('18:00'); w.czModo('zonas');
+    w.czHDia('mw',3); w.czHHora('mw','19:30'); w.czHMisma('mw',false); w.czHHoraDia('mw',3,'20:00'); w.czUsa('db'); w.czProg('foundation-program'); w.czHDia('db',2); w.czHHora('db','18:00'); w.czUsa('mw');
     const saltos=w.eval('window.__vc');
     w.eval("verCaja=window.__vcOrig; cuerpo=sanearCuerpo("+antes+")"); w.gotoTab('home');
     return saltos===0;
@@ -1747,7 +1754,7 @@ mk(async (w,d)=>{
     w.gotoTab('home');
     const p1=/^Dejar el móvil una hora antes de dormir/.test(pasos[0]);
     const p2=/^Hacer tu práctica de la noche/.test(pasos[1]) && /lo ideal/i.test(pasos[1]);
-    const p3=/^Después, olvidarte de las pantallas un buen rato/.test(pasos[2]) && /modo noche especial/.test(pasos[2]) && !/hasta el día siguiente/i.test(pasos[2]);
+    const p3=/^Después, olvidarte de las pantallas hasta el siguiente día\./.test(pasos[2]) && !/un buen rato/.test(pasos[2]) && /modo noche especial/.test(pasos[2]);
     const es=w.eval('I18N.es'), imperativos=/\b(deja el móvil|haz tu práctica|olvídate|pruébalas|déjalas|consúltalo)\b/i;
     const sinImp=!['noc_intro','noc_p1','noc_p2','noc_p3','noc_ayudas_txt','noc_gafas_txt','noc_c_ojo'].some(k=>imperativos.test(es[k]));
     return pasos.length===3 && p1 && p2 && p3 && sinImp;
@@ -1781,6 +1788,77 @@ mk(async (w,d)=>{
     const sinRed=!/<iframe|<script/i.test(h);
     w.atrasApp(); const vuelta=d.querySelectorAll('#main .matcuadro').length; w.gotoTab('home');
     return hub===4 && enlaces && txt && sinImp && sinRed && vuelta===4;
+  })());
+  ok('4.15: crear una práctica no abre el correo: antes pregunta si se quiere compartir', (function(){
+    w.eval('location.href="#"');
+    w.openAddForm(); d.getElementById('np_t').value='Mi práctica 415'; d.getElementById('np_x').value='texto';
+    w.saveUserPractice();
+    const m=d.getElementById('modalContent').innerHTML, abierta=!d.getElementById('modal').classList.contains('hidden');
+    const pregunta=abierta && m.includes(w.t('na_share_t')) && m.includes('compartirPracticaCreada()') && m.includes(w.t('na_share_no'))
+      && w.t('na_share_t')==='Compartir es servir, servir es crecer y crear.' && w.eval('location.href').indexOf('mailto')<0;
+    w.eval('_pendienteCompartir=null; closeModal()');
+    const sigue=w.eval("userLib.some(p=>p.title==='Mi práctica 415')");
+    w.eval("userLib=userLib.filter(p=>p.title!=='Mi práctica 415'); LS.set('mpt_userlib',userLib); libCacheDirty();");
+    return pregunta && sigue;
+  })());
+  ok('4.15: editar y eliminar una práctica propia llevan símbolo (lápiz y papelera)', (function(){
+    w.eval("userLib.push({id:'u97415', cat:'Mías', title:'Con iconos', text:'x'}); libCacheDirty(); expandedPropias=new Set(['u97415']); showPropias=true;");
+    w.gotoTab('lib'); w.eval('renderLibList()');
+    const h=d.getElementById('main').innerHTML;
+    const r=/onclick="openAddForm\(null,'u97415'\)"><span aria-hidden="true">✏️<\/span>/.test(h) && /onclick="delUser\('u97415'\)"><span aria-hidden="true">🗑️<\/span>/.test(h);
+    w.eval("expandedPropias=new Set(); userLib=userLib.filter(p=>p.id!=='u97415'); LS.set('mpt_userlib',userLib); libCacheDirty();"); w.gotoTab('home');
+    return r;
+  })());
+  ok('4.15: Físico y Noche: «Volver» y «Plegar todo» van en la misma fila, uno a cada lado', (function(){
+    const fila=()=>{ const c=d.querySelector('#main .matcab'); return c && c.children.length===2 && /atrasApp/.test(c.children[0].getAttribute('onclick')) && /toggleAll/.test(c.children[1].getAttribute('onclick')); };
+    w.gotoTab('body'); w.matAbrir('cuerpo'); const a=fila();
+    w.atrasApp(); w.matAbrir('noche'); const b=fila(); w.atrasApp(); w.gotoTab('home');
+    return a && b && /\.matcab\{[^}]*justify-content:\s*space-between/.test(require('fs').readFileSync(require('path').join(__dirname,'../../www/estilos.css'),'utf8'));
+  })());
+  ok('4.15: Noche sin pantallas: las cajas se pliegan y despliegan (cada una y todas a la vez)', (function(){
+    w.eval('nocCollapsed={}'); w.gotoTab('body'); w.matAbrir('noche');
+    const cuerpos=()=>[...d.querySelectorAll('#main [data-noc] .nocbody')].map(x=>x.style.display==='none');
+    const abiertas=cuerpos().join()==='false,false';
+    w.nocPlegar('pasos'); const una=cuerpos().join()==='true,false' && d.querySelector("[data-noc='pasos'] h2").getAttribute('aria-expanded')==='false';
+    w.toggleAllNoc(); const todas=cuerpos().join()==='true,true' && d.querySelector('#main .matcab').textContent.includes(w.t('set_expand_all'));
+    w.toggleAllNoc(); const abre=cuerpos().join()==='false,false';
+    w.eval('nocCollapsed={}'); w.atrasApp(); w.gotoTab('home');
+    return abiertas && una && todas && abre;
+  })());
+  ok('4.15: límite de avisos: explica que sirve cuando se acumulan propuestas no hechas', (function(){
+    const es=w.eval('I18N.es.av_txt'), en=w.eval('I18N.en.av_txt');
+    return /En caso de que se te acumulen propuestas de actividades no hechas y quieras limitar el número de notificaciones visibles, tienes esta opción\./.test(es)
+      && /pile up/.test(en) && w.avisosLimiteHTML().includes(es.slice(0,20));
+  })());
+  ok('4.15: Físico: se pueden elegir uno o los dos sistemas, con el mismo horario (misma hora o una por día)', (function(){
+    const antes=w.eval('JSON.stringify(cuerpo)'), usa=()=>JSON.stringify(w.eval('cuerpo.usa'));
+    w.eval("cuerpo=sanearCuerpo({sel:['pecho','gluteos','abdominales'],usa:{mw:true,db:false}})");
+    w.gotoTab('body'); w.matAbrir('cuerpo');
+    const uno=usa()==='{"mw":true,"db":false}' && !d.querySelector('#main .czsis h3[data-x]') && d.querySelectorAll('#main .czsis').length===1;
+    w.czUsa('db'); const dos=usa()==='{"mw":true,"db":true}' && d.querySelectorAll('#main .czsis').length===2
+      && d.querySelectorAll('#main .czsis .czwd').length===2 && d.getElementById('main').innerHTML.includes(w.t('cz_usa_help'));
+    w.czUsa('mw'); w.czUsa('db'); const siempreUno=usa()==='{"mw":false,"db":true}';
+    w.czUsa('mw');
+    // mismo horario: músculo a músculo (2–4 días) y DAREBEE (1–7)
+    w.czHDia('mw',2); const mw4=w.eval('cuerpo.mw.dias').join()==='1,2,3,5';
+    w.czHDia('mw',4); const tope=w.eval('cuerpo.mw.dias.length')===4;
+    w.czHDia('mw',3); w.czHDia('mw',5); w.czHDia('mw',2); const min2=w.eval('cuerpo.mw.dias').join()==='1,2';
+    w.czHHora('mw','07:30'); const misma=w.eval('cuerpo.mw.misma')===true && w.eval('cuerpo.mw.h')===450;
+    w.czHMisma('mw',false); w.czHHoraDia('mw',2,'19:00'); const porDia=w.eval('cuerpo.mw.horas[1]')===450 && w.eval('cuerpo.mw.horas[2]')===1140;
+    w.czHDia('db',2); w.czHHora('db','06:45');
+    w.czAgenda(true);
+    const evs=w.eval('userEvents.filter(e=>e.fis)'), ps=w.eval('userLib.filter(p=>p.fis)');
+    const mwEv=evs.filter(e=>ps.find(p=>p.id===e.pid && /Día/.test(p.title)));
+    const dbEv=evs.filter(e=>ps.find(p=>p.id===e.pid && p.link && p.link.includes('/programs/')));
+    const agenda=ps.length===3 && mwEv.length===2 && mwEv.some(e=>e.wd.join()==='2' && e.time===1140) && mwEv.some(e=>e.wd.join()==='1' && e.time===450)
+      && dbEv.length===1 && dbEv[0].wd.join()==='1,2,3,5' && dbEv[0].time===405;
+    w.czHMisma('db',false); w.czHHoraDia('db',3,'21:00');
+    const dbDia=w.eval('userEvents.filter(e=>e.fis && userLib.find(p=>p.id===e.pid && p.link && p.link.includes("/programs/")))');
+    const porDiaDb=dbDia.length===4 && dbDia.some(e=>e.wd.join()==='3' && e.time===1260) && dbDia.some(e=>e.wd.join()==='1' && e.time===405);
+    w.czAgenda(false);
+    const limpio=!w.eval('userLib.some(p=>p.fis)') && !w.eval('userEvents.some(e=>e.fis)');
+    w.eval('cuerpo=sanearCuerpo('+antes+'); guardarCuerpo()'); w.gotoTab('home');
+    return uno && dos && siempreUno && mw4 && tope && min2 && misma && porDia && agenda && porDiaDb && limpio;
   })());
   let sinError=true; try{ w.nativeReschedule(); }catch(e){ sinError=false; }
   ok('nativeReschedule sin error', sinError);
