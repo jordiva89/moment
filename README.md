@@ -58,7 +58,8 @@ www/                      la aplicación (HTML + CSS + JS, sin compilar)
   i18n.js · contenido.js  textos de la interfaz (ES/EN) y textos legales
   practices.js            biblioteca de 226 prácticas (ES/EN)
   sw.js                   service worker de la versión web
-netlify.toml              publicación web y cabeceras de seguridad
+wrangler.jsonc             publicación web en Cloudflare (carpeta www)
+www/_headers              cabeceras de seguridad de la web
 tools/
   prepare-android.js      inyecta el código nativo tras generar el proyecto
   set-version.js          versionName y versionCode

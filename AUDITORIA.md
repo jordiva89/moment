@@ -1,7 +1,7 @@
 # Auditoría de seguridad y código · Moment 3.87
 
 Revisión del 27 de octubre de 2026, sobre la versión 3.86. Cubre la app (APK y
-web), la publicación en Netlify, la compilación en GitHub y la firma.
+web), la publicación web, la compilación en GitHub y la firma.
 
 ## Resumen
 
@@ -12,7 +12,7 @@ distancia. Su superficie de ataque real es otra:
    prácticas o un idioma que alguien te pasa. Era el punto más débil.
 2. **La compilación**: lo que se descarga para construir el APK y la clave con la
    que se firma.
-3. **La web**: cómo la sirve Netlify.
+3. **La web**: cómo se sirve.
 
 Se han corregido **14 problemas** (4 de riesgo alto). Quedan **9 propuestas** que
 necesitan una decisión o una acción tuya.
@@ -33,7 +33,7 @@ necesitan una decisión o una acción tuya.
 | 8 | La compilación instalaba «la última versión 6.x» de cada dependencia: una versión nueva y manipulada habría entrado sola en el APK firmado. | Medio | `package-lock.json` con la huella de cada paquete y `npm ci`. |
 | 9 | Las acciones de GitHub se usaban por etiqueta (`@v5`), que su dueño puede mover. | Medio | Fijadas a un commit concreto. |
 | 10 | Se publicaba el APK sin pasar ninguna prueba. | Medio | `npm test` antes de compilar: si algo falla, no se publica nada. |
-| 11 | La web no enviaba cabeceras de seguridad (otra web podía meterla en un marco, etc.). | Medio | `netlify.toml` con política de contenido, `frame-ancestors 'none'`, `nosniff`, `no-referrer`, HSTS. |
+| 11 | La web no enviaba cabeceras de seguridad (otra web podía meterla en un marco, etc.). | Medio | `www/_headers` con política de contenido, `frame-ancestors 'none'`, `nosniff`, `no-referrer`, HSTS (en la 4.19 pasó de `netlify.toml` a Cloudflare). |
 | 12 | El secreto de la clave estaba disponible en todos los pasos de la compilación. | Bajo | Solo en el paso de firma. `build-release` pasa a permisos de solo lectura. |
 | 13 | Un archivo enorme al importar podía colgar la app. | Bajo | Límite de 15 MB. |
 | 14 | En Android, un nombre de archivo con `../` podía escribir fuera de su carpeta. | Bajo | Se queda solo con el nombre. |

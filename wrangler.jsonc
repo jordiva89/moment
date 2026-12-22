@@ -1,0 +1,10 @@
+// Publicación de la versión web (calendario descargable) en Cloudflare.
+// Es una web solo de archivos (Workers Static Assets): sirve la carpeta «www» tal cual,
+// sin compilar nada. Las cabeceras de seguridad están en www/_headers.
+{
+  "name": "moment",
+  "compatibility_date": "2026-12-23",
+  "assets": {
+    "directory": "./www"
+  }
+}
