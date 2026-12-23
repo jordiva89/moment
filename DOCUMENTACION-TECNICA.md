@@ -49,7 +49,7 @@ las hace, las marca, las pospone o las ignora.
 ## 2. Arquitectura
 
 Aplicación web envuelta en **Capacitor 6** para Android, y publicada también
-como web en Netlify. No hay framework, ni compilador, ni paso de construcción
+como web en Cloudflare (`wrangler.jsonc` publica la carpeta `www`; las cabeceras de seguridad están en `www/_headers`). No hay framework, ni compilador, ni paso de construcción
 para el código web: los archivos se ejecutan tal cual.
 
 ```

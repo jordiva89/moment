@@ -140,9 +140,13 @@ function limpio(w){
   ok('sin «unsafe-eval»', !/unsafe-eval/.test(csp));
   // sin marcos y sin conexiones: la app no carga nada de fuera (el aviso de música abre YouTube en su app)
   ok('marcos: ninguno, y la conexión de la app sigue cerrada', /frame-src 'none'/.test(csp) && /connect-src 'self'/.test(csp));
-  const toml = fs.readFileSync(path.join(entorno.RAIZ, 'netlify.toml'), 'utf8');
-  ok('Netlify: misma política y sin marcos ajenos', toml.includes(csp.replace(/;?\s*$/, '')) && /frame-ancestors 'none'/.test(toml) && /X-Content-Type-Options = "nosniff"/.test(toml));
-  ok('Netlify: publica la carpeta www', /publish = "www"/.test(toml));
+  const cab = fs.readFileSync(path.join(entorno.RAIZ, 'www', '_headers'), 'utf8');
+  ok('Cloudflare: misma política y sin marcos ajenos', cab.includes('Content-Security-Policy: ' + csp.replace(/;?\s*$/, '') + '; frame-ancestors') && /frame-ancestors 'none'/.test(cab) && /X-Content-Type-Options: nosniff/.test(cab) && /X-Frame-Options: DENY/.test(cab) && /Strict-Transport-Security: /.test(cab));
+  ok('Cloudflare: la página y el service worker se revisan siempre', ['/', '/index.html', '/sw.js'].every(r => new RegExp('^' + r.replace(/[./]/g, '\\$&') + '\\n  Cache-Control: no-cache$', 'm').test(cab)));
+  const wr = fs.readFileSync(path.join(entorno.RAIZ, 'wrangler.jsonc'), 'utf8').replace(/^\s*\/\/.*$/gm, '');
+  let cfg = {}; try { cfg = JSON.parse(wr); } catch (e) {}
+  ok('Cloudflare: publica la carpeta www, sin compilar', cfg.assets && cfg.assets.directory === './www' && !cfg.main && fs.existsSync(path.join(entorno.RAIZ, 'www', 'index.html')));
+  ok('Cloudflare: no queda nada de Netlify en el repositorio', !fs.existsSync(path.join(entorno.RAIZ, 'netlify.toml')));
   const sw = entorno.leer('sw.js');
   ok('el service worker guarda todos los scripts', entorno.scripts().every(f => sw.includes("'./" + f + "'")));
   const java = fs.readFileSync(path.join(entorno.RAIZ, 'tools', 'prepare-android.js'), 'utf8');
