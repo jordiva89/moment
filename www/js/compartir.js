@@ -133,13 +133,13 @@ async function shareApp(target){
   const enc=encodeURIComponent(msg);
   if(target==='WhatsApp') location.href='https://wa.me/?text='+enc;
   else if(target==='Telegram') location.href='https://t.me/share/url?url='+encodeURIComponent(APK_DOWNLOAD_URL||'Moment')+'&text='+enc;
-  else location.href='mailto:?subject='+encodeURIComponent('Te invito a probar «Moment»')+'&body='+enc;
+  else location.href='mailto:?subject='+encodeURIComponent(t('share_subject'))+'&body='+enc;
 }
 
 function enviarPracticasEmail(lista){
   const cuerpo=lista.map(p=>{
     let t=window.t('fmt_title')+p.title+'\n'+window.t('fmt_cat')+p.cat+'\n'+window.t('fmt_text')+p.text;
-    if(p.link) t+='\nEnlace: '+p.link;
+    if(p.link) t+='\n'+window.t('fmt_link')+p.link;
     return t;
   }).join('\n\n');
   const asunto=lista.length===1 ? t('sh_mail_sub1')+lista[0].title

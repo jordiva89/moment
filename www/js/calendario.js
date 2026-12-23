@@ -118,10 +118,10 @@ function generarICS(){
 }
 // Botón «Compartir Moment» de la web: el menú de compartir del navegador (móvil) o,
 // si no lo hay, el mensaje y el enlace copiados al portapapeles.
-async function compartirWeb(){
+async function compartirWeb(soloCopiar){
   const datos={title:t('cal_share_title'), text:t('cal_share_txt'), url:WEB_APP_URL};
   try{
-    if(navigator.share){ await navigator.share(datos); return; }
+    if(navigator.share && !soloCopiar){ await navigator.share(datos); return; }
   }catch(e){ if(e && e.name==='AbortError') return; }
   const ok=await copyText(datos.text+'\n'+datos.url);
   toast(ok ? t('cal_share_copied') : WEB_APP_URL);

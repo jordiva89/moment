@@ -34,6 +34,8 @@ setTimeout(()=>{
   w.eval('setCollapsed={}'); w.gotoTab('set'); w.renderSet();
   const st=d.getElementById('main').innerHTML;
   ok('Ajustes: sección «Tu calendario»', st.includes(w.t('set_cal')) && st.includes('descargarICS()'));
+  ok('Ajustes: compartir en la web invita con el enlace, sin hablar del archivo de instalación', st.includes(w.t('sr_web_intro')) && st.includes('compartirWeb(true)') && !st.includes('shareApp(') && !st.includes(w.t('sr_intro')) && !st.includes(w.t('sr_wa')));
+  ok('compartir: la frase «Compartir es servir» no va en el mensaje para quien lo recibe', !w.t('cal_share_txt').includes('servir') && !w.shareMsg().includes('servir es crecer'));
   ok('Ajustes: instrucciones para iPhone y Android', st.includes(w.t('cal_ios')) && st.includes(w.t('cal_android')));
   ok('Ajustes: sin activar avisos ni alarmas', !st.includes('toggleNotif') && !st.includes('toggleAlarmMode') && !st.includes('abrirAjusteExacto'));
   ok('Ajustes: sin métricas ni historial de uso', !st.includes('sendMetrics') && !st.includes(w.t('st_top_slots')));
