@@ -235,6 +235,7 @@ function renderSet(){
     `:`
       <p class="muted">${t('cal_intro').replace('{n}', ICS_LUNAS*ICS_DIAS_LUNA)}</p>
       <button class="btn gold block" onclick="descargarICS()">${t('cal_btn')}</button>
+      <button class="btn ghost block" style="margin-top:8px" onclick="compartirWeb()">${t('cal_share_btn')}</button>
       <label class="fld" style="margin-top:18px">${t('cal_ios')}</label>
       <p class="muted" style="white-space:pre-line">${t('cal_ios_txt')}</p>
       <label class="fld" style="margin-top:18px">${t('cal_android')}</label>

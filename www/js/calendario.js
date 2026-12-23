@@ -93,7 +93,7 @@ function generarICS(){
       const enlace=enlaceSeguro(p.link);
       // «Abrir y cerrar el día»: el bloque entero (sus prácticas, una tras otra)
       const texto=sl.dm ? DIA_BLOQUES[sl.dm].map(id=>byId(id)).filter(Boolean).map(x=>x.title.toUpperCase()+'\n'+x.text).join('\n\n') : (p.text||'');
-      const desc=texto+(enlace?('\n\n'+enlace):'')+'\n\n'+t('legal_ics');
+      const desc=texto+(enlace?('\n\n'+enlace):'')+'\n\n'+t('legal_ics')+'\n\n'+t('cal_share_ics')+'\n'+WEB_APP_URL;
       L.push(...icsEvento({
         uid:'moment-'+dstr+'-'+pad(Math.floor(sl.time/60)%24)+pad(sl.time%60)+'-'+sl.pid+'@elnovenocamino',
         inicio:icsHora(dstr, sl.time), fin:icsHora(dstr, sl.time+ICS_DUR_MIN),
@@ -115,6 +115,16 @@ function generarICS(){
   });
   L.push('END:VCALENDAR');
   return L.map(icsFold).join('\r\n')+'\r\n';
+}
+// Botón «Compartir Moment» de la web: el menú de compartir del navegador (móvil) o,
+// si no lo hay, el mensaje y el enlace copiados al portapapeles.
+async function compartirWeb(){
+  const datos={title:t('cal_share_title'), text:t('cal_share_txt'), url:WEB_APP_URL};
+  try{
+    if(navigator.share){ await navigator.share(datos); return; }
+  }catch(e){ if(e && e.name==='AbortError') return; }
+  const ok=await copyText(datos.text+'\n'+datos.url);
+  toast(ok ? t('cal_share_copied') : WEB_APP_URL);
 }
 function descargarICS(){
   try{
