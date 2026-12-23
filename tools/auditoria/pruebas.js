@@ -307,6 +307,8 @@ mk(async (w,d)=>{
     const h=fs.readFileSync(require('path').join(__dirname,'..','..','www','index.html'),'utf8');
     return h.indexOf('i18n.js') < h.indexOf('practices.js') && h.includes('estilos.css');
   })());
+  ok('invitación: ofrece la web y su calendario, sin imperativos', w.shareMsg().includes(w.eval('WEB_APP_URL')) && w.shareMsg().includes('añadirlo al calendario') && !/\b(Abre|ábrelo|permite la|configura|acepta|sube|pídele)\b/.test(w.shareMsg()));
+  ok('Ajustes › Compartir app: la frase de compartir la lee quien comparte', w.t('sr_intro').includes('Compartir es servir'));
   ok('el mensaje de invitación usa el nombre nuevo', w.shareMsg().includes('moment.apk') && !w.shareMsg().includes('momento-para-ti.apk'));
   // ---- preparación multiidioma ----
   ok('la fuente del sistema va primero', (function(){
