@@ -9,7 +9,7 @@ const ICS_LUNAS = 3;                  // tres lunas
 const ICS_DIAS_LUNA = 28;             // de 28 días cada una
 const ICS_DUR_MIN = 3;                // duración de cada evento, en minutos
 const ICS_RENOVAR = [7,3,1];          // días antes del final en que se recuerda renovar
-const WEB_APP_URL = 'https://moment.jordibeold.com';  // dónde se genera el calendario nuevo
+const WEB_APP_URL = 'https://moment.jordiva89.workers.dev';  // dónde se genera el calendario nuevo
 
 /* ================== CALENDARIO DESCARGABLE (.ics) ==================
    La versión web no puede programar avisos: el navegador no tiene forma de
