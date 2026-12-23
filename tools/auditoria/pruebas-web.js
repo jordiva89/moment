@@ -49,6 +49,9 @@ setTimeout(()=>{
   w.eval("cfg.constSem={on:true,filas:[{d:1,h:1260,pid:null},{d:4,h:1290,pid:'p039'}]}; LS.set('mpt_plans',{});");
   const ics=w.generarICS(), L=ics.split('\r\n'), enc=new w.TextEncoder();
   ok('calendario: empieza y termina bien', ics.startsWith('BEGIN:VCALENDAR') && ics.trim().endsWith('END:VCALENDAR'));
+  const icsPlano=ics.replace(/\r\n /g,''), bloques=icsPlano.split('BEGIN:VEVENT').slice(1), conLegal=bloques.filter(b=>b.includes('No diagnostica'));
+  ok('calendario: cada práctica termina con el compartir y el enlace de la web', conLegal.length>0 && conLegal.every(b=>b.includes(w.icsEsc(w.t('cal_share_ics'))+'\\n'+w.eval('WEB_APP_URL'))));
+  ok('web: botón Compartir Moment en Ajustes', st.includes('compartirWeb()') && typeof w.compartirWeb==='function');
   ok('calendario: tres avisos de renovación', (ics.match(/moment-renovar-/g)||[]).length===3);
   ok('calendario: ninguna línea pasa de 75 octetos', L.every(l=>enc.encode(l).length<=75));
   ok('calendario: identificadores únicos', (function(){ const u=L.filter(l=>l.startsWith('UID:')); return new Set(u).size===u.length; })());
