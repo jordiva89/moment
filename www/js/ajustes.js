@@ -335,12 +335,16 @@ function renderSet(){
       <p class="muted" style="margin:0 0 8px">${t('lb_free_txt')}</p>
       ${libresHTML()}
     `)}
-    ${secAjustes('share', t('set_share'), `
+    ${secAjustes('share', t('set_share'), IS_NATIVE ? `
       <p class="muted">${t('sr_intro')}</p>
       <button class="btn primary block" onclick="shareApp(getLang()==='en'?'the world':'el mundo')">${t('sr_world')}</button>
       <button class="btn ghost block" onclick="copyText(shareMsg()).then(ok=>toast(ok?t('sr_copied'):t('sr_copy_fail')))">${t('sr_copy')}</button>
       <p class="muted" style="margin-top:8px;font-size:.8rem">${t('sr_wa')}</p>
             <p class="muted" style="font-size:.8rem;margin-top:10px">${t('sr_trust')}</p>
+    ` : `
+      <p class="muted">${t('sr_web_intro')}</p>
+      <button class="btn primary block" onclick="compartirWeb()">${t('cal_share_btn')}</button>
+      <button class="btn ghost block" onclick="compartirWeb(true)">${t('sr_copy')}</button>
     `)}
     ${secAjustes('stats', t('set_stats'), `
       ${IS_NATIVE?(function(){ const r=statsResumen(); return `
