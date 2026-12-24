@@ -364,6 +364,9 @@ mk(async (w,d)=>{
   ok('ajuste de idioma de respaldo', typeof w.langRespaldo==='function' && ['es','en'].includes(w.langRespaldo()));
   ok('migración lo deja en español', w.eval('cfg.langBiblio')==='es' && w.eval('CFG_VERSION')>=7);
   ok('se puede cambiar a inglés', (function(){ w.elegirRespaldo('en'); const r=w.langRespaldo()==='en'; w.elegirRespaldo('es'); return r; })());
+  ok('Ajustes: al elegir el idioma de la biblioteca, el botón cambia de estado', (function(){ w.eval('setCollapsed={}'); w.gotoTab('set'); w.renderSet();
+     const b=l=>d.querySelector('[onclick="elegirRespaldo(\''+l+'\')"]'), sel=l=>b(l).classList.contains('sel');
+     b('en').click(); const a=sel('en')&&!sel('es'); b('es').click(); return a && sel('es') && !sel('en'); })());
   ok('el ajuste aparece en Ajustes', (function(){ w.eval('setCollapsed={}'); w.gotoTab('set'); w.renderSet();
      return d.getElementById('main').innerHTML.includes(w.eval("t('lb_label')")); })());
   ok('detecta traducción incompleta', w.eval("(function(){ TEXTOS.xx={}; TEXTOS.xx[PRACTICAS[0].id]={t:'a',x:'b'}; const r=traduccionCompleta('xx'); delete TEXTOS.xx; return r; })()")===false && w.traduccionCompleta('es')===true);
