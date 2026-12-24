@@ -311,6 +311,7 @@ function elegirRespaldo(l){
   LS.set('mpt_cfg', cfg);
   refreshPracticesLang();
   closeModal();
+  if(tab === 'set') conservarPos(renderSet);   // marca el botón elegido
   toast(t('lb_set').replace('{l}', l === 'en' ? 'English' : 'Español'));
 }
 
