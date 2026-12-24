@@ -325,7 +325,7 @@ function despertarHTML(){
   const aviso = IS_NATIVE ? (notifActive() ? '' : `<p class="muted" style="margin:8px 0 0;font-size:.85rem">⚠️ ${t('mus_sin_avisos')}</p>`)
                           : `<p class="muted" style="margin:8px 0 0;font-size:.85rem">ℹ️ ${t('mus_solo_app')}</p>`;
   const enLista = DESP_LISTAIDS.find(x=>x.id===c.url);
-  return `<p class="muted" style="margin:0 0 8px">${t('mus_intro')}</p>
+  return `<p class="muted" style="margin:0 0 8px">${t(IS_NATIVE?'mus_intro':'mus_web_intro')}</p>
     <label class="chkrow" style="margin:0 0 6px"><input type="checkbox" ${c.on?'checked':''} onchange="despToggle(this.checked)"> ${t('mus_on')}</label>
     ${c.on ? `
       <label class="fld">${t('mus_hora')}</label>

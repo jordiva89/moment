@@ -82,8 +82,19 @@ function generarICS(){
            'CALSCALE:GREGORIAN','X-WR-CALNAME:Moment',
            'X-WR-CALDESC:'+icsEsc(t('cal_ics_desc'))];
   let primeraHora=null;
+  const mus=despCfg();
   for(let d=0; d<total; d++){
     const dstr=icsDia(d);
+    // «Despertar con música»: un aviso diario con el enlace. De la lista, cada día una
+    // canción; los audios propios viven en el navegador, así que el enlace abre Moment.
+    if(mus.on && (mus.modo!=='archivos' || mus.arch.length)){
+      const propios=mus.modo==='archivos', url=propios ? WEB_APP_URL : despUrl(mus);
+      L.push(...icsEvento({
+        uid:'moment-musica-'+dstr+'@elnovenocamino',
+        inicio:icsHora(dstr, mus.h), fin:icsHora(dstr, mus.h+ICS_DUR_MIN),
+        titulo:'🎵 '+t('mus_notif_t'), desc:t(propios?'mus_ics_arch':'mus_ics_txt')+'\n'+url, url, cat:''
+      }));
+    }
     const planDia=getPlanFor(dstr)||[], silenciados=avisosSilenciados(planDia);
     planDia.forEach((sl,i)=>{
       if(silenciados.has(i)) return;       // límite de avisos por hora

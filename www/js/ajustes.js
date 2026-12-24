@@ -190,7 +190,7 @@ function avisosMover(tipo, dir){
 function avisosLimiteHTML(){
   const a=avisosCfg();
   return `<label class="fld" style="margin-top:0">${t('av_title')}</label>
-    <p class="muted">${t('av_txt')}</p>
+    <p class="muted">${t(IS_NATIVE?'av_txt':'av_web_txt')}</p>
     <div class="contador" style="margin:4px 0 6px">
       <span>${t('av_max')}</span>
       <button type="button" class="stp" ${a.max<=0?'disabled':''} onclick="avisosMax(-1)" aria-label="−">−</button>
@@ -346,7 +346,7 @@ function renderSet(){
       <button class="btn primary block" onclick="compartirWeb()">${t('cal_share_btn')}</button>
       <button class="btn ghost block" onclick="compartirWeb(true)">${t('sr_copy')}</button>
     `)}
-    ${secAjustes('stats', t('set_stats'), `
+    ${secAjustes('stats', IS_NATIVE?t('set_stats'):t('set_opinion'), `
       ${IS_NATIVE?(function(){ const r=statsResumen(); return `
       <p class="muted"><b>${t('st_last_conn')}</b> ${fmtFecha(stats.lastOpen)}<br>
       <b>${t('st_last_done')}</b> ${fmtFecha(stats.lastDone)}</p>
@@ -356,12 +356,11 @@ function renderSet(){
       <b>${t('mx_by_origin')}</b> ${esc(origenesTxt(r.org))}</p>
       <p class="muted"><b>${t('st_top_slots')}</b> ${r.topHoras.length?r.topHoras.join(', '):'—'}</p>
       <p class="muted"><b>${t('st_top_disc')}</b> ${r.topCamb.length?r.topCamb.map(c=>esc(c.t)+' ('+c.n+')').join(' · '):'—'}</p>
-      <p class="muted">${t('st_last_send')} ${fmtFecha(stats.lastSend)}</p>`; })():`
-      ${resumenModosHTML()}`}
+      <p class="muted">${t('st_last_send')} ${fmtFecha(stats.lastSend)}</p>`; })():''}
       ${IS_NATIVE?`<p class="center cbtn"><button type="button" class="tbtn" onclick="sendMetrics()">${t('st_send_metrics')}</button></p>`:''}
       <p class="muted" style="margin-top:14px">${t('st_feedback_txt')}</p>
       <button class="btn ghost block" onclick="enviarFeedback()">${t('st_feedback_btn')}</button>
-      <p class="center cbtn" style="margin-top:14px"><button type="button" class="tbtn peligro" onclick="openResetStats()">${t('st_reset')}</button></p>
+      ${IS_NATIVE?`<p class="center cbtn" style="margin-top:14px"><button type="button" class="tbtn peligro" onclick="openResetStats()">${t('st_reset')}</button></p>`:''}
     `)}
     ${secAjustes('cuenta', t('set_privacy'), `
       <label class="fld">${I18N.es.priv_language} · ${I18N.en.priv_language}</label>
