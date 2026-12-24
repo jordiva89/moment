@@ -47,7 +47,7 @@ const ACEPT_EN = {
 
 const PLANTILLA_LINEAS_ES=[
   'Plantilla de prácticas — Moment','',
-  'Escribe cada práctica con este formato y guarda el documento. Después súbelo desde «Crear nueva práctica → Subir un archivo».','',
+  'Se recomienda escribir cada práctica con este formato y guardar el documento. Después puedes subirlo desde «Crear nueva práctica → Subir un archivo».','',
   'Cada práctica empieza con una línea «Título:». Las líneas «Categoría:» y «Enlace:» son opcionales. El texto puede ocupar varias líneas seguidas; una línea en blanco lo termina.','',
   'IMPORTANTE: los tres ejemplos de abajo son solo una muestra. Aunque los dejes tal cual y subas el documento, la app los reconoce y NO los añade a tu biblioteca, ni afectan a la lectura del archivo. Puedes borrarlos, escribir encima o dejarlos donde están: como prefieras.','',
   'Título: Respiración cuadrada','Categoría: Respiración',
@@ -56,12 +56,12 @@ const PLANTILLA_LINEAS_ES=[
   'Texto: Trae a la mente tres cosas por las que te sientas agradecido hoy, por pequeñas que sean.','Detente un instante en cada una y nota qué se despierta en el pecho.','',
   'Título: Práctica con enlace externo','Categoría: Mi categoría nueva',
   'Texto: Ejemplo de práctica que además incluye un enlace. Borra la línea del enlace si no lo necesitas.','Enlace: https://ejemplo.com/mi-practica','',
-  'PLANTILLA VACÍA — copia estas cuatro líneas y pégalas por cada práctica que quieras crear:','',
+  'PLANTILLA VACÍA — puedes copiar estas cuatro líneas y pegarlas por cada práctica que quieras crear:','',
   'Título: ','Categoría: ','Texto: ','Enlace: '
 ];
 const PLANTILLA_LINEAS_EN=[
   'Practices template — Moment','',
-  'Write each practice in this format and save the document. Then upload it from "Create new practice → Upload a file".','',
+  'We recommend writing each practice in this format and saving the document. Then you can upload it from "Create new practice → Upload a file".','',
   'Each practice begins with a "Title:" line. The "Category:" and "Link:" lines are optional. The text can span several consecutive lines; a blank line ends it.','',
   'IMPORTANT: the three examples below are just a sample. Even if you leave them as they are and upload the document, the app recognizes them and does NOT add them to your library, nor do they affect reading the file. You can delete them, type over them, or leave them where they are — whatever you prefer.','',
   'Title: Box breathing','Category: Breathing',
@@ -70,7 +70,7 @@ const PLANTILLA_LINEAS_EN=[
   'Text: Bring to mind three things you feel grateful for today, however small.','Pause a moment on each one and notice what stirs in your chest.','',
   'Title: Practice with an external link','Category: My new category',
   'Text: Example of a practice that also includes a link. Delete the link line if you don\u2019t need it.','Link: https://example.com/my-practice','',
-  'EMPTY TEMPLATE — copy these four lines and paste them for each practice you want to create:','',
+  'EMPTY TEMPLATE — you can copy these four lines and paste them for each practice you want to create:','',
   'Title: ','Category: ','Text: ','Link: '
 ];
 
