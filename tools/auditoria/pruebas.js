@@ -307,6 +307,11 @@ mk(async (w,d)=>{
     const h=fs.readFileSync(require('path').join(__dirname,'..','..','www','index.html'),'utf8');
     return h.indexOf('i18n.js') < h.indexOf('practices.js') && h.includes('estilos.css');
   })());
+  // Tono de recomendación: la interfaz propone, no ordena. Fuera quedan los textos legales
+  // y las instrucciones escritas para una IA, que no se dirigen a quien usa la app.
+  { const fuera=/^(legal_|tr_prompt|cp_prompt)/, orden=/(^|[.:;!?>] |\n|[.:] ?<b>|· |→ )(Abre|Pulsa|Toca|Elige|Descarga|Escribe|Activa|Prueba|Revisa|Selecciona|Añade|Pega|Vuelve|Entra|Marca|Pon|Ponle|Sube|Súbelo|Súbelas|Copia (estas?|el|la|los) |Usa|Comprueba|Mantén|Recuerda|Ten en cuenta|Sigue el|Permite la|Borra|Busca|Contesta|Describe|Actualiza)\b/;
+    const malos=Object.entries(w.eval('I18N.es')).filter(([k,v])=>typeof v==='string' && !fuera.test(k) && orden.test(v)).map(([k])=>k);
+    ok('textos de la interfaz sin imperativos'+(malos.length?': '+malos.join(', '):''), malos.length===0); }
   ok('invitación: ofrece la web y su calendario, sin imperativos', w.shareMsg().includes(w.eval('WEB_APP_URL')) && w.shareMsg().includes('añadirlo al calendario') && !/\b(Abre|ábrelo|permite la|configura|acepta|sube|pídele)\b/.test(w.shareMsg()));
   ok('Ajustes › Compartir app: la frase de compartir la lee quien comparte', w.t('sr_intro').includes('Compartir es servir'));
   ok('el mensaje de invitación usa el nombre nuevo', w.shareMsg().includes('moment.apk') && !w.shareMsg().includes('momento-para-ti.apk'));
@@ -479,7 +484,7 @@ mk(async (w,d)=>{
     return h.includes('<p style="margin:0 0 14px;line-height:1.55">'+nota+'</p>');
   })());
   // ---------- reloj ----------
-  ok('reloj: «Selecciona la hora / los minutos»', w.t('clk_pick_h')==='Selecciona la hora' && w.t('clk_pick_m')==='Selecciona los minutos');
+  ok('reloj: «Seleccionar la hora / los minutos»', w.t('clk_pick_h')==='Seleccionar la hora' && w.t('clk_pick_m')==='Seleccionar los minutos');
   ok('reloj: tocar los minutos de la hora mostrada pasa a minutos', (function(){
     w.abrirReloj(9*60+30, ()=>{});
     const bs=[...d.querySelectorAll('#relojov button.hpart')];
@@ -732,7 +737,7 @@ mk(async (w,d)=>{
   })());
   w.gotoTab('lib');
   ok('Biblioteca: ya no lleva el botón de la constelación con IA', !d.getElementById('main').innerHTML.includes('abrirConstelacionIA()')
-     && w.t('lib_ai_const')==='✨ Elige o crea una constelación con la ayuda de la IA');
+     && w.t('lib_ai_const')==='✨ Elegir o crear una constelación con la ayuda de la IA');
   ok('Agenda: cada propuesta dice de dónde viene', w.origenTxt({ev:'e1'})===w.t('hm_own') && w.origenTxt({az:true})==='🎲 Al azar'
      && w.origenTxt({})==='🕐 Patrón estándar' && w.t('h_today')==='Siguientes del día' && w.t('fold_all')==='Plegar');
   ok('prompt de constelaciones: preguntas, contexto y la lista entera', (function(){
