@@ -71,6 +71,16 @@ setTimeout(()=>{
   const icsAz=w.generarICS();
   ok('calendario: solo al azar, 2 al día durante 84 días', (icsAz.match(/BEGIN:VEVENT/g)||[]).length===84*2+3);
   w.eval("cfg.patron=true; cfg.azar.on=false; LS.set('mpt_plans',{}); dayState=null;");
+  // ---------- música en el calendario ----------
+  { const mus=x=>{ w.eval('Object.assign(despCfg(),'+JSON.stringify(x)+')'); return w.generarICS().replace(/\r\n /g,'').split('BEGIN:VEVENT').filter(b=>b.includes('moment-musica-')); };
+    ok('música: apagada, sin avisos en el calendario', mus({on:false}).length===0);
+    const li=mus({on:true,modo:'lista',h:450});
+    ok('música: un aviso al día, a su hora, con la canción y la lista', li.length===84 && li.every(b=>/DTSTART:\d{8}T073000/.test(b) && /URL:https:\/\/www\.youtube\.com\/watch\?v=[\w-]{11}&list=/.test(b) && b.includes('BEGIN:VALARM')));
+    ok('música: canción fija', mus({modo:'fija',url:'GTWnvIad1x4'}).every(b=>b.includes('watch?v=GTWnvIad1x4')));
+    ok('música: audios propios, el enlace abre Moment', mus({modo:'archivos',arch:[{id:'a1',nombre:'x.mp3'}]}).every(b=>b.includes('URL:'+w.eval('WEB_APP_URL'))));
+    ok('música: sin audios, sin avisos', mus({arch:[]}).length===0);
+    mus({on:false,modo:'lista'}); }
+  ok('Ajustes web: sin estadísticas, con la opinión y el límite del calendario', !st.includes(w.t('set_stats')) && !st.includes('openResetStats') && st.includes('enviarFeedback()') && st.includes(w.t('av_web_txt')) && !st.includes(w.t('av_txt')));
   w.eval("ob.modo='propio'"); w.renderOnboarding(3);
   const obPr=d.getElementById('main').innerHTML;
   ok('bienvenida web, personalizado: sin descargar aún el calendario vacío', !obPr.includes('descargarICS()') && obPr.includes(w.t('ob_cal_propio')));
