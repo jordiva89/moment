@@ -161,18 +161,6 @@ function toggleNotif(after){
   if(after)after();
 }
 function notifActive(){ return notifPerm()==='granted' && notifOn; }
-function chime(){
-  try{
-    const ctx=new (window.AudioContext||window.webkitAudioContext)();
-    const o=ctx.createOscillator(), g=ctx.createGain();
-    o.type='sine'; o.frequency.value=880; o.connect(g); g.connect(ctx.destination);
-    g.gain.setValueAtTime(0.0001,ctx.currentTime);
-    g.gain.exponentialRampToValueAtTime(0.25,ctx.currentTime+0.02);
-    g.gain.exponentialRampToValueAtTime(0.0001,ctx.currentTime+0.9);
-    o.frequency.exponentialRampToValueAtTime(1318,ctx.currentTime+0.15);
-    o.start(); o.stop(ctx.currentTime+1);
-  }catch(e){}
-}
 
 let tickTimer=null;
 let diaTimer=null;      // despierta una vez al día, en la medianoche
@@ -405,7 +393,6 @@ async function fireNotification(slot){
   if(!notifOn) return;                    // interruptor de la app
   const p=byId(slot.pid); if(!p) return;
   const body=entradaAviso(slot, p);
-  chime();                                // refuerzo sonoro cuando la app está viva
   try{
     const reg=await navigator.serviceWorker.getRegistration();
     if(reg && Notification.permission==='granted'){
@@ -572,7 +559,6 @@ async function testNotif(){
     return;
   }
   toast(t('ts_test_sent'));
-  chime();
   const reg=await navigator.serviceWorker.getRegistration();
   if(reg) reg.showNotification(t('app_title'),{body:p.title+' — '+p.text.slice(0,80)+'…', icon:'icon-192.png', data:{id:p.id}, renotify:true, tag:'mpt-test', silent:false, vibrate:[120,60,120], actions:[{action:'snooze',title:t('notif_act_snooze')},{action:'open',title:t('notif_act_open')}]});
 }

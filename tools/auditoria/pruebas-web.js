@@ -71,6 +71,10 @@ setTimeout(()=>{
   const icsAz=w.generarICS();
   ok('calendario: solo al azar, 2 al día durante 84 días', (icsAz.match(/BEGIN:VEVENT/g)||[]).length===84*2+3);
   w.eval("cfg.patron=true; cfg.azar.on=false; LS.set('mpt_plans',{}); dayState=null;");
+  // Al tocar botones o llegar la hora de una práctica, Moment no suena: distrae.
+  // Lo único que suena es la música que la persona pide con «Escuchar».
+  ok('sin sonidos propios al usar la app', (function(){ const fs=require('fs'), path=require('path'), dir=path.join(__dirname,'..','..','www','js');
+    return fs.readdirSync(dir).every(f=>!/AudioContext|createOscillator|new Audio\(/.test(fs.readFileSync(path.join(dir,f),'utf8'))); })());
   // ---------- música en el calendario ----------
   { const mus=x=>{ w.eval('Object.assign(despCfg(),'+JSON.stringify(x)+')'); return w.generarICS().replace(/\r\n /g,'').split('BEGIN:VEVENT').filter(b=>b.includes('moment-musica-')); };
     ok('música: apagada, sin avisos en el calendario', mus({on:false}).length===0);
