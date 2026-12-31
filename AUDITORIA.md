@@ -1,5 +1,8 @@
 # Auditoría de seguridad y código · Moment 3.87
 
+> Es la foto de aquella revisión, con lo corregido después. Lo que se vigila hoy está en
+> `tools/auditoria/pruebas-seguridad.js`, que se ejecuta con `npm test`.
+
 Revisión del 27 de octubre de 2026, sobre la versión 3.86. Cubre la app (APK y
 web), la publicación web, la compilación en GitHub y la firma.
 

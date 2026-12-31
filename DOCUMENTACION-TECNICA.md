@@ -4,7 +4,10 @@
 > desarrollo. Describe qué hace la app, cómo está construida, por qué se tomaron
 > las decisiones que se tomaron y qué hay que respetar al tocarla.
 >
-> Versión documentada: **3.89** · 303 pruebas (246 de la app, 21 de la web y 36 de seguridad) · 82 archivos
+> **Antes de leer esto, `AGENTS.md`**: reglas, cómo publicar, decisiones y pendientes.
+>
+> La versión vigente está en `APP_VERSION` (`www/js/base.js`) y en `FUNCIONES.md`.
+> Los números entre paréntesis (3.87, 4.12…) dicen en qué versión llegó cada cosa.
 >
 > La app se llama **Moment**. «Momento para ti» sigue siendo el nombre de la
 > **función** con la que cada persona crea sus propios momentos: son cosas distintas.
@@ -54,6 +57,7 @@ para el código web: los archivos se ejecutan tal cual.
 
 ```
 moment/
+├── AGENTS.md                   por dónde empezar (CLAUDE.md remite aquí)
 ├── www/                        ← la aplicación
 │   ├── index.html              estructura de la página, política de contenido y orden de carga
 │   ├── js/                     la lógica, un módulo por área (ver abajo)
@@ -62,6 +66,7 @@ moment/
 │   ├── estilos.css             hojas de estilo
 │   ├── practices.js            biblioteca de prácticas (datos)
 │   ├── sw.js                   service worker (versión web/PWA)
+│   ├── _headers                cabeceras de seguridad de la web (Cloudflare)
 │   ├── manifest.webmanifest
 │   ├── icon-192.png · icon-512.png
 │   └── noveno-es.png · noveno-en.png
@@ -73,7 +78,10 @@ moment/
 ├── .github/workflows/
 │   ├── build-apk.yml           compila y publica el APK como Release
 │   ├── build-release.yml       genera el AAB para Google Play
-│   └── limpiar-artefactos.yml  libera almacenamiento de GitHub
+│   ├── limpiar-artefactos.yml  libera almacenamiento de GitHub
+│   └── validar-idioma.yml      revisa las traducciones que se proponen
+├── idiomas/                    generados por tools/exportar-idiomas.js
+├── wrangler.jsonc              publicación de la web en Cloudflare
 ├── capacitor.config.json
 └── package.json
 ```
@@ -161,7 +169,13 @@ con JSON y captura de errores). Claves:
 | `mpt_favs` · `mpt_paused` | Prácticas favoritas y pausadas |
 | `mpt_userlib` | Prácticas creadas por la persona |
 | `mpt_stats` · `mpt_donelog` | Estadísticas de uso e historial |
-| `mpt_lang` | Idioma elegido (`es` / `en`) |
+| `mpt_lang` | Idioma elegido (`es` / `en` / uno importado) |
+| `mpt_idiomas` | Idiomas importados (§14.3) |
+| `mpt_cuerpo` | Cuerpo físico: zonas, sistemas, horario y su paso a la Agenda (`sanearCuerpo`) |
+| `mpt_noche` | Modo noche de Moment activado |
+| `mpt_rot` | Historial de la rotación 4:1: `{fecha: [pid]}` |
+| `mpt_adjlib` | Archivos que la persona añade a prácticas de la biblioteca (el archivo, en IndexedDB) |
+| `mpt_log` | Las 40 últimas incidencias técnicas (§10 bis) |
 | `mpt_accept` | Aceptación de responsabilidad (sin ella la app se bloquea) |
 | `mpt_alarm` · `mpt_notifOn` | Modo alarma y avisos activados |
 | `mpt_install` · `mpt_ver` · `mpt_update` | Fechas de instalación y versión |
@@ -391,8 +405,9 @@ Qué hace, por secciones:
 
 ## 9. Interfaz
 
-Cuatro pestañas: **Agenda** (`home`), **Biblioteca** (`lib`),
-**El Noveno Camino** (`fav`) y **Ajustes** (`set`).
+Cinco pestañas: **Agenda** (`home`), **Biblioteca** (`lib`),
+**El Noveno Camino** (`fav`), **Materia** (`body`: cuerpo físico, despertar con
+música, noche sin pantallas y hábitos digitales) y **Ajustes** (`set`).
 
 Piezas transversales:
 
@@ -448,7 +463,8 @@ contenedor.** No se usa `:has()`: no todos los motores lo soportan.
 
 ### Internacionalización
 
-Diccionario `I18N = {es, en}` con **264 claves**. Regla estricta:
+Diccionario `I18N = {es, en}`, con las mismas claves en los dos idiomas. Los textos
+van en tono de recomendación, sin imperativos (una prueba lo vigila). Regla estricta:
 
 ```js
 t('clave')            // ✅ siempre
@@ -655,7 +671,8 @@ legal y las traducciones. Ejecutarla antes y después de cualquier cambio.
 
 Todo ocurre en GitHub Actions; no hace falta entorno local.
 
-**`build-apk.yml`** — se dispara al cambiar `www/` o a mano. Genera el proyecto
+**`build-apk.yml`** — se dispara al cambiar `main` (salvo si solo cambian documentos,
+workflows o `tools/auditoria/`) o a mano. Pasa las pruebas y, si fallan, no publica. Genera el proyecto
 Android, compila **en modo release y firmado** (`assembleRelease`) dos veces —la
 segunda incluye el propio APK dentro de la app para poder compartirla— y
 **publica el resultado como Release** con la etiqueta fija `apk-ultimo`.
@@ -668,7 +685,11 @@ segunda incluye el propio APK dentro de la app para poder compartirla— y
 > El paso previo de limpieza borra los antiguos automáticamente.
 
 **`build-release.yml`** — manual. Genera el AAB firmado para Google Play y el APK
-de release. La firma viene de `keystore.b64` y los secretos del repositorio.
+de release. La firma viene de los secretos `ANDROID_KEYSTORE_B64`, `ANDROID_KEYSTORE_PASSWORD` y
+`ANDROID_KEY_PASSWORD`.
+
+**Web** — Cloudflare sirve `www` (`wrangler.jsonc`, `www/_headers`). Cómo se despliega y qué
+falla hoy: `AGENTS.md` §6.
 
 **Al publicar una versión nueva:** subir `APP_VERSION` en `www/js/base.js`. La caché
 del service worker se renueva sola, porque `index.html` lo registra con la versión
@@ -843,6 +864,8 @@ Y en el manifiesto: `minSdkVersion` (Android 14 exige 23 o más), `testOnly`
 (impide instalar) y `debuggable`.
 
 ## 15. Pendientes conocidos
+
+Los pendientes vivos están en `AGENTS.md` §9. Aquí, solo limitaciones técnicas:
 
 - `build-release.yml` publica como artefacto, no como Release: si da error de
   cuota, aplicarle el mismo cambio que a `build-apk.yml`.
