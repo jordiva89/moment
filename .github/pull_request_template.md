@@ -29,5 +29,4 @@
 
 ---
 
-*Después de la validación automática vienen la retrotraducción y la revisión
-humana. Gracias por el tiempo que le has dedicado.*
+*Después de la validación automática viene la revisión humana. Gracias por el tiempo que le has dedicado.*

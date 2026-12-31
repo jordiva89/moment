@@ -35,7 +35,7 @@ Ajustes → Prácticas propuestas, se activan las que se quieran:
     se vuelva costumbre. Sus horas no se muestran en ningún sitio, para que pille
     desprevenido: en la Agenda solo se ve, bajo el título del día, cuántos se han
     hecho sobre el total. Tocar el aviso cuenta como hecho.
-  - **Por la noche**, a la hora que elijas (mejor, una hora antes de dormir) o a
+  - **Por la noche**, a la hora que elijas o a
     la de la última práctica: repaso del día (con lo que te propusiste por la
     mañana a la vista), el espejo del día (la ley del espejo y dos preguntas que
     rotan cada noche) y perdonar y perdonarme.
@@ -324,3 +324,18 @@ Aquí está el control fino: cuando ya conoces las prácticas, montas tu día ex
 - **Registro de incidencias** interno, por si algo falla y hay que diagnosticarlo.
 - **El Noveno Camino** dentro de la app: el eneagrama, los nueve caminos, 39
   autores con sus citas y los canales para seguir el camino.
+
+## 10. La versión web
+
+La misma app, sin instalar nada: <https://moment.jordiva89.workers.dev>. Un navegador
+no puede avisar a una hora futura, así que cambia esto:
+
+- **Tu calendario:** se descargan las prácticas de las próximas tres lunas (84 días) en un
+  archivo `.ics` para el calendario del móvil, que es quien avisa. Cada práctica termina con
+  el enlace a Moment. Incluye recordatorios para renovarlo.
+- **Límite:** cuántas prácticas entran como máximo en cada hora del calendario.
+- **Despertar con música:** un aviso diario en el calendario, con el enlace a la canción o a la
+  lista; con audios propios, el enlace abre Moment.
+- **Compartir Moment:** el menú de compartir del navegador o copiar el mensaje con el enlace.
+- **Tu opinión**, en lugar de las estadísticas.
+- Los ajustes de Android (luz nocturna, atenuación extra) se indican por escrito.

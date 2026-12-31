@@ -153,6 +153,18 @@ function limpio(w){
   ok('Android: los nombres de archivo no pueden salir de su carpeta', (java.match(/new File\(nombre\)\.getName\(\)/g) || []).length === 2);
   const firma = fs.readFileSync(path.join(entorno.RAIZ, 'tools', 'setup-signing.js'), 'utf8');
   ok('firma: las contraseñas se leen de los secretos', /ANDROID_KEYSTORE_PASSWORD/.test(firma) && !/storePassword 'momento2026'/.test(firma));
+
+  // ---------- 5. La guía del proyecto, al día ----------
+  const doc = f => fs.readFileSync(path.join(entorno.RAIZ, f), 'utf8'), guia = doc('AGENTS.md'), tec = doc('DOCUMENTACION-TECNICA.md');
+  const version = (entorno.leer('js/base.js').match(/APP_VERSION = '([^']+)'/) || [])[1];
+  ok('guía: FUNCIONES.md lleva la versión de la app', doc('FUNCIONES.md').includes('Versión ' + version + ' '));
+  const sinModulo = entorno.scripts().map(f => path.basename(f)).filter(f => !tec.includes('`' + f + '`') && !tec.includes(f + ' '));
+  ok('guía: todos los módulos están documentados' + (sinModulo.length ? ': ' + sinModulo : ''), !sinModulo.length);
+  const claves = [...new Set([...entorno.codigoApp().matchAll(/'(mpt_[A-Za-z]+)'/g)].map(m => m[1]))].filter(k => !tec.includes('`' + k + '`'));
+  ok('guía: todos los datos guardados están documentados' + (claves.length ? ': ' + claves : ''), !claves.length);
+  const citados = [...(guia + doc('README.md') + doc('CLAUDE.md')).matchAll(/`((?:www|tools|\.github)\/[\w./-]+|[A-Z-]+\.md)`/g)].map(m => m[1]).filter(f => !fs.existsSync(path.join(entorno.RAIZ, f)));
+  ok('guía: los archivos que cita existen' + (citados.length ? ': ' + citados : ''), !citados.length);
+  ok('guía: la dirección de la web es la de la app', guia.includes((entorno.leer('js/calendario.js').match(/WEB_APP_URL = '([^']+)'/) || [])[1]));
  }catch(e){ res.push('MAL excepción: ' + e.message); }
  console.log(res.join('\n'));
  const fallos = res.filter(r => r.startsWith('MAL')).length;

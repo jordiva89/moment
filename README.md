@@ -8,6 +8,11 @@ prácticas breves —de menos de tres minutos— mediante avisos del sistema.
 Todo vive en el dispositivo: sin cuentas, sin servidores, sin rastreo. Nada sale
 del móvil salvo que la persona lo envíe.
 
+**Usarla sin instalar nada:** <https://moment.jordiva89.workers.dev>
+
+**¿Vas a modificar el proyecto?** Empieza por **[`AGENTS.md`](AGENTS.md)**: reglas, cómo
+trabajar, cómo publicar y qué queda pendiente.
+
 ---
 
 ## Cómo obtener el APK
@@ -16,14 +21,14 @@ No hace falta instalar nada en el ordenador ni usar la terminal. GitHub compila
 la aplicación en sus propios servidores.
 
 1. Pestaña **Actions** → **Construir APK** → botón **Run workflow**.
-2. Esperar unos tres minutos a que aparezca el tic verde.
+2. Esperar unos cinco minutos a que aparezca el tic verde.
 3. Ir a **Releases**: el archivo `moment-vX.XX.apk` está ahí.
 
 El enlace de la última versión no cambia nunca:
 `releases/tag/apk-ultimo`
 
-> Al cambiar archivos de `www/` la compilación arranca sola. Al cambiar
-> workflows, herramientas o documentación, no: hay que lanzarla a mano.
+> La compilación arranca sola al cambiar la app en `main`. Si solo cambian
+> documentos, workflows o `tools/auditoria/`, no: hay que lanzarla a mano.
 
 ## Para publicar en Google Play
 
@@ -41,7 +46,7 @@ falla con un aviso claro; la compilación normal del APK de pruebas funciona igu
 
 ## Licencia
 
-Código publicado bajo **GPL v3**: cualquiera puede usarlo, estudiarlo y modificarlo,
+Código publicado bajo **AGPL v3**: cualquiera puede usarlo, estudiarlo y modificarlo,
 pero las versiones derivadas deben seguir siendo libres y con el código abierto.
 Esto protege la promesa de la aplicación: que nadie pueda tomarla, añadirle rastreo
 y cerrarla.
@@ -58,15 +63,17 @@ www/                      la aplicación (HTML + CSS + JS, sin compilar)
   i18n.js · contenido.js  textos de la interfaz (ES/EN) y textos legales
   practices.js            biblioteca de 226 prácticas (ES/EN)
   sw.js                   service worker de la versión web
-wrangler.jsonc             publicación web en Cloudflare (carpeta www)
+wrangler.jsonc            publicación web en Cloudflare (carpeta www)
 www/_headers              cabeceras de seguridad de la web
 tools/
   prepare-android.js      inyecta el código nativo tras generar el proyecto
   set-version.js          versionName y versionCode
   setup-signing.js        firma del release
-  auditoria/              pruebas y analizadores (no se compilan)
+  auditoria/              pruebas, analizadores y maquetas (no se compilan)
 .github/workflows/        compilación, release y limpieza de artefactos
-DOCUMENTACION-TECNICA.md  guía completa del proyecto
+AGENTS.md                 por dónde empezar: reglas, publicación y pendientes
+FUNCIONES.md              todo lo que hace la app
+DOCUMENTACION-TECNICA.md  cómo está construida
 ```
 
 ## Traducir la app
@@ -82,7 +89,7 @@ node tools/validar-idioma.js idiomas/ar.json ar   # valida una traducción
 
 ## Antes de tocar el código
 
-Leer **`DOCUMENTACION-TECNICA.md`**, en particular las diez reglas del apartado 13.
+Leer **`AGENTS.md`** y, para el detalle, **`DOCUMENTACION-TECNICA.md`**.
 Tres son críticas:
 
 - Nunca texto literal en la interfaz: siempre `t('clave')`, en ambos idiomas.
@@ -92,11 +99,9 @@ Tres son críticas:
 Y pasar la batería de pruebas antes y después de cada cambio:
 
 ```bash
-npm install jsdom
-node tools/auditoria/pruebas.js            # 66 comprobaciones
-node tools/auditoria/analisis-bateria.js   # consumo
-node tools/auditoria/analisis-codigo.js    # código muerto e idiomas
-node tools/auditoria/escaner-legal.js      # vocabulario con riesgo legal
+npm ci
+npm test             # todas las pruebas
+npm run auditoria    # código muerto, batería y vocabulario legal
 ```
 
 ## Aviso
