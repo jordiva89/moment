@@ -1,0 +1,103 @@
+name: Publicar la web cada noche
+# Solo la WEB. El APK no espera: se construye en cuanto un cambio llega a main (build-apk.yml).
+#
+# Cloudflare publica la rama «web». Cada noche, si en main hay cambios de la web (carpeta www o
+# wrangler.jsonc) que «web» aún no tiene, este flujo pasa las pruebas y pone «web» igual que main:
+# como máximo, una publicación por noche. Es el mismo sistema que en las otras webs de Jordi.
+#   - A las 2:00 (hora de España): publica si el último cambio tiene más de una hora. Si hay
+#     alguno más reciente (aún se está trabajando), espera.
+#   - A las 4:00 y después cada hora: vuelve a probar con la misma condición, hasta publicar. Solo si
+#     a las 2 ya había cambios por publicar y esa noche aún no se ha publicado; lo hecho durante el
+#     día, sin nada pendiente de la noche, espera a las 2 de la noche siguiente.
+# A mano: Actions › Publicar la web cada noche › Run workflow. Publica al momento, sin esperar; con
+# «prueba» marcado, solo dice qué haría.
+on:
+  schedule:
+    - cron: '0 2 * * *'
+      timezone: 'Europe/Madrid'
+    - cron: '0 0,1,4-23 * * *'
+      timezone: 'Europe/Madrid'
+  workflow_dispatch:
+    inputs:
+      prueba:
+        description: 'Solo comprobar, sin publicar'
+        type: boolean
+        default: false
+permissions:
+  contents: write
+concurrency:
+  group: publicar-web
+  cancel-in-progress: false
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Descargar el código
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: ¿Hay cambios de la web por publicar?
+        id: cambios
+        run: |
+          git fetch origin web
+          n=$(git log --format=%H origin/web..HEAD -- www wrangler.jsonc | wc -l)
+          echo "nuevos=$n" >> "$GITHUB_OUTPUT"
+          if [ "$n" = 0 ]; then
+            echo "Nada nuevo por publicar."
+          else
+            echo "Cambios por publicar:"
+            git log --format='- %s' origin/web..HEAD -- www wrangler.jsonc
+          fi
+      - name: ¿Es momento de publicar?
+        id: momento
+        if: steps.cambios.outputs.nuevos != '0' && github.event_name == 'schedule'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          no() { echo "$1"; echo "seguir=no" >> "$GITHUB_OUTPUT"; exit 0; }
+          ahora=$(date +%s)
+          hora=$(TZ=Europe/Madrid date +%-H)
+          # Cada «noche» va de la 1:30 a la 1:30 del día siguiente.
+          if [ "$hora" -lt 2 ]; then dia=yesterday; else dia=today; fi
+          noche=$(TZ=Europe/Madrid date -d "$dia 01:30" +%s)
+          # 1. Como máximo una publicación por noche (las que hace este mismo flujo).
+          ultima=$(gh api "repos/$GITHUB_REPOSITORY/activity?ref=refs/heads/web&actor=github-actions%5Bbot%5D&per_page=1" \
+            --jq '.[0].timestamp // "ninguna"' || true)
+          [ -n "$ultima" ] || no "No se ha podido saber si esta noche ya se ha publicado: para no publicar dos veces, no se hace nada."
+          if [ "$ultima" != "ninguna" ] && [ "$(date -d "$ultima" +%s)" -ge "$noche" ]; then
+            no "Esta noche ya se ha publicado: el resto, la noche siguiente."
+          fi
+          # 2. Fuera de las 2 solo se retoma una publicación aplazada: a las 2 ya tenía que haber cambios.
+          if [ "$hora" -ne 2 ]; then
+            a_las_2=$(date -d "@$((noche + 1800))" -Iseconds)
+            [ -n "$(git log --format=%H --until="$a_las_2" origin/web..HEAD -- www wrangler.jsonc | head -1)" ] ||
+              no "Nada pendiente de la noche: los cambios de hoy se publicarán a las 2."
+          fi
+          # 3. Si hay cambios de la última hora, aún se está trabajando: se espera.
+          ultimo=$(git log -1 --format=%ct origin/web..HEAD -- www wrangler.jsonc)
+          if [ $((ahora - ultimo)) -lt 3600 ]; then
+            if [ "$hora" -eq 2 ]; then
+              no "El último cambio es de hace menos de una hora: se vuelve a probar a las 4."
+            else
+              no "El último cambio es de hace menos de una hora: se vuelve a probar dentro de una hora."
+            fi
+          fi
+          echo "seguir=si" >> "$GITHUB_OUTPUT"
+      - name: Preparar Node.js
+        if: steps.cambios.outputs.nuevos != '0' && steps.momento.outputs.seguir != 'no'
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version: 22
+      # Si alguna prueba falla, no se publica y GitHub avisa por correo.
+      - name: Pruebas automáticas
+        if: steps.cambios.outputs.nuevos != '0' && steps.momento.outputs.seguir != 'no'
+        run: |
+          npm ci
+          npm test
+      - name: Publicar (la rama «web» pasa a ser igual que main)
+        if: steps.cambios.outputs.nuevos != '0' && steps.momento.outputs.seguir != 'no' && inputs.prueba != true
+        run: |
+          git push origin HEAD:web
+          echo "Publicado: «web» está ahora en $(git rev-parse --short HEAD). Cloudflare la despliega."

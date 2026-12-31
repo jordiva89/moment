@@ -78,6 +78,7 @@ moment/
 ├── .github/workflows/
 │   ├── build-apk.yml           compila y publica el APK como Release
 │   ├── build-release.yml       genera el AAB para Google Play
+│   ├── publicar-web.yml        publica la web cada noche, si hay cambios
 │   ├── limpiar-artefactos.yml  libera almacenamiento de GitHub
 │   └── validar-idioma.yml      revisa las traducciones que se proponen
 ├── idiomas/                    generados por tools/exportar-idiomas.js
@@ -688,8 +689,8 @@ segunda incluye el propio APK dentro de la app para poder compartirla— y
 de release. La firma viene de los secretos `ANDROID_KEYSTORE_B64`, `ANDROID_KEYSTORE_PASSWORD` y
 `ANDROID_KEY_PASSWORD`.
 
-**Web** — Cloudflare sirve `www` (`wrangler.jsonc`, `www/_headers`). Cómo se despliega y qué
-falla hoy: `AGENTS.md` §6.
+**Web** — Cloudflare sirve `www` (`wrangler.jsonc`, `www/_headers`). La publica
+`publicar-web.yml` cada noche, a través de la rama `web`: ver `AGENTS.md` §6.
 
 **Al publicar una versión nueva:** subir `APP_VERSION` en `www/js/base.js`. La caché
 del service worker se renueva sola, porque `index.html` lo registra con la versión
