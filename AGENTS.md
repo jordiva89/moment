@@ -113,11 +113,14 @@ Si solo cambian documentos o `tools/auditoria/`, no hace falta subir la versión
 2. **APK**: arranca solo al fusionar (acción «Construir APK», unos cinco minutos). Pasa las pruebas y
    lo deja en la *release* `apk-ultimo`. No arranca si solo cambian documentos, `tools/auditoria/` o workflows.
    Si falla al descargar dependencias con un error 429, no es del código: volver a lanzarla.
-3. **Web**: Cloudflare, proyecto `moment` (Workers & Pages), conectado a este repositorio, rama `main`,
-   comando `npx wrangler deploy`. **Hoy no se despliega sola al fusionar**: hay que lanzar la
-   compilación de `main` a mano, desde el panel de Cloudflare o con su API
-   (`POST /accounts/{cuenta}/builds/triggers/{disparador}/builds`, cuerpo `{"branch":"main"}`).
-4. **Comprobar** que la *release* lleva la versión nueva y que la web la muestra en Ajustes.
+3. **Web**: se publica **una vez cada noche**, y solo si hay cambios en `www` (acción «Publicar la web cada
+   noche», `.github/workflows/publicar-web.yml`). Es el mismo sistema que en las otras webs de Jordi:
+   - a las 2:00, si el último cambio tiene más de una hora; si no, a las 4:00 y después cada hora hasta publicar;
+   - pasa las pruebas y pone la rama `web` igual que `main`; Cloudflare (proyecto `moment`) despliega esa rama;
+   - para publicar al momento, si Jordi lo pide: Actions › Publicar la web cada noche › Run workflow.
+
+   **No trabajar nunca en la rama `web`** ni subirle nada a mano. El APK no espera a la noche.
+4. **Comprobar** que la *release* lleva la versión nueva. La web la mostrará en Ajustes al día siguiente.
 5. **Google Play**: acción manual «Release para Google Play y web». Todavía no se ha publicado allí.
 
 La firma del APK vive en los secretos `ANDROID_KEYSTORE_B64`, `ANDROID_KEYSTORE_PASSWORD` y
@@ -143,7 +146,7 @@ Si cambia, quien ya descargó el calendario conserva la antigua.
 - **Sin framework ni compilador**: el código se ejecuta tal cual y cualquiera puede leerlo.
 - **La app no descarga idiomas**: se importan desde un archivo, con revisión humana de Jordi.
 - **iOS, descartado por ahora**: esas personas usan la web.
-- **Web en Cloudflare** desde la 4.19 (antes, Netlify).
+- **Web en Cloudflare** desde la 4.19 (antes, Netlify). Se publica de noche; el APK, al momento.
 - **Música con YouTube**: solo se abre el enlace. La alternativa sin internet son los audios propios.
 - **Cuerpo físico**: un solo horario y una sola propuesta por día, con MuscleWiki, DAREBEE o ambos, de
   1 a 7 días. Solo se enlaza: no se copia su contenido.
@@ -165,7 +168,6 @@ Esperan la decisión de Jordi:
 
 Técnicos:
 
-- [ ] Averiguar por qué Cloudflare no despliega al fusionar en `main`.
 - [ ] Borrar las ramas antiguas ya fusionadas.
 - [ ] Dominio propio para la web, cuando lo haya.
 
