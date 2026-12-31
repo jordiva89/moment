@@ -133,6 +133,15 @@ async function restaurarTodo(){
   location.reload();
 }
 
+// Cambiar dónde se guarda: al navegador se lleva lo que hay; al revés, se borra de él.
+function cambiarGuardado(m){
+  if(IS_NATIVE || guardadoActual() === m) return;
+  if(m !== 'navegador' && !confirm(t('alm_borra'))) return;
+  fijarGuardado(m);
+  toast(t(m === 'navegador' ? 'ts_alm_nav' : 'ts_alm_mem'));
+  conservarPos(renderSet);
+}
+
 function toggleAllSet(){
   const secs=['patron','stats','notif','share','cuenta'];
   const todoPlegado=secs.every(x=>setCollapsed[x]);
@@ -403,6 +412,12 @@ function renderSet(){
       <button class="btn primary block" style="margin:12px 0" onclick="abrirFormularioSuscripcion()">${t('pr_subscribe')}</button>
       <p class="muted" style="font-size:.82rem;text-align:center">${t('pr_sub_txt')}</p>
       <p class="center cbtn" style="margin-top:12px"><button type="button" class="tbtn" onclick="verLegal('cond')">${t('pr_terms')}</button> · <button type="button" class="tbtn" onclick="verLegal('priv')">${t('pr_privacy')}</button></p>
+      ${IS_NATIVE?'':`
+      <label class="fld" style="margin-top:16px">${t('alm_title')}</label>
+      <p class="muted">${t('alm_sub')}</p>
+      ${ALM_OPC.map(([m,k])=>`<button type="button" class="modo${guardadoActual()===m?' sel':''}" aria-pressed="${guardadoActual()===m}" onclick="cambiarGuardado('${m}')">
+        <b>${t(k)}</b><span>${t(k+'_d')}</span></button>`).join('')}
+      <p class="muted">${t('alm_aviso')}</p>`}
       <label class="fld" style="margin-top:16px">${t('bk_title')}</label>
       <p class="muted">${t('bk_txt')}</p>
       <button class="btn ghost block" onclick="exportarDatos()">${t('bk_export')}</button>

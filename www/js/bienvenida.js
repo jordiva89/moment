@@ -66,12 +66,28 @@ function confirmarAceptacion(modo){
   if(!document.getElementById('acepto_chk').checked) return;
   LS.set('mpt_accept', {v:1, ts:Date.now()});
   if(modo==='bloqueo'){ location.reload(); return; }
-  renderOnboarding('import');
+  renderOnboarding(guardadoElegido() ? 'import' : 'guardar');
 }
 function desactivarAceptacion(){
   LS.remove('mpt_accept');
   location.reload();
 }
+// Dónde se guardan los datos (solo web). Hasta que se responde, nada se escribe en
+// el navegador: lo que se lleva configurado vive en memoria y se traslada al elegir.
+const ALM_OPC = [['navegador','alm_nav'], ['copia','alm_copia'], ['nada','alm_nada']];
+function obGuardar(M){
+  M.innerHTML = `<div class="ob-step"><div class="card">
+    <button class="btn ghost small" style="align-self:flex-start;margin:0 0 8px" onclick="renderAceptacion('ob')">${t('ob_back')}</button>
+    <h2 style="margin:0 0 6px">${t('alm_title')}</h2>
+    <p class="muted" style="margin:0 0 14px">${t('alm_sub')}</p>
+    ${ALM_OPC.map(([m,k])=>`<button type="button" class="modo" onclick="obGuardado('${m}')">
+      <b>${t(k)}</b><span>${t(k+'_d')}</span></button>`).join('')}
+    <p class="muted" style="margin:10px 0 0">${t('alm_aviso')}</p>
+  </div></div>`;
+  window.scrollTo(0,0);
+}
+function obGuardado(m){ fijarGuardado(m); renderOnboarding('import'); }
+
 // Pantalla de idioma: cada opción en su propio idioma, porque aún no se ha elegido
 function obIdioma(M){
   M.innerHTML = `<div class="ob-step">
@@ -102,7 +118,9 @@ function renderOnboarding(step){
   if(step==='lang' || (!LS.get('mpt_lang',null) && !ob._langDone)){ obIdioma(M); return; }
   // 2. sin la aceptación no se configura nada
   if(step!=='import' && !aceptado()){ renderAceptacion('ob'); return; }
-  // 3. tras aceptar: ofrecer cargar una copia antes de configurar nada
+  // 3 (solo web). Dónde se guardan sus datos: se pregunta antes de escribir nada.
+  if(step==='guardar' || (!guardadoElegido() && step!=='import')){ obGuardar(M); return; }
+  // 4. tras aceptar: ofrecer cargar una copia antes de configurar nada
   if(step==='import'){
     document.getElementById('main').innerHTML=`<div class="ob-step">
       <div class="card center">
