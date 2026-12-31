@@ -168,6 +168,10 @@ Esperan la decisión de Jordi:
 
 Técnicos:
 
+- [ ] **Cloudflare no recibe los cambios de la rama `web`** (comprobado el 31-12-2026). Lo más probable es que la app
+      «Cloudflare Workers and Pages» de GitHub no tenga acceso a este repositorio. Lo activa Jordi en GitHub › Settings ›
+      Applications › Cloudflare Workers and Pages › Configure › Repository access: añadir `moment` y guardar. Después,
+      comprobar que un cambio en `web` crea un despliegue en Cloudflare. Mientras tanto, hay que lanzarlo a mano allí.
 - [ ] Borrar las ramas antiguas ya fusionadas.
 - [ ] Dominio propio para la web, cuando lo haya.
 
