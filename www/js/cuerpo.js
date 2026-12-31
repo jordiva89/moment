@@ -119,7 +119,11 @@ function czUsa(sis){
 }
 function czProg(id){ if (DB_PROG_IDS.includes(id)) { cuerpo.prog = id; czCambio(); } }
 // Horario único del plan
-const czMin = v => { const m = /^(\d{1,2}):(\d{2})$/.exec(v || ''); return m ? (+m[1]) * 60 + (+m[2]) : null; };
+// Acepta tanto los minutos que da el reloj de la app como el texto «HH:MM».
+const czMin = v => {
+  if (typeof v === 'number') return (v >= 0 && v < 1440) ? Math.round(v) : null;
+  const m = /^(\d{1,2}):(\d{2})$/.exec(v || ''); return m ? (+m[1]) * 60 + (+m[2]) : null;
+};
 function czHDia(d){
   const hz = cuerpo.hor, i = hz.dias.indexOf(d);
   if (i >= 0) {
@@ -138,6 +142,9 @@ function czHMisma(on){
 function czHHora(v){ const m = czMin(v); if (m !== null) { cuerpo.hor.h = m; czCambio(); } }
 function czHHoraDia(d, v){ const m = czMin(v), hz = cuerpo.hor; if (m !== null && hz.dias.includes(d)) { hz.horas[d] = m; czCambio(); } }
 const czHoraDe = d => cuerpo.hor.misma ? cuerpo.hor.h : cuerpo.hor.horas[d];
+// El reloj de la app, el mismo de los avisos y de los momentos propios.
+function czHoraClic(e){ abrirReloj(cuerpo.hor.h, m => czHHora(m), faseDe(e)); }
+function czHoraDiaClic(d, e){ abrirReloj(czHoraDe(d), m => czHHoraDia(d, m), faseDe(e)); }
 // ¿Hay algo que proponer? Con músculo a músculo hacen falta zonas; el programa no
 const czHayPlan = () => cuerpo.usa.db || (cuerpo.usa.mw && cuerpo.sel.length > 0);
 function czAgenda(on){
@@ -298,9 +305,9 @@ function horarioHTML(){
     aria-pressed="${hz.dias.includes(d)}" onclick="czHDia(${d})">${esc(nombreDia(d).slice(0, 3))}</button>`).join('');
   const horas = hz.misma
     ? `<label class="fld" style="margin-top:10px">${t('cz_time')}</label>
-       <input type="time" value="${fmtHora(hz.h)}" onchange="czHHora(this.value)" style="margin-bottom:8px">`
+       <div style="margin:0 0 8px"><button type="button" class="btn ghost" style="margin:0;font-weight:700" onclick="czHoraClic(event)">🕐 ${horaPartes(hz.h)}</button></div>`
     : hz.dias.map(d => `<div class="czdia-h"><h3>${esc(nombreDia(d))}</h3>
-        <input type="time" value="${fmtHora(hz.horas[d])}" aria-label="${esc(nombreDia(d) + ' · ' + t('cz_time'))}" onchange="czHHoraDia(${d},this.value)"></div>`).join('');
+        <button type="button" class="btn ghost" style="font-weight:700" aria-label="${esc(nombreDia(d) + ' · ' + t('cz_time'))}" onclick="czHoraDiaClic(${d},event)">🕐 ${horaPartes(hz.horas[d])}</button></div>`).join('');
   return `<p class="muted" style="margin:12px 0 6px">${t('cz_prog_days')}</p>
     <div class="czwd">${fichas}</div>
     <label class="chkrow" style="margin:10px 0 0"><input type="checkbox" ${hz.misma ? 'checked' : ''} onchange="czHMisma(this.checked)"> <span>${t('cz_misma')}</span></label>
