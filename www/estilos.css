@@ -262,7 +262,12 @@ input[type=range].favrange{
 h1,h2,h3,h4,.fld,.catpill,.cat-tag,.toast,.dhead,.cardhead,
 #splash p, .center, p.center{ text-align:center; hyphens:manual }
 h2,h3,h4,.fld,.dhead,.cardhead{ text-align:left }
+/* Las listas se leen a la izquierda. Sin esto salían centradas en las tarjetas que
+   llevan un botón suelto, porque la regla de abajo centra la tarjeta entera. */
+#main li, #modalContent li{ text-align:left }
 
+/* La hora del plan de Cuerpo físico, junto al nombre del día */
+.czdia-h .btn{ margin:0 }
 /* Un párrafo o una caja que solo contiene botones: centrado */
 p:has(> button), p:has(> .tbtn), div:has(> .btn), div:has(> .tbtn){ text-align:center }
 /* Filas de botones: uno al lado del otro, centrados, y bajan de línea si no caben */

@@ -1860,7 +1860,20 @@ mk(async (w,d)=>{
     [2,4,6,0].forEach(x=>w.czHDia(x)); const todos=w.eval('cuerpo.hor.dias').join()==='1,2,3,4,5,6,0' || w.eval('cuerpo.hor.dias.length')===7;
     [2,3,4,5,6,0,1].forEach(x=>w.czHDia(x)); const min1=w.eval('cuerpo.hor.dias').join()==='1';
     w.czHDia(2); const dosDias=w.eval('cuerpo.hor.dias').join()==='1,2';
-    w.czHHora('07:30'); const misma=w.eval('cuerpo.hor.misma')===true && w.eval('cuerpo.hor.h')===450;
+    // Detalles de diseño de la 4.28
+  { w.gotoTab('body'); w.matAbrir('despertar');
+    ok('Materia: «Volver» a la izquierda, no centrado', /class="matcab"/.test(w.matVolver()) && !/text-align:\s*center/.test(w.matVolver()));
+    w.matAbrir('cuerpo'); w.eval('cuerpo.hor.misma=true'); w.renderCuerpo();
+    const html=d.getElementById('main').innerHTML;
+    ok('Cuerpo físico: la hora se elige con el reloj de la app', /czHoraClic\(event\)/.test(html) && !/type="time"/.test(html));
+    w.eval('cuerpo.hor.misma=false'); w.renderCuerpo();
+    ok('Cuerpo físico: también la hora de cada día', /czHoraDiaClic\(\d,event\)/.test(d.getElementById('main').innerHTML));
+    w.czHoraClic({}); ok('Cuerpo físico: el reloj se abre', !!d.getElementById('relojov'));
+    d.getElementById('relojov').remove(); w.eval('cuerpo.hor.misma=true');
+    ok('Cuerpo físico: el reloj guarda la hora en minutos', (w.czHHora(455), w.eval('cuerpo.hor.h'))===455);
+    const css=require('fs').readFileSync(require('path').join(__dirname,'..','..','www','estilos.css'),'utf8');
+    ok('las listas se leen a la izquierda', /#main li[^{]*\{[^}]*text-align:\s*left/.test(css)); }
+  w.czHHora('07:30'); const misma=w.eval('cuerpo.hor.misma')===true && w.eval('cuerpo.hor.h')===450;
     w.czHMisma(false); w.czHHoraDia(2,'19:00'); const porDia=w.eval('cuerpo.hor.horas[1]')===450 && w.eval('cuerpo.hor.horas[2]')===1140;
     w.czAgenda(true);
     const evs=w.eval('userEvents.filter(e=>e.fis)'), ps=w.eval('userLib.filter(p=>p.fis)');
