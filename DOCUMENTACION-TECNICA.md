@@ -156,8 +156,13 @@ funciones pueden llamarse entre módulos sin restricción, porque se llaman desp
 
 ## 3. Modelo de datos
 
-Todo se guarda en `localStorage` mediante el ayudante `LS` (`get`/`set`/`remove`,
-con JSON y captura de errores). Claves:
+Todo se guarda mediante el ayudante `LS` (`get`/`set`/`remove`, con JSON y captura
+de errores). En la app va siempre a `localStorage`. En la web depende de lo que la
+persona haya elegido (`mpt_guardado`): `navegador` escribe en `localStorage`, y
+`copia` y `nada` guardan en memoria, que vive mientras la pestaña esté abierta.
+`fijarGuardado(modo)` traslada lo que ya hay de un sitio al otro y vacía el
+navegador cuando se deja de usar. Ningún módulo toca `localStorage` por su cuenta.
+Claves:
 
 | Clave | Contenido |
 |---|---|
@@ -178,6 +183,7 @@ con JSON y captura de errores). Claves:
 | `mpt_adjlib` | Archivos que la persona añade a prácticas de la biblioteca (el archivo, en IndexedDB) |
 | `mpt_log` | Las 40 últimas incidencias técnicas (§10 bis) |
 | `mpt_accept` | Aceptación de responsabilidad (sin ella la app se bloquea) |
+| `mpt_guardado` | Solo web: dónde quiere la persona que se guarden sus datos (`navegador`, `copia` o `nada`) |
 | `mpt_alarm` · `mpt_notifOn` | Modo alarma y avisos activados |
 | `mpt_install` · `mpt_ver` · `mpt_update` | Fechas de instalación y versión |
 | `mpt_lastProg` · `mpt_statsRemind` · `mpt_guiaVista` | Control interno |

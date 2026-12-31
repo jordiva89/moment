@@ -12,6 +12,12 @@ const fromNotif = params.get('p');
 const snoozeParam = params.get('s');
 const doneParam = params.get('h');   // «hecha» desde la notificación web
 
+// Si la persona ha pedido que no se guarde nada, los archivos que hubiera adjuntado
+// en otra sesión tampoco deben seguir en el navegador.
+if(!IS_NATIVE && guardadoActual() !== 'navegador'){
+  try{ if(window.indexedDB) indexedDB.deleteDatabase(ADJ_DB); }catch(e){}
+}
+
 if (!IS_NATIVE && 'serviceWorker' in navigator){
   navigator.serviceWorker.register('sw.js?v='+APP_VERSION).then(reg=>{ try{ reg.update(); }catch(e){} });
 }

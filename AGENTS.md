@@ -87,6 +87,8 @@ El resto de reglas técnicas está en `DOCUMENTACION-TECNICA.md` §13. Muchas de
 ```bash
 npm ci                                 # una vez (Node 22)
 npm test                               # antes de tocar nada: todo debe salir OK
+git checkout main && git pull          # importante: al fusionar se aplasta en un solo
+                                       # commit, así que el de aquí ya no sirve de base
 git checkout -b v4.XX-descripcion      # siempre una rama; nunca directo a main
 #   …cambiar en www/…
 npm test                               # otra vez, con pruebas nuevas para lo nuevo
@@ -137,6 +139,7 @@ La firma del APK vive en los secretos `ANDROID_KEYSTORE_B64`, `ANDROID_KEYSTORE_
 | Compartir | El APK y un mensaje | El enlace de la web |
 | Estadísticas | Sí | No: solo «Tu opinión» |
 | Ajustes de Android (luz nocturna…) | Botón directo | Solo la ruta escrita |
+| Dónde se guardan los datos | Siempre en el móvil: sin ellos no habría avisos | Lo elige la persona: en este navegador, solo en una copia suya, o en ningún sitio |
 
 La dirección de la web está en un único sitio: `WEB_APP_URL`, en `www/js/calendario.js`.
 Si cambia, quien ya descargó el calendario conserva la antigua.
@@ -154,16 +157,21 @@ Si cambia, quien ya descargó el calendario conserva la antigua.
 - **Lanzador minimalista**: se recomienda Olauncher con un enlace; no se integra.
 - **Copia de seguridad en la web**: se conserva. No es lo mismo que el calendario, que Moment no puede
   volver a leer.
+- **Dónde se guardan los datos (solo web)**: lo decide la persona, en la bienvenida y en Ajustes → Datos
+  y privacidad. `navegador` escribe en `localStorage` como siempre; `copia` y `nada` guardan solo en
+  memoria (viven mientras la pestaña esté abierta) y vacían el navegador al elegirlas. Hasta que se
+  responde no se escribe nada: también el idioma y la aceptación esperan en memoria. Con `copia` y `nada`,
+  la bienvenida y la aceptación vuelven a aparecer en cada visita; es el precio de no guardar nada y así
+  se avisa en la propia pantalla. Todo pasa por `LS` (`www/js/base.js`): ningún módulo toca `localStorage`
+  por su cuenta, y quien ya usaba la web sigue en `navegador` sin notar el cambio.
 
 ## 9. Pendientes
 
 Esperan la decisión de Jordi:
 
-- [ ] Tres detalles visuales vistos al hacer las maquetas (4.27): las listas de la pantalla de aceptación
-      salen centradas y deberían ir a la izquierda; el botón «← Materia» sale centrado en «Despertar con
-      música» y «Hábitos digitales»; la hora de «Cuerpo físico» usa el campo del sistema y no el reloj de la app.
-- [ ] Explicar en la web para qué sirve la copia de seguridad y recomendar añadir Moment a la pantalla de
-      inicio (Safari puede borrar los datos de una web tras siete días de uso sin visitarla).
+- [ ] En la web, el texto de la copia de seguridad (`bk_txt`) habla de «cambiar de móvil o reinstalar la
+      app», que ahí no encaja. Falta también recomendar añadir Moment a la pantalla de inicio: con la
+      opción `navegador`, Safari puede borrar los datos de una web tras siete días de uso sin visitarla.
 - [ ] Texto de la infografía de «Abrir y cerrar el día», que aporta Jordi.
 
 Técnicos:

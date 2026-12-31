@@ -89,6 +89,42 @@ setTimeout(()=>{
   const obPr=d.getElementById('main').innerHTML;
   ok('bienvenida web, personalizado: sin descargar aún el calendario vacío', !obPr.includes('descargarICS()') && obPr.includes(w.t('ob_cal_propio')));
   w.eval("ob.modo='patron'");
+
+  // ---------- dónde se guardan los datos (solo web) ----------
+  // Tres opciones: en este navegador, solo en una copia suya, o en ningún sitio.
+  { w.renderOnboarding('guardar');
+    const obG=d.getElementById('main').innerHTML;
+    ok('la bienvenida pregunta dónde se guardan los datos',
+      ['navegador','copia','nada'].every(m=>obG.includes("obGuardado('"+m+"')")) && obG.includes(w.t('alm_aviso')));
+
+    w.eval('setCollapsed={}'); w.gotoTab('set'); w.renderSet();
+    const stG=d.getElementById('main').innerHTML;
+    ok('Ajustes web: se puede cambiar dónde se guardan los datos',
+      ['navegador','copia','nada'].every(m=>stG.includes("cambiarGuardado('"+m+"')"))
+      && stG.includes('class="modo sel" aria-pressed="true" onclick="cambiarGuardado(\'navegador\')"'));
+
+    ok('de partida, en este navegador', w.eval("guardadoActual()")==='navegador' && w.eval('guardadoElegido()')===true);
+
+    // Al pedir que no se guarde nada: el navegador se vacía y lo de antes sigue vivo en memoria
+    w.eval("LS.set('mpt_cfgprueba', 7); fijarGuardado('nada')");
+    ok('sin guardar nada: el navegador queda vacío',
+      w.localStorage.getItem('mpt_cfgprueba')===null && w.localStorage.getItem('mpt_cfg')===null
+      && w.localStorage.getItem('mpt_accept')===null);
+    ok('sin guardar nada: lo configurado sigue durante la visita',
+      w.eval("LS.get('mpt_cfgprueba',0)")===7 && w.eval("LS.get('mpt_cfg',null)")!==null && w.eval('aceptado()')===true);
+    w.eval("LS.set('mpt_cfgprueba2', 8)");
+    ok('sin guardar nada: lo nuevo tampoco se escribe en el navegador',
+      w.localStorage.getItem('mpt_cfgprueba2')===null && w.eval("LS.get('mpt_cfgprueba2',0)")===8);
+
+    // Y al volver al navegador, se lleva lo que hay
+    w.eval("fijarGuardado('navegador')");
+    ok('al volver al navegador, se guarda lo que había',
+      w.eval("guardadoActual()")==='navegador' && w.localStorage.getItem('mpt_cfg')!==null
+      && JSON.parse(w.localStorage.getItem('mpt_cfgprueba2'))===8
+      && JSON.parse(w.localStorage.getItem('mpt_guardado'))==='navegador');
+    w.eval("LS.remove('mpt_cfgprueba'); LS.remove('mpt_cfgprueba2')");
+  }
+
   console.log(res.join('\n'));
   const fallos=res.filter(r=>r.startsWith('MAL')).length;
   console.log('\nRESULTADO: ' + (fallos===0 ? 'TODO OK ('+res.length+')' : 'FALLOS ('+fallos+')'));

@@ -5,13 +5,49 @@
    index.html carga en orden (ver la tabla en DOCUMENTACION-TECNICA.md). El orden
    solo importa para lo que se ejecuta al cargar; las funciones se llaman después. */
 
+/* Dónde se guardan los datos.
+   En la app siempre en el móvil: sin ellos no habría avisos. En la web lo decide la
+   persona (pantalla de bienvenida y Ajustes → Datos y privacidad):
+     'navegador'  en este navegador, como siempre
+     'copia'      en ningún sitio; se lleva su copia y la carga la próxima vez
+     'nada'       en ningún sitio
+   Las dos últimas guardan en memoria: viven mientras la pestaña esté abierta y no
+   dejan rastro. Mientras no se ha elegido, también en memoria: así no se escribe
+   nada en el navegador de quien aún no ha dicho que sí. */
+const MEM = new Map();
+let _guardado = null;
+function usaNavegador(){ return IS_NATIVE || _guardado === 'navegador'; }
 const LS = {
-  get(k, d){ try{ const v = localStorage.getItem(k); return v===null? d : JSON.parse(v);}catch(e){return d} },
-  set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} },
-  remove(k){ try{ localStorage.removeItem(k); }catch(e){} }
+  get(k, d){
+    if(!usaNavegador()){ try{ return MEM.has(k) ? JSON.parse(MEM.get(k)) : d; }catch(e){ return d } }
+    try{ const v = localStorage.getItem(k); return v===null? d : JSON.parse(v);}catch(e){return d} },
+  set(k, v){
+    if(!usaNavegador()){ try{ MEM.set(k, JSON.stringify(v)); }catch(e){} return; }
+    try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} },
+  remove(k){
+    if(!usaNavegador()){ MEM.delete(k); return; }
+    try{ localStorage.removeItem(k); }catch(e){} }
 };
+const guardadoActual = () => IS_NATIVE ? 'navegador' : _guardado;
+const guardadoElegido = () => IS_NATIVE || _guardado !== null;
+function _clavesNavegador(){
+  const k=[]; try{ for(let i=0;i<localStorage.length;i++){ const x=localStorage.key(i); if(x && x.startsWith('mpt_')) k.push(x); } }catch(e){}
+  return k;
+}
+// Cambiar de opción mueve lo que ya hay: al navegador, o a la memoria vaciando el navegador.
+function fijarGuardado(modo){
+  if(IS_NATIVE || !['navegador','copia','nada'].includes(modo)) return;
+  if(modo === 'navegador'){
+    const m = new Map(MEM); MEM.clear(); _guardado = 'navegador';
+    m.forEach((v,k)=>{ try{ localStorage.setItem(k, v); }catch(e){} });
+    LS.set('mpt_guardado', modo);
+  } else {
+    _clavesNavegador().forEach(k=>{ try{ if(!MEM.has(k)) MEM.set(k, localStorage.getItem(k)); localStorage.removeItem(k); }catch(e){} });
+    MEM.delete('mpt_guardado'); _guardado = modo;
+  }
+}
 
-const APP_VERSION = '4.28';   // visible en Ajustes: confirma qué versión está corriendo
+const APP_VERSION = '4.29';   // visible en Ajustes: confirma qué versión está corriendo
 
 const IS_NATIVE = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
 const CapLN  = IS_NATIVE ? window.Capacitor.Plugins.LocalNotifications : null;
@@ -19,6 +55,18 @@ const CapApp = IS_NATIVE ? window.Capacitor.Plugins.App : null;
 const CapShare = IS_NATIVE ? window.Capacitor.Plugins.Share : null;
 const CapAjustes = IS_NATIVE ? (window.Capacitor.Plugins.Ajustes||null) : null;
 const CapFS = IS_NATIVE ? window.Capacitor.Plugins.Filesystem : null;
+
+// Al arrancar: en la app, el móvil; en la web, lo que la persona eligió. Quien ya
+// usaba la web antes de que esto existiera sigue con el navegador, sin notar nada.
+_guardado = (function(){
+  if(IS_NATIVE) return 'navegador';
+  try{
+    const g = localStorage.getItem('mpt_guardado');
+    if(g) return JSON.parse(g);
+    if(localStorage.getItem('mpt_accept')) return 'navegador';
+  }catch(e){}
+  return null;
+})();
 
 let nativePerm='prompt', exactPerm='prompt', pendingOpen=null;
 

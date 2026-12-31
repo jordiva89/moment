@@ -3,7 +3,7 @@
 Inventario completo de funciones, para tenerlo a la vista al escribir sobre la
 app, preparar la ficha de Google Play o explicársela a alguien.
 
-Versión 4.28 · 226 prácticas · español e inglés
+Versión 4.29 · 226 prácticas · español e inglés
 
 ---
 
@@ -299,6 +299,9 @@ Aquí está el control fino: cuando ya conoces las prácticas, montas tu día ex
 ## 8. Tus datos
 
 - **Sin cuenta, sin servidor, sin rastreo.** Todo vive en el móvil.
+- **En la web, tú eliges dónde se guarda**: en ese navegador, solo en una copia
+  tuya, o en ningún sitio. Si pides que no se guarde nada, no se escribe nada:
+  lo que configuras vive mientras la pestaña esté abierta y desaparece al cerrarla.
 - **Funciona sin conexión**, entera.
 - **Copia de seguridad** en un archivo que se guarda en Descargas y puedes
   enviarte a otro sitio. Al abrir la app por primera vez se ofrece restaurarla.

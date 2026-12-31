@@ -1873,6 +1873,10 @@ mk(async (w,d)=>{
     ok('Cuerpo físico: el reloj guarda la hora en minutos', (w.czHHora(455), w.eval('cuerpo.hor.h'))===455);
     const css=require('fs').readFileSync(require('path').join(__dirname,'..','..','www','estilos.css'),'utf8');
     ok('las listas se leen a la izquierda', /#main li[^{]*\{[^}]*text-align:\s*left/.test(css)); }
+  // En la app los datos van siempre al móvil: sin ellos no habría avisos.
+  ok('la app guarda siempre en el dispositivo', w.eval("guardadoActual()")==='navegador'
+    && w.eval("fijarGuardado('nada'); guardadoActual()")==='navegador'
+    && w.localStorage.getItem('mpt_cfg')!==null);
   w.czHHora('07:30'); const misma=w.eval('cuerpo.hor.misma')===true && w.eval('cuerpo.hor.h')===450;
     w.czHMisma(false); w.czHHoraDia(2,'19:00'); const porDia=w.eval('cuerpo.hor.horas[1]')===450 && w.eval('cuerpo.hor.horas[2]')===1140;
     w.czAgenda(true);
